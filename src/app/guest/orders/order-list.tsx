@@ -75,15 +75,19 @@ export default function OrderList() {
     return orders.reduce(
       (result, order) => {
         // Tính tổng giá trị và số lượng của tất cả items trong order
-        const orderTotal = order.items.reduce(
-          (itemTotal, item) => {
-            return {
-              price: itemTotal.price + item.quantity * item.skuPrice,
-              quantity: itemTotal.quantity + item.quantity,
-            };
-          },
-          { price: 0, quantity: 0 },
-        );
+        // Món đã huỷ không tính tiền, không tính số lượng: khách nhìn màn này để biết mình
+        // sắp phải trả bao nhiêu.
+        const orderTotal = order.items
+          .filter((item) => !item.voidedAt)
+          .reduce(
+            (itemTotal, item) => {
+              return {
+                price: itemTotal.price + item.quantity * item.skuPrice,
+                quantity: itemTotal.quantity + item.quantity,
+              };
+            },
+            { price: 0, quantity: 0 },
+          );
 
         if (
           order.status === OrderStatus.PENDING ||
@@ -326,7 +330,7 @@ export default function OrderList() {
             </div>
 
             {order.items.map((item, itemIndex) => (
-              <div key={item.id} className="flex gap-4 mb-2">
+              <div key={item.id} className={item.voidedAt ? 'mb-2 flex gap-4 opacity-60' : 'mb-2 flex gap-4'}>
                 <div className="flex items-center justify-center">
                   {itemIndex + 1}
                 </div>
@@ -362,6 +366,9 @@ export default function OrderList() {
                 <div className="space-y-1 flex-1">
                   <h3 className="text-sm font-medium">{item.productName}</h3>
                   <p className="text-xs text-gray-600">{item.skuValue}</p>
+                  {item.voidedAt && (
+                    <p className="text-xs font-semibold text-red-600">Đã huỷ — không tính tiền</p>
+                  )}
                   <div className="text-xs font-semibold">
                     {formatCurrency(item.skuPrice)}
                   </div>
@@ -379,10 +386,9 @@ export default function OrderList() {
               <OrderMoneyBreakdown
                 subtotal={
                   order.subtotal ??
-                  order.items.reduce(
-                    (total, item) => total + item.quantity * item.skuPrice,
-                    0,
-                  )
+                  order.items
+                    .filter((item) => !item.voidedAt)
+                    .reduce((total, item) => total + item.quantity * item.skuPrice, 0)
                 }
                 discountTotal={order.discountTotal}
                 serviceChargeAmount={order.serviceChargeAmount ?? 0}
@@ -391,10 +397,9 @@ export default function OrderList() {
                 taxRate={order.taxRate}
                 grandTotal={
                   order.grandTotal ??
-                  order.items.reduce(
-                    (total, item) => total + item.quantity * item.skuPrice,
-                    0,
-                  )
+                  order.items
+                    .filter((item) => !item.voidedAt)
+                    .reduce((total, item) => total + item.quantity * item.skuPrice, 0)
                 }
               />
             </div>

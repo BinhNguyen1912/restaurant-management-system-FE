@@ -4,6 +4,11 @@ export const branchSettingsSchema = z.object({
   id: z.number(),
   code: z.string(),
   name: z.string(),
+  /** đầu phiếu tính tiền (xem trang Hoá đơn / phiếu tính tiền) */
+  address: z.string().optional(),
+  logo: z.string().nullable().optional(),
+  phone: z.string().nullable().optional(),
+  taxCode: z.string().nullable().optional(),
   isActive: z.boolean(),
   taxRate: z.number(),
   serviceChargeRate: z.number(),
@@ -48,6 +53,9 @@ export const createBranchBodySchema = z.object({
     .max(50, 'Mã chi nhánh tối đa 50 ký tự'),
   name: z.string().trim().min(2, 'Tên chi nhánh tối thiểu 2 ký tự').max(255),
   address: z.string().trim().max(500).optional(),
+  logo: z.string().trim().max(1000).nullable().optional(),
+  phone: z.string().trim().max(32).nullable().optional(),
+  taxCode: z.string().trim().max(20).nullable().optional(),
   isActive: z.boolean().optional(),
 });
 export type CreateBranchBodyType = z.infer<typeof createBranchBodySchema>;
