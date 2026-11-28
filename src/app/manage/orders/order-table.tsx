@@ -64,6 +64,7 @@ import TableSkeleton from './table-skeleton';
 import OrderStatics from './order-statics';
 import NewOrderSound from '@/components/newOrderSound';
 import AddOrder from './add-order';
+import OrderInvoiceDialog from './order-invoice-dialog';
 import { useI18n } from '@/i18n/locale-provider';
 
 const PAGE_SIZE = 10;
@@ -84,6 +85,9 @@ export type ServingGuestByTableNumber = Record<number, OrderObjectByGuestID>;
 export const OrderTableContext = createContext({
   setOrderIdEdit: (value: number | undefined) => {},
   orderIdEdit: undefined as number | undefined,
+  /** đơn đang mở hộp thoại phiếu tính tiền (in phiếu + huỷ món) */
+  setOrderIdInvoice: (value: number | undefined) => {},
+  orderIdInvoice: undefined as number | undefined,
   changeStatus: (payload: {
     orderId: number;
     dishId: number;
@@ -108,6 +112,7 @@ export default function OrderTable() {
   const [fromDate, setFromDate] = useState(initFromDate);
   const [toDate, setToDate] = useState(initToDate);
   const [orderIdEdit, setOrderIdEdit] = useState<number | undefined>();
+  const [orderIdInvoice, setOrderIdInvoice] = useState<number | undefined>();
   const [orderList, setOrderList] = useState<OrdersListResType['data']>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [hasNewOrder, setHasNewOrder] = useState(false);
@@ -519,6 +524,8 @@ export default function OrderTable() {
       value={{
         orderIdEdit,
         setOrderIdEdit,
+        orderIdInvoice,
+        setOrderIdInvoice,
         changeStatus,
         orderObjectByGuestId,
         refetchOrderList: refetchOrderList,
@@ -531,6 +538,12 @@ export default function OrderTable() {
           setId={setOrderIdEdit}
           onSubmitSuccess={() => {}}
         /> */}
+
+        {/* Phiếu tính tiền + huỷ món */}
+        <OrderInvoiceDialog
+          orderId={orderIdInvoice}
+          setOrderId={setOrderIdInvoice}
+        />
 
         {/* Order Statistics */}
 

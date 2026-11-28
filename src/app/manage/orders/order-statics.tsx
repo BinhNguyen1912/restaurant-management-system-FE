@@ -89,9 +89,10 @@ export default function OrderStatics({
           order.status === OrderStatus.COMPLETED ||
           order.status === OrderStatus.PAID
         ) {
-          const orderTotal = order.items.reduce((itemAcc, item) => {
-            return itemAcc + item.skuPrice * item.quantity;
-          }, 0);
+          // Món đã huỷ không phải doanh thu: tiền của nó đã bị trừ khỏi hoá đơn.
+          const orderTotal = order.items
+            .filter((item) => !item.voidedAt)
+            .reduce((itemAcc, item) => itemAcc + item.skuPrice * item.quantity, 0);
           return acc + orderTotal;
         }
         return acc;

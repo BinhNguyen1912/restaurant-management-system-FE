@@ -261,9 +261,13 @@ const orderTableColumns: ColumnDef<OrderItem>[] = [
     id: 'actions',
     enableHiding: false,
     cell: function Actions({ row }) {
-      const { setOrderIdEdit } = useContext(OrderTableContext);
+      const { setOrderIdEdit, setOrderIdInvoice } =
+        useContext(OrderTableContext);
       const openEditOrder = () => {
         setOrderIdEdit(row.original.id);
+      };
+      const openInvoice = () => {
+        setOrderIdInvoice(row.original.id);
       };
 
       return (
@@ -278,6 +282,9 @@ const orderTableColumns: ColumnDef<OrderItem>[] = [
             <DropdownMenuLabel>Actions</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={openEditOrder}>{tr("Sửa")}</DropdownMenuItem>
+            <DropdownMenuItem onClick={openInvoice}>
+              {tr("Phiếu tính tiền / huỷ món")}
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       );

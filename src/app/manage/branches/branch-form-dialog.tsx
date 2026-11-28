@@ -21,9 +21,26 @@ import { BranchRowType } from '@/app/ValidationSchemas/branch.schema';
 import { useI18n } from '@/i18n/locale-provider';
 import { getApiErrorMessage } from '@/lib/api-error';
 
-type FormState = { code: string; name: string; address: string; isActive: boolean };
+type FormState = {
+  code: string;
+  name: string;
+  address: string;
+  /** đầu phiếu tính tiền */
+  logo: string;
+  phone: string;
+  taxCode: string;
+  isActive: boolean;
+};
 
-const EMPTY: FormState = { code: '', name: '', address: '', isActive: true };
+const EMPTY: FormState = {
+  code: '',
+  name: '',
+  address: '',
+  logo: '',
+  phone: '',
+  taxCode: '',
+  isActive: true,
+};
 
 /** Tạo mới hoặc sửa một chi nhánh. `branch` rỗng = tạo mới. */
 export default function BranchFormDialog({ branch }: { branch?: BranchRowType }) {
@@ -39,7 +56,15 @@ export default function BranchFormDialog({ branch }: { branch?: BranchRowType })
     if (!open) return;
     setForm(
       branch
-        ? { code: branch.code, name: branch.name, address: '', isActive: branch.isActive }
+        ? {
+            code: branch.code,
+            name: branch.name,
+            address: branch.address ?? '',
+            logo: branch.logo ?? '',
+            phone: branch.phone ?? '',
+            taxCode: branch.taxCode ?? '',
+            isActive: branch.isActive,
+          }
         : EMPTY,
     );
   }, [open, branch]);
@@ -54,6 +79,13 @@ export default function BranchFormDialog({ branch }: { branch?: BranchRowType })
       return;
     }
     try {
+      /** đầu phiếu tính tiền: gửi nguyên chuỗi ('' = xoá), không gửi `undefined` để xoá được */
+      const receiptHeader = {
+        address: form.address.trim(),
+        logo: form.logo.trim() || null,
+        phone: form.phone.trim() || null,
+        taxCode: form.taxCode.trim() || null,
+      };
       if (isEdit && branch) {
         // không gửi `code`: mã chi nhánh đã in lên báo cáo, đổi mã làm lệch số liệu cũ
         await updateBranch.mutateAsync({
@@ -61,7 +93,7 @@ export default function BranchFormDialog({ branch }: { branch?: BranchRowType })
           body: {
             name: form.name.trim(),
             isActive: form.isActive,
-            ...(form.address.trim() ? { address: form.address.trim() } : {}),
+            ...receiptHeader,
           },
         });
         toast.success(t('Đã lưu chi nhánh'));
@@ -70,7 +102,7 @@ export default function BranchFormDialog({ branch }: { branch?: BranchRowType })
           code: form.code.trim(),
           name: form.name.trim(),
           isActive: form.isActive,
-          ...(form.address.trim() ? { address: form.address.trim() } : {}),
+          ...receiptHeader,
         });
         toast.success(t('Đã tạo chi nhánh'));
       }
@@ -135,8 +167,41 @@ export default function BranchFormDialog({ branch }: { branch?: BranchRowType })
             <Input
               id="branch-address"
               value={form.address}
+              placeholder="12 Nguyễn Huệ, Q.1, TP.HCM"
               onChange={(event) => setForm({ ...form, address: event.target.value })}
             />
+            <p className="text-xs text-muted-foreground">
+              {t('Địa chỉ, logo, số điện thoại và mã số thuế in ở đầu phiếu tính tiền.')}
+            </p>
+          </div>
+          <div className="grid gap-1">
+            <Label htmlFor="branch-logo">{t('Logo (URL ảnh)')}</Label>
+            <Input
+              id="branch-logo"
+              value={form.logo}
+              placeholder="https://…/logo.png"
+              onChange={(event) => setForm({ ...form, logo: event.target.value })}
+            />
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-1">
+              <Label htmlFor="branch-phone">{t('Số điện thoại')}</Label>
+              <Input
+                id="branch-phone"
+                value={form.phone}
+                placeholder="028 3822 1234"
+                onChange={(event) => setForm({ ...form, phone: event.target.value })}
+              />
+            </div>
+            <div className="grid gap-1">
+              <Label htmlFor="branch-tax-code">{t('Mã số thuế')}</Label>
+              <Input
+                id="branch-tax-code"
+                value={form.taxCode}
+                placeholder="0312345678"
+                onChange={(event) => setForm({ ...form, taxCode: event.target.value })}
+              />
+            </div>
           </div>
           <div className="flex items-center justify-between rounded-lg border p-3">
             <div>

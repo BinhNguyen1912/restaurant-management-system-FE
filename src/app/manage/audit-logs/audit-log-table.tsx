@@ -35,22 +35,36 @@ import { T } from '@/components/t';
 
 const ACTION_LABEL: Record<string, string> = {
   ORDER_CANCELLED: 'Huỷ đơn',
+  ORDER_ITEM_VOIDED: 'Huỷ món',
   ORDER_DISCOUNT_CHANGED: 'Đổi giảm giá',
   ORDER_PRICE_CHANGED: 'Đổi giá đơn',
   PRODUCT_PRICE_CHANGED: 'Đổi giá sản phẩm',
   PAYMENT_REFUNDED: 'Hoàn tiền',
+  INVOICE_ISSUED: 'Cấp phiếu tính tiền',
   ROLE_PERMISSIONS_CHANGED: 'Đổi quyền vai trò',
   ROLE_CREATED: 'Tạo vai trò',
   ROLE_DELETED: 'Xoá vai trò',
   USER_ACCESS_CHANGED: 'Đổi quyền truy cập tài khoản',
+  STOCK_RECEIVED: 'Nhập hàng',
+  LOGIN_LOCKED: 'Khoá đăng nhập',
+  POINTS_REDEEMED: 'Trừ điểm khách',
+  CONSENT_RECORDED: 'Ghi nhận đồng ý dữ liệu',
+  CUSTOMER_ANONYMIZED: 'Ẩn danh hoá khách',
+  CUSTOMER_NOTE_UPDATED: 'Sửa ghi chú khách',
+  TWO_FACTOR_ENABLED: 'Bật 2FA',
+  TWO_FACTOR_DISABLED: 'Tắt 2FA',
+  TWO_FACTOR_RESET: 'Xoá 2FA',
 };
 
 const ACTION_VARIANT: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
   ORDER_CANCELLED: 'destructive',
+  // huỷ món trừ tiền khỏi hoá đơn: cùng nhóm rủi ro với huỷ đơn
+  ORDER_ITEM_VOIDED: 'destructive',
   PAYMENT_REFUNDED: 'destructive',
   ORDER_DISCOUNT_CHANGED: 'outline',
   ORDER_PRICE_CHANGED: 'outline',
   PRODUCT_PRICE_CHANGED: 'secondary',
+  INVOICE_ISSUED: 'secondary',
   // đổi quyền truy cập là thao tác quản trị rủi ro nhất trong nhóm này
   ROLE_PERMISSIONS_CHANGED: 'destructive',
   ROLE_DELETED: 'destructive',
@@ -60,11 +74,13 @@ const ACTION_VARIANT: Record<string, 'default' | 'secondary' | 'destructive' | '
 
 const ENTITY_LABEL: Record<string, string> = {
   ORDER: 'Đơn',
+  INVOICE: 'Phiếu tính tiền',
   PRODUCT: 'Sản phẩm',
   SKU: 'SKU',
   PAYMENT: 'Thanh toán',
   ROLE: 'Vai trò',
   USER: 'Tài khoản',
+  INGREDIENT: 'Nguyên liệu',
 };
 
 const formatDateTime = (value: string) => new Date(value).toLocaleString('vi-VN');
