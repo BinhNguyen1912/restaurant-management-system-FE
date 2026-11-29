@@ -267,8 +267,28 @@ export const TransferOrderTableResSchema = z.object({
   socketId: z.string(),
 });
 
+/**
+ * Gộp đơn: đơn đang mở bị HUỶ, món dồn sang `targetOrderId`. Body không có trường tiền nào —
+ * tiền đơn nhận do BE tính lại từ món, không phải FE cộng hai `grandTotal`.
+ */
+export const MergeOrdersBodySchema = z.object({
+  targetOrderId: z.coerce.number().int().positive(),
+  reason: z.string().trim().max(255).optional(),
+});
+
+/** `grandTotal` là tổng MỚI của đơn nhận (chuỗi, giữ nguyên độ chính xác từ DB) */
+export const MergeOrdersResSchema = z.object({
+  sourceOrderId: z.number(),
+  targetOrderId: z.number(),
+  movedLines: z.number(),
+  grandTotal: z.string(),
+  sourceTableReleased: z.boolean(),
+});
+
 export type TransferOrderTableBodyType = z.infer<typeof TransferOrderTableBodySchema>;
 export type TransferOrderTableResType = z.infer<typeof TransferOrderTableResSchema>;
+export type MergeOrdersBodyType = z.infer<typeof MergeOrdersBodySchema>;
+export type MergeOrdersResType = z.infer<typeof MergeOrdersResSchema>;
 export type OrderQueryType = z.infer<typeof OrderQuerySchema>;
 export type OrderItemType = z.infer<typeof OrderItemSchema>;
 export type OrderGuestType = z.infer<typeof OrderGuestSchema>;

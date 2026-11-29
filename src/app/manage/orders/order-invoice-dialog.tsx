@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'react-toastify';
-import { Ban, ArrowRightLeft, Download, Printer, ReceiptText } from 'lucide-react';
+import { Ban, ArrowRightLeft, Download, GitMerge, Printer, ReceiptText } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -23,7 +23,12 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { useGetOrderDetailQuery, useTransferOrderTableMutation } from '@/app/queries/useOrder';
+import {
+  useGetOrderDetailQuery,
+  useGetOrderListQuery,
+  useMergeOrdersMutation,
+  useTransferOrderTableMutation,
+} from '@/app/queries/useOrder';
 import { useListTableNode } from '@/app/queries/useTableNode';
 import {
   Select,
@@ -41,6 +46,7 @@ import { buildReceiptHtml, receiptFileName } from '@/app/manage/orders/receipt-h
 import { getApiErrorMessage } from '@/lib/api-error';
 import { formatCurrency } from '@/lib/utils';
 import { OrderStatus } from '@/app/constants/type';
+import { OrderDetailType, OrderQueryType } from '@/app/ValidationSchemas/order.schema';
 import { T } from '@/components/t';
 
 /**
@@ -67,6 +73,7 @@ export default function OrderInvoiceDialog({
   const issueInvoice = useIssueInvoice();
   const voidItem = useVoidOrderItem();
   const transferTable = useTransferOrderTableMutation();
+  const mergeOrders = useMergeOrdersMutation();
   // Danh sách bàn để chọn bàn đích. Lọc AVAILABLE ở FE chỉ để gợi ý — BE vẫn là nơi quyết định
   // (bàn vừa bị người khác chiếm giữa lúc mở hộp thoại sẽ bị BE trả 409).
   const tableListQuery = useListTableNode({ limit: 100 });
@@ -78,6 +85,8 @@ export default function OrderInvoiceDialog({
   const [voidReason, setVoidReason] = useState('');
   const [transferTargetId, setTransferTargetId] = useState<string>('');
   const [transferReason, setTransferReason] = useState('');
+  const [mergeTargetId, setMergeTargetId] = useState<string>('');
+  const [mergeReason, setMergeReason] = useState('');
 
   useEffect(() => {
     if (!open) return;
@@ -88,6 +97,8 @@ export default function OrderInvoiceDialog({
     setVoidReason('');
     setTransferTargetId('');
     setTransferReason('');
+    setMergeTargetId('');
+    setMergeReason('');
   }, [open, orderId]);
 
   const invoice = invoiceQuery.data?.payload;
@@ -101,6 +112,19 @@ export default function OrderInvoiceDialog({
   const currentTableId = order?.tableNode?.id as number | undefined;
   const availableTables = ((tableListQuery.data?.payload?.data ?? []) as any[]).filter(
     (table) => table.status === 'AVAILABLE' && table.id !== currentTableId,
+  );
+  /**
+   * Gộp đơn: chỉ hiện khi đơn chưa thu tiền và chưa huỷ. BE còn chặn thêm (đơn đã cấp phiếu,
+   * đơn đang mang giảm giá) — FE không đoán được mấy điều đó, nên để BE trả 400 và hiện lý do.
+   */
+  const canMerge = Boolean(order) && !paid && orderStatus !== OrderStatus.CANCELLED;
+  const mergeCandidatesQuery = useGetOrderListQuery({ limit: 50 } as unknown as OrderQueryType, {
+    enabled: canMerge,
+  });
+  const mergeCandidates = ((mergeCandidatesQuery.data?.payload?.data ?? []) as OrderDetailType[]).filter(
+    (row) =>
+      row.id !== orderId &&
+      ['PENDING', 'CONFIRMED', 'PREPARING', 'READY'].includes(row.status),
   );
 
   const items = (order?.items ?? []) as any[];
@@ -150,6 +174,39 @@ export default function OrderInvoiceDialog({
       );
       setTransferTargetId('');
       setTransferReason('');
+    } catch (error) {
+      toast.error(getApiErrorMessage(error));
+    }
+  };
+
+  /**
+   * Gộp đơn: đơn đang mở bị HUỶ, món dồn sang đơn nhận và tiền đơn nhận do BE tính lại từ món.
+   * Con số trong toast là tổng MỚI — thu ngân đọc số này để thu, không đọc số cũ trên phiếu.
+   * 400 từ BE (đã cấp phiếu / đang có giảm giá / đã thu tiền) là câu trả lời đúng, hiện nguyên văn.
+   */
+  const handleMerge = async () => {
+    if (!orderId) return;
+    if (!mergeTargetId) {
+      toast.error('Chọn đơn nhận món');
+      return;
+    }
+    try {
+      const res = (await mergeOrders.mutateAsync({
+        id: orderId,
+        body: {
+          targetOrderId: Number(mergeTargetId),
+          reason: mergeReason.trim() || undefined,
+        },
+      })) as { payload?: { movedLines?: number; grandTotal?: string; sourceTableReleased?: boolean } };
+      const movedLines = res?.payload?.movedLines ?? 0;
+      const grandTotal = formatCurrency(Number(res?.payload?.grandTotal ?? 0));
+      toast.success(
+        res?.payload?.sourceTableReleased
+          ? `Đã gộp ${movedLines} dòng món — đơn nhận giờ là ${grandTotal}, bàn cũ đã trống`
+          : `Đã gộp ${movedLines} dòng món — đơn nhận giờ là ${grandTotal}`
+      );
+      setMergeTargetId('');
+      setMergeReason('');
     } catch (error) {
       toast.error(getApiErrorMessage(error));
     }
@@ -372,6 +429,65 @@ export default function OrderInvoiceDialog({
                 >
                   <ArrowRightLeft className="mr-2 h-4 w-4" />
                   <T>Chuyển đơn sang bàn này</T>
+                </Button>
+              </div>
+            )}
+
+            {canMerge && (
+              <div className="space-y-3 rounded-md border p-3">
+                <div className="flex flex-wrap items-center gap-2 text-sm font-medium">
+                  <GitMerge className="h-4 w-4" />
+                  <T>Gộp vào đơn khác</T>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  <T>
+                    Đơn này sẽ bị huỷ và món dồn sang đơn nhận; tiền đơn nhận do BE tính lại từ món.
+                    Không gộp được khi một trong hai đơn đã thu tiền hoặc đã cấp phiếu.
+                  </T>
+                </p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="space-y-1">
+                    <Label>
+                      <T>Đơn nhận món</T>
+                    </Label>
+                    <Select value={mergeTargetId} onValueChange={setMergeTargetId}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Chọn đơn đang mở" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {mergeCandidates.map((row) => (
+                          <SelectItem key={row.id} value={String(row.id)}>
+                            #{row.id} · {row.tableNode?.name ?? 'mang về'} ·{' '}
+                            {formatCurrency(Number(row.grandTotal ?? 0))}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {mergeCandidates.length === 0 && (
+                      <p className="text-xs text-muted-foreground">
+                        <T>Không có đơn nào khác đang mở.</T>
+                      </p>
+                    )}
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="merge-reason">
+                      <T>Lý do (tuỳ chọn)</T>
+                    </Label>
+                    <Input
+                      id="merge-reason"
+                      value={mergeReason}
+                      placeholder="Hai bàn nhập chung"
+                      onChange={(event) => setMergeReason(event.target.value)}
+                    />
+                  </div>
+                </div>
+                <Button
+                  variant="outline"
+                  onClick={handleMerge}
+                  disabled={mergeOrders.isPending || !mergeTargetId}
+                >
+                  <GitMerge className="mr-2 h-4 w-4" />
+                  <T>Gộp đơn này vào đơn đã chọn</T>
                 </Button>
               </div>
             )}

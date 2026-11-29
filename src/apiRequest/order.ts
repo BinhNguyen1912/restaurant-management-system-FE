@@ -19,7 +19,9 @@ import {
   UpdateOrderType,
   UpdateOrderResType,
   TransferOrderTableBodyType,
+  MergeOrdersBodyType,
   TransferOrderTableResType,
+  MergeOrdersResType,
 } from '@/app/ValidationSchemas/order.schema';
 import http from '@/lib/http';
 const prefix = '/orders';
@@ -42,6 +44,11 @@ const orderApiRequest = {
    */
   transferTable: (id: number, body: TransferOrderTableBodyType) =>
     http.post<TransferOrderTableResType>(`orders/${id}/transfer-table`, body),
+  /**
+   * Gộp đơn: đơn `id` bị huỷ, món dồn sang `body.targetOrderId`. Tiền đơn nhận do BE tính lại.
+   */
+  mergeOrders: (id: number, body: MergeOrdersBodyType) =>
+    http.post<MergeOrdersResType>(`orders/${id}/merge-into`, body),
   getOrdersList: (params?: OrderQueryType) => {
     if (!params) return http.get<OrdersListResType>('orders');
 
