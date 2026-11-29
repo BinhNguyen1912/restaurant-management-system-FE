@@ -106,6 +106,8 @@ export const OrderItemSchema = z.object({
   productTranslations: z.array(z.any()),
   quantity: z.number(),
   skuPrice: z.number(),
+  /** VAT (%) snapshot của dòng món — null = dòng cũ, theo mức của đơn */
+  taxRate: z.number().nullable().optional(),
   /** huỷ món tại dòng: dòng ở lại trong đơn nhưng không tính tiền */
   voidedAt: z.string().nullable().optional(),
   voidedById: z.number().nullable().optional(),

@@ -127,6 +127,19 @@ export default function OrderGuestDetail({
     },
   );
 
+  /**
+   * Các đơn chưa thu có thể gọi cả món chịu mức VAT khác nhau (bia 10% + đồ ăn 8%). Khi đó dòng
+   * "VAT" trên màn hình không được ghi một mức cụ thể — con số là tổng của nhiều mức.
+   */
+  const unpaidMixedTaxRates =
+    new Set(
+      ordersFilterToPurchase.flatMap((order) =>
+        (order.items ?? [])
+          .filter((item) => !item.voidedAt)
+          .map((item) => Number(item.taxRate ?? order.taxRate ?? 0)),
+      ),
+    ).size > 1;
+
   return (
     <div className="space-y-2 text-sm">
       {safeGuest && (
@@ -241,6 +254,7 @@ export default function OrderGuestDetail({
           taxRate={unpaidTotals.taxRate}
           pricesIncludeTax={unpaidTotals.pricesIncludeTax}
           grandTotal={unpaidTotals.grandTotal}
+          mixedTaxRates={unpaidMixedTaxRates}
         />
       </div>
       <div className="space-x-1">

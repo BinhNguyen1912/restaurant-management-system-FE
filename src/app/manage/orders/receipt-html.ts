@@ -43,33 +43,54 @@ const issuedAtText = (iso: string): string => {
 export function buildReceiptHtml(invoice: InvoiceType): string {
   const branch = invoice.branchSnapshot;
   const vatPercent = Number(invoice.taxRate) || 0;
+  /**
+   * Thuế hiện theo TỪNG MỨC khi phiếu có bảng `taxLines` nhiều hơn một mức (bia 10% + đồ ăn 8%).
+   * Đơn một mức giữ nguyên một dòng như trước — phiếu cũ cũng vậy, vì `taxLines` của chúng rỗng.
+   */
+  const taxLineGroups = (invoice.taxLines ?? []).filter(
+    (line) => Number(line.tax) > 0,
+  );
+  const multiRate = taxLineGroups.length > 1;
+  const taxRows = multiRate
+    ? taxLineGroups.map((line) => ({
+        label: `VAT ${Number(line.rate)}%${branch.pricesIncludeTax ? ' (đã gồm trong giá)' : ''}`,
+        value: Number(line.tax),
+      }))
+    : [];
   const rows = [
     { label: 'Tiền món', value: invoice.subtotal, always: true },
     { label: 'Giảm giá', value: -invoice.discountTotal, always: Number(invoice.discountTotal) > 0 },
     { label: 'Phí phục vụ', value: invoice.serviceChargeAmount, always: Number(invoice.serviceChargeAmount) > 0 },
-    {
-      label:
-        vatPercent > 0 && branch.pricesIncludeTax
-          ? `VAT ${vatPercent}% (đã gồm trong giá)`
-          : `VAT${vatPercent ? ` ${vatPercent}%` : ''}`,
-      value: invoice.taxTotal,
-      always: Number(invoice.taxTotal) > 0,
-    },
+    ...(multiRate
+      ? taxRows.map((row) => ({ ...row, always: true }))
+      : [
+          {
+            label:
+              vatPercent > 0 && branch.pricesIncludeTax
+                ? `VAT ${vatPercent}% (đã gồm trong giá)`
+                : `VAT${vatPercent ? ` ${vatPercent}%` : ''}`,
+            value: invoice.taxTotal,
+            always: Number(invoice.taxTotal) > 0,
+          },
+        ]),
   ].filter((row) => row.always);
 
   const lineRows = invoice.itemsSnapshot
-    .map(
-      (line) => `
+    .map((line) => {
+      // mức thuế của CHÍNH dòng: khách nhìn phiếu thấy vì sao bia khác cơm
+      const rate = Number(line.taxRate ?? vatPercent) || 0;
+      const rateText = rate > 0 ? ` · VAT ${rate}%` : '';
+      return `
         <tr>
           <td>
             <span class="name">${esc(line.productName)}</span>
-            <span class="sku">${esc(line.skuValue)}</span>
+            <span class="sku">${esc(line.skuValue)}${esc(rateText)}</span>
           </td>
           <td class="num">${line.quantity}</td>
           <td class="num">${money(line.unitPrice)}</td>
           <td class="num">${money(line.amount)}</td>
-        </tr>`,
-    )
+        </tr>`;
+    })
     .join('');
 
   return `<!doctype html>
