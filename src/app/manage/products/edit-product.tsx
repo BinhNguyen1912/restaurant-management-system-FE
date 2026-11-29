@@ -99,6 +99,8 @@ export default function EditProduct({
       categories: [],
       variants: [],
       publishedAt: null,
+      // null = theo mức VAT của chi nhánh
+      taxRate: null,
     },
   });
 
@@ -138,6 +140,7 @@ export default function EditProduct({
         variants: product.variants || [],
         images: product.images || [],
         publishedAt: product.publishedAt,
+        taxRate: product.taxRate ?? null,
       });
     }
   }, [data, form]);
@@ -327,6 +330,8 @@ export default function EditProduct({
         variants: updatedVariants,
         skus: generatedSkus,
         publishedAt: values.publishedAt,
+        // null = quay về mức VAT của chi nhánh
+        taxRate: values.taxRate ?? null,
       };
 
       await updateMutation.mutateAsync({ id: id as number, ...body });
@@ -561,6 +566,49 @@ export default function EditProduct({
                       )}
                     />
                   </div>
+
+                  {/* VAT riêng của món: bia/rượu 10% khác đồ ăn 8% */}
+                  <FormField
+                    control={form.control}
+                    name="taxRate"
+                    render={({ field }) => (
+                      <FormItem>
+                        <Label
+                          htmlFor="taxRate"
+                          className="text-sm font-medium"
+                        >
+                          <T>VAT riêng của món (%)</T>
+                        </Label>
+                        <Input
+                          id="taxRate"
+                          type="number"
+                          min={0}
+                          max={100}
+                          step={0.5}
+                          placeholder={t('Để trống = theo chi nhánh')}
+                          className="mt-1"
+                          value={
+                            field.value === null || field.value === undefined
+                              ? ''
+                              : field.value
+                          }
+                          onChange={(e) =>
+                            field.onChange(
+                              e.target.value === ''
+                                ? null
+                                : Number(e.target.value),
+                            )
+                          }
+                        />
+                        <p className="text-[12px] text-muted-foreground">
+                          {t(
+                            'Bia, rượu chịu 10%; đồ ăn thường 8%. Để trống thì món dùng mức VAT của chi nhánh.',
+                          )}
+                        </p>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
                   {/* Publish At Field */}
                   <FormField
