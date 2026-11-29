@@ -6,13 +6,14 @@ import {
   OrdersListResType,
   UpdateOrderType,
   TransferOrderTableBodyType,
+  MergeOrdersBodyType,
 } from '@/app/ValidationSchemas/order.schema';
 
-export const useGetOrderListQuery = (params?: OrderQueryType) => {
+export const useGetOrderListQuery = (params?: OrderQueryType, options?: { enabled?: boolean }) => {
   return useQuery({
     queryKey: ['orders', params],
     queryFn: () => orderApiRequest.getOrdersList(params),
-    enabled: true,
+    enabled: options?.enabled ?? true,
   });
 };
 
@@ -40,6 +41,23 @@ export const useTransferOrderTableMutation = () => {
   return useMutation({
     mutationFn: ({ id, body }: { id: number; body: TransferOrderTableBodyType }) =>
       orderApiRequest.transferTable(id, body),
+    onSuccess: () => {
+      for (const queryKey of [['orders'], ['order-detail'], ['tableNodes'], ['invoices']]) {
+        queryClient.invalidateQueries({ queryKey });
+      }
+    },
+  });
+};
+
+/**
+ * Gộp đơn. Đơn bị gộp biến mất khỏi danh sách đơn đang mở, đơn nhận đổi tiền, và sơ đồ bàn có
+ * thể đổi (bàn của đơn bị gộp trả về trống) — làm mới cả bốn nguồn như chuyển bàn.
+ */
+export const useMergeOrdersMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: number; body: MergeOrdersBodyType }) =>
+      orderApiRequest.mergeOrders(id, body),
     onSuccess: () => {
       for (const queryKey of [['orders'], ['order-detail'], ['tableNodes'], ['invoices']]) {
         queryClient.invalidateQueries({ queryKey });
