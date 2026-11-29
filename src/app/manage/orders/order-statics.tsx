@@ -65,6 +65,10 @@ export default function OrderStatics({
             toDate: endOfDay(new Date()),
           }
         : undefined,
+      // Chưa chọn bàn thì KHÔNG có gì để hỏi: thiếu `enabled` thì hook gọi
+      // `getOrdersList(undefined)` → `GET /orders` (route không tồn tại) và trả 404 mỗi lần mở
+      // trang đơn.
+      { enabled: Boolean(selectedTableId) },
     );
 
   // Fetch tableNode data nếu không được truyền vào

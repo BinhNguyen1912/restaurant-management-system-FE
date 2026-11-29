@@ -61,9 +61,16 @@ import { T } from '@/components/t';
 export default function OrderInvoiceDialog({
   orderId,
   setOrderId,
+  onOrdersChanged,
 }: {
   orderId?: number;
   setOrderId: (value: number | undefined) => void;
+  /**
+   * Bảng đơn phía sau dùng fetch tay (không phải React Query), nên `invalidateQueries` không làm
+   * nó mới lại. Gộp / chuyển bàn / huỷ món xong mà không gọi cái này thì danh sách vẫn hiện
+   * trạng thái và tổng tiền CŨ — thu ngân tưởng thao tác chưa ăn.
+   */
+  onOrdersChanged?: () => void;
 }) {
   const open = Boolean(orderId);
   const orderDetail = useGetOrderDetailQuery(orderId ?? 0, open);
@@ -143,6 +150,7 @@ export default function OrderInvoiceDialog({
       toast.success('Đã huỷ món');
       setVoidingItemId(null);
       setVoidReason('');
+      onOrdersChanged?.();
     } catch (error) {
       toast.error(getApiErrorMessage(error));
     }
@@ -174,6 +182,7 @@ export default function OrderInvoiceDialog({
       );
       setTransferTargetId('');
       setTransferReason('');
+      onOrdersChanged?.();
     } catch (error) {
       toast.error(getApiErrorMessage(error));
     }
@@ -207,6 +216,11 @@ export default function OrderInvoiceDialog({
       );
       setMergeTargetId('');
       setMergeReason('');
+      // Đơn nguồn vừa bị HUỶ và không còn món. Để hộp thoại mở là mời thu ngân bấm "Cấp phiếu
+      // tính tiền" trên đơn đã huỷ, với bảng món rỗng mà tổng cũ vẫn hiện. Đóng luôn — danh sách
+      // đã được invalidate nên cả hai đơn tự cập nhật.
+      setOrderId(undefined);
+      onOrdersChanged?.();
     } catch (error) {
       toast.error(getApiErrorMessage(error));
     }
