@@ -18,6 +18,8 @@ import {
   OrderResType,
   UpdateOrderType,
   UpdateOrderResType,
+  TransferOrderTableBodyType,
+  TransferOrderTableResType,
 } from '@/app/ValidationSchemas/order.schema';
 import http from '@/lib/http';
 const prefix = '/orders';
@@ -34,6 +36,12 @@ const orderApiRequest = {
     ),
   updateOrder: (id: number, body: UpdateOrderType) =>
     http.put<UpdateOrderResType>(`orders/${id}`, body),
+  /**
+   * Chuyển đơn sang bàn khác (khách đổi bàn). Chỉ đổi chỗ ngồi — tiền của đơn không đổi, nên
+   * không có trường tiền nào trong body.
+   */
+  transferTable: (id: number, body: TransferOrderTableBodyType) =>
+    http.post<TransferOrderTableResType>(`orders/${id}/transfer-table`, body),
   getOrdersList: (params?: OrderQueryType) => {
     if (!params) return http.get<OrdersListResType>('orders');
 

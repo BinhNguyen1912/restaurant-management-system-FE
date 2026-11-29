@@ -5,6 +5,7 @@ import {
   GuestCreateNewOrderType,
   OrdersListResType,
   UpdateOrderType,
+  TransferOrderTableBodyType,
 } from '@/app/ValidationSchemas/order.schema';
 
 export const useGetOrderListQuery = (params?: OrderQueryType) => {
@@ -27,6 +28,23 @@ export const useUpdateOrderMutation = () => {
   return useMutation({
     mutationFn: ({ id, data }: { id: number; data: UpdateOrderType }) =>
       orderApiRequest.updateOrder(id, data),
+  });
+};
+
+/**
+ * Chuyển đơn sang bàn khác. Đổi bàn động vào cả ba chỗ hiển thị: danh sách đơn, chi tiết đơn (bàn
+ * hiện tại) và sơ đồ bàn (bàn cũ/mới đổi trạng thái) — nên làm mới cả ba, không chỉ đơn.
+ */
+export const useTransferOrderTableMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: number; body: TransferOrderTableBodyType }) =>
+      orderApiRequest.transferTable(id, body),
+    onSuccess: () => {
+      for (const queryKey of [['orders'], ['order-detail'], ['tableNodes'], ['invoices']]) {
+        queryClient.invalidateQueries({ queryKey });
+      }
+    },
   });
 };
 

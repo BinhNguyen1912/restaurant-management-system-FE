@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'react-toastify';
-import { Ban, Download, Printer, ReceiptText } from 'lucide-react';
+import { Ban, ArrowRightLeft, Download, Printer, ReceiptText } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -23,7 +23,15 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { useGetOrderDetailQuery } from '@/app/queries/useOrder';
+import { useGetOrderDetailQuery, useTransferOrderTableMutation } from '@/app/queries/useOrder';
+import { useListTableNode } from '@/app/queries/useTableNode';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import {
   useGetInvoiceByOrder,
   useIssueInvoice,
@@ -58,12 +66,18 @@ export default function OrderInvoiceDialog({
   const invoiceQuery = useGetInvoiceByOrder(orderId ?? 0, open);
   const issueInvoice = useIssueInvoice();
   const voidItem = useVoidOrderItem();
+  const transferTable = useTransferOrderTableMutation();
+  // Danh sách bàn để chọn bàn đích. Lọc AVAILABLE ở FE chỉ để gợi ý — BE vẫn là nơi quyết định
+  // (bàn vừa bị người khác chiếm giữa lúc mở hộp thoại sẽ bị BE trả 409).
+  const tableListQuery = useListTableNode({ limit: 100 });
 
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [note, setNote] = useState('');
   const [voidingItemId, setVoidingItemId] = useState<number | null>(null);
   const [voidReason, setVoidReason] = useState('');
+  const [transferTargetId, setTransferTargetId] = useState<string>('');
+  const [transferReason, setTransferReason] = useState('');
 
   useEffect(() => {
     if (!open) return;
@@ -72,6 +86,8 @@ export default function OrderInvoiceDialog({
     setNote('');
     setVoidingItemId(null);
     setVoidReason('');
+    setTransferTargetId('');
+    setTransferReason('');
   }, [open, orderId]);
 
   const invoice = invoiceQuery.data?.payload;
@@ -80,6 +96,12 @@ export default function OrderInvoiceDialog({
   const orderStatus = order?.status as string | undefined;
   const paid = order?.payment?.status === 'SUCCESS' || orderStatus === OrderStatus.PAID;
   const canVoid = Boolean(order) && !paid && orderStatus !== OrderStatus.CANCELLED;
+  /** Chỉ đơn đang ngồi bàn, chưa thu tiền và chưa huỷ mới chuyển bàn được (BE cũng chặn đúng vậy) */
+  const canTransfer = Boolean(order?.tableNodeId) && !paid && orderStatus !== OrderStatus.CANCELLED;
+  const currentTableId = order?.tableNode?.id as number | undefined;
+  const availableTables = ((tableListQuery.data?.payload?.data ?? []) as any[]).filter(
+    (table) => table.status === 'AVAILABLE' && table.id !== currentTableId,
+  );
 
   const items = (order?.items ?? []) as any[];
   const liveSubtotal = items
@@ -97,6 +119,37 @@ export default function OrderInvoiceDialog({
       toast.success('Đã huỷ món');
       setVoidingItemId(null);
       setVoidReason('');
+    } catch (error) {
+      toast.error(getApiErrorMessage(error));
+    }
+  };
+
+  /**
+   * Chuyển bàn: chỉ đổi chỗ ngồi, tiền của đơn giữ nguyên. Bàn đích BE chọn theo trạng thái thật,
+   * nên 409 "bàn vừa có khách" vẫn có thể xảy ra dù FE đã lọc — khi đó chỉ cần chọn bàn khác.
+   */
+  const handleTransfer = async () => {
+    if (!orderId) return;
+    if (!transferTargetId) {
+      toast.error('Chọn bàn cần chuyển tới');
+      return;
+    }
+    try {
+      const res = (await transferTable.mutateAsync({
+        id: orderId,
+        body: {
+          tableNodeId: Number(transferTargetId),
+          reason: transferReason.trim() || undefined,
+        },
+      })) as { payload?: { tableName?: string; fromTableReleased?: boolean } };
+      const tableName = res?.payload?.tableName ?? 'bàn mới';
+      toast.success(
+        res?.payload?.fromTableReleased
+          ? `Đã chuyển sang ${tableName} — bàn cũ đã trống`
+          : `Đã chuyển sang ${tableName} — bàn cũ vẫn còn khách`,
+      );
+      setTransferTargetId('');
+      setTransferReason('');
     } catch (error) {
       toast.error(getApiErrorMessage(error));
     }
@@ -264,6 +317,64 @@ export default function OrderInvoiceDialog({
                 </div>
               </div>
             </div>
+
+            {canTransfer && (
+              <div className="space-y-3 rounded-md border p-3">
+                <div className="flex flex-wrap items-center gap-2 text-sm font-medium">
+                  <ArrowRightLeft className="h-4 w-4" />
+                  <T>Chuyển bàn</T>
+                  {order.tableNode?.name && <Badge variant="secondary">{order.tableNode.name}</Badge>}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  <T>
+                    Chỉ đổi chỗ ngồi — tiền của đơn giữ nguyên, không phải huỷ đơn rồi tạo lại.
+                  </T>
+                </p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="space-y-1">
+                    <Label>
+                      <T>Bàn cần chuyển tới</T>
+                    </Label>
+                    <Select value={transferTargetId} onValueChange={setTransferTargetId}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Chọn bàn trống" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {availableTables.map((table) => (
+                          <SelectItem key={table.id} value={String(table.id)}>
+                            {table.name} · {table.seats} <T>chỗ</T>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {availableTables.length === 0 && (
+                      <p className="text-xs text-muted-foreground">
+                        <T>Không còn bàn trống để chuyển tới.</T>
+                      </p>
+                    )}
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="transfer-reason">
+                      <T>Lý do (tuỳ chọn)</T>
+                    </Label>
+                    <Input
+                      id="transfer-reason"
+                      value={transferReason}
+                      placeholder="Khách xin bàn gần cửa"
+                      onChange={(event) => setTransferReason(event.target.value)}
+                    />
+                  </div>
+                </div>
+                <Button
+                  variant="outline"
+                  onClick={handleTransfer}
+                  disabled={transferTable.isPending || !transferTargetId}
+                >
+                  <ArrowRightLeft className="mr-2 h-4 w-4" />
+                  <T>Chuyển đơn sang bàn này</T>
+                </Button>
+              </div>
+            )}
 
             {!invoice ? (
               <div className="space-y-3 rounded-md border p-3">
