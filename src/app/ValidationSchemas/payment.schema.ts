@@ -14,6 +14,8 @@ export const PaymentShema = z.object({
     PaymentStatus.SUCCESS,
     PaymentStatus.FAILED,
     PaymentStatus.PENDING,
+    PaymentStatus.REFUNDED,
+    PaymentStatus.PARTIALLY_REFUNDED,
   ]),
   transactionId: z.string().nullable(),
   createdAt: z.date(),
