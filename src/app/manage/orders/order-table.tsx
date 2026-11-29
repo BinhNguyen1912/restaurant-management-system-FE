@@ -543,6 +543,7 @@ export default function OrderTable() {
         <OrderInvoiceDialog
           orderId={orderIdInvoice}
           setOrderId={setOrderIdInvoice}
+          onOrdersChanged={refetchOrderList}
         />
 
         {/* Order Statistics */}

@@ -24,11 +24,14 @@ const csp = [
   // `'unsafe-eval'` chỉ ở dev (HMR dùng eval).
   isProd ? "script-src 'self' 'unsafe-inline'" : "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
   // Tailwind + style inline của Radix/recharts; bỏ 'unsafe-inline' là vỡ layout.
-  "style-src 'self' 'unsafe-inline'",
+  // `fonts.googleapis.com` phục vụ stylesheet `@import` của SlideInText; thiếu nó thì trình duyệt
+  // chặn và trang rơi về font dự phòng (đã thấy violation trên console thật).
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   // Ảnh món lấy từ Cloudinary/picsum/domain ngoài (xem `images.remotePatterns` bên dưới), logo
   // chi nhánh trên phiếu tính tiền lấy từ API. Dev thêm http vì API là http://localhost:4000.
   `img-src 'self' data: blob: https:${httpsOnly ? '' : ' http:'}`,
-  "font-src 'self' data:",
+  // File font thật (woff2) do `fonts.gstatic.com` trả về khi stylesheet ở trên được nạp.
+  "font-src 'self' data: https://fonts.gstatic.com",
   // API (fetch) + socket.io (`wss`). Chưa xác định được https thì cho thêm `http:`/`ws:`.
   `connect-src 'self' https: wss:${httpsOnly ? '' : ' http: ws:'}`,
   "worker-src 'self' blob:",

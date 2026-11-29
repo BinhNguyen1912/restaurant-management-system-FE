@@ -145,73 +145,92 @@ const orderTableColumns: ColumnDef<OrderItem>[] = [
   {
     id: 'dishName',
     header: 'Món ăn',
-    cell: ({ row }) => (
-      <div className="flex items-center gap-2">
-        <Popover>
-          <PopoverTrigger asChild>
-            <SafeImage
-              src={row.original.items[0].product.images[0]}
-              alt={row.original.items[0].productName}
-              width={50}
-              height={50}
-              className="rounded-md object-cover w-[50px] h-[50px] cursor-pointer"
-            />
-          </PopoverTrigger>
-          <PopoverContent>
-            <div className="flex flex-wrap gap-2">
-              <SafeImage
-                src={row.original.items[0].product.images[0]}
-                alt={row.original.items[0].productName}
-                width={100}
-                height={100}
-                className="rounded-md object-cover w-[100px] h-[100px]"
-              />
-              <div className="space-y-1 text-sm">
-                <h3 className="font-semibold">
-                  {row.original.items[0].productName}-
-                  {row.original.items[0].skuValue}
-                </h3>
-                <div className="italic">
-                  {formatCurrency(row.original.items[0].skuPrice)}
+    cell: ({ row }) => {
+      /**
+       * `items[0]` có thể không tồn tại, `product` có thể null (SKU đã xoá khỏi danh mục),
+       * `images` cũng có thể null. Truy cập thẳng như trước làm CẢ TRANG ĐƠN trắng: chỉ một
+       * dòng dữ liệu xấu là thu ngân không xem được bất kỳ đơn nào (đã thấy trên trình duyệt).
+       */
+      const item = row.original.items?.[0];
+      const image = item?.product?.images?.[0] ?? '';
+      // `productName` là ảnh chụp lúc gọi món nên luôn có khi dòng món còn tồn tại; nhánh dự
+      // phòng chỉ xảy ra khi đơn không còn dòng nào (ví dụ đơn đã bị gộp sang đơn khác).
+      const name = item?.productName ?? 'Không còn món';
+      const variant = item?.skuValue ? `-${item.skuValue}` : '';
+      const quantity = item?.quantity ?? 0;
+      const price = item?.skuPrice ?? 0;
+
+      return (
+        <div className="flex items-center gap-2">
+          <Popover>
+            <PopoverTrigger asChild>
+              {/* Bọc trong <button>: `SafeImage` là function component không có ref, mà
+                  `asChild` cần một phần tử nhận được ref (React cảnh báo và popover
+                  không bám đúng chỗ). */}
+              <button type="button" aria-label={name} className="shrink-0">
+                <SafeImage
+                  src={image}
+                  alt={name}
+                  width={50}
+                  height={50}
+                  className="rounded-md object-cover w-[50px] h-[50px] cursor-pointer"
+                />
+              </button>
+            </PopoverTrigger>
+            <PopoverContent>
+              <div className="flex flex-wrap gap-2">
+                <SafeImage
+                  src={image}
+                  alt={name}
+                  width={100}
+                  height={100}
+                  className="rounded-md object-cover w-[100px] h-[100px]"
+                />
+                <div className="space-y-1 text-sm">
+                  <h3 className="font-semibold">
+                    {name}
+                    {variant}
+                  </h3>
+                  <div className="italic">{formatCurrency(price)}</div>
                 </div>
               </div>
-            </div>
-          </PopoverContent>
-        </Popover>
+            </PopoverContent>
+          </Popover>
 
-        <div className="space-y-2">
-          <div className="flex items-center gap-2">
-            <span>
-              {' '}
-              {row.original.items[0].productName}-
-              {row.original.items[0].skuValue}
-            </span>
-            <Badge className="px-1" variant={'secondary'}>
-              x{row.original.items[0].quantity}
-            </Badge>
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <span>
+                {' '}
+                {name}
+                {variant}
+              </span>
+              <Badge className="px-1" variant={'secondary'}>
+                x{quantity}
+              </Badge>
+            </div>
+            <span className="italic">{formatCurrency(price * quantity)}</span>
           </div>
-          <span className="italic">
-            {formatCurrency(
-              row.original.items[0].skuPrice * row.original.items[0].quantity,
-            )}
-          </span>
         </div>
-      </div>
-    ),
+      );
+    },
   },
   {
     accessorKey: 'status',
     header: 'Trạng thái',
     cell: function Cell({ row }) {
       const { changeStatus } = useContext(OrderTableContext);
+      const firstItem = row.original.items?.[0];
       const changeOrderStatus = async (
         status: (typeof OrderStatusValues)[number],
       ) => {
+        // Đơn không còn dòng món (món đã bị xoá hết) thì không có gì để đổi trạng thái; trước
+        // đây đọc thẳng `items[0]` nên bấm vào là ném lỗi.
+        if (!firstItem) return;
         changeStatus({
           orderId: row.original.id,
-          dishId: row.original.items[0].skuId,
+          dishId: firstItem.skuId,
           status: status,
-          quantity: row.original.items[0].quantity,
+          quantity: firstItem.quantity,
         });
       };
       return (

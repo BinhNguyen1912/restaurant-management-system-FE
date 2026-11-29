@@ -42,7 +42,9 @@ export default function SafeImage({
   quality,
   title,
   style,
-  fallbackSrc = '/placeholder-food.jpg',
+  // Tên file THẬT trong `public/`: trước đây trỏ `/placeholder-food.jpg` (không tồn tại) nên
+  // mọi món chưa có ảnh hiện icon ảnh vỡ + một request 400 mỗi ảnh.
+  fallbackSrc = '/placeholder-food.svg',
 }: SafeImageProps) {
   const source = src?.trim() ? src : fallbackSrc;
 
