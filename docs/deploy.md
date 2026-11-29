@@ -31,6 +31,14 @@ docker compose --env-file .env.production up -d --build fe
 - Đổi domain API ⇒ **phải build lại image**: `docker compose build --no-cache fe`
 - Sửa `.env.production` rồi `up -d` mà **không build lại** ⇒ FE vẫn gọi domain cũ, không có lỗi nào báo.
 - Sửa `.env.production` chỉ có tác dụng với các biến **runtime** (hiện chỉ `PORT`, `TZ`).
+- **CSP đi theo `NEXT_PUBLIC_URL`** (`next.config.mjs`): build với `https://` thì `connect-src`
+  chỉ cho `https:`; build với `http://` hoặc thiếu biến thì nới thêm `http:`. Chiều ngược lại mới
+  hỏng: build bằng `https://` rồi chạy thật trên http ⇒ **mọi lời gọi API bị CSP chặn**, app trắng
+  trang mà log server không có gì. Nên build đúng domain thật, và kiểm header sau khi deploy:
+
+  ```bash
+  curl -sI https://app.<domain>/ | grep -i content-security-policy
+  ```
 
 ## Kiểm tra
 
