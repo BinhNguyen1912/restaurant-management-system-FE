@@ -12,6 +12,12 @@ export type OrderMoneyBreakdownProps = {
   grandTotal: number;
   /** hiện dòng tổng to hơn (giỏ hàng/thanh toán) */
   emphasizeTotal?: boolean;
+  /**
+   * Đơn gọi cả món chịu mức VAT khác nhau (bia 10% + đồ ăn 8%). Khi đó KHÔNG in một mức bên cạnh
+   * số thuế: con số tổng là của nhiều mức, ghi "VAT 8%" lên đó là nói sai. Bảng chi tiết theo mức
+   * nằm trên phiếu tính tiền.
+   */
+  mixedTaxRates?: boolean;
 };
 
 /**
@@ -28,6 +34,7 @@ export default function OrderMoneyBreakdown({
   pricesIncludeTax,
   grandTotal,
   emphasizeTotal,
+  mixedTaxRates,
 }: OrderMoneyBreakdownProps) {
   return (
     <div className="grid gap-1 text-sm">
@@ -55,8 +62,11 @@ export default function OrderMoneyBreakdown({
       {taxTotal > 0 ? (
         <div className="flex justify-between">
           <span className="text-muted-foreground">
-            VAT{taxRate ? ` ${taxRate}%` : ''}
-            {pricesIncludeTax ? ' (đã gồm trong giá)' : ' (cộng thêm)'}
+            {mixedTaxRates
+              ? 'VAT (nhiều mức — xem phiếu tính tiền)'
+              : `VAT${taxRate ? ` ${taxRate}%` : ''}${
+                  pricesIncludeTax ? ' (đã gồm trong giá)' : ' (cộng thêm)'
+                }`}
           </span>
           <span>{formatCurrency(taxTotal)}</span>
         </div>

@@ -97,6 +97,8 @@ export const ProductSchema = z.object({
   variants: VariantsSchema,
   publishedAt: z.coerce.date().nullable(),
   images: z.array(z.string()),
+  /** VAT (%) riêng của món — null = theo chi nhánh */
+  taxRate: z.number().nullable().optional(),
   createdById: z.number().nullable(),
   updatedById: z.number().nullable(),
   deletedById: z.number().nullable(),
@@ -469,6 +471,18 @@ export const ProductPriceInputSchema = z
   .positive('Giá phải lớn hơn 0');
 
 /**
+ * VAT (%) riêng của món — `null` = dùng mức của chi nhánh.
+ *
+ * Mức thuế là thuộc tính của LOẠI HÀNG: bia/rượu 10%, đồ ăn 8%. Để trống ở đây là "theo chi nhánh",
+ * nên món bia phải được khai 10% thì hoá đơn mới đúng.
+ */
+export const ProductTaxRateInputSchema = z
+  .number()
+  .min(0, 'VAT không âm')
+  .max(100, 'VAT tối đa 100%')
+  .nullable();
+
+/**
  * Schema dùng cho form thêm món ở FE.
  * Không chứa `skus` vì SKU được sinh từ biến thể lúc submit — tránh việc form báo lỗi
  * "sai số lượng SKU" trong lúc người dùng đang nhập.
@@ -482,6 +496,8 @@ export const CreateProductFormSchema = z.object({
   categories: z.array(z.number().int().positive()),
   publishedAt: z.date().nullable(),
   variants: z.array(VariantSchema),
+  /** để trống = theo mức của chi nhánh */
+  taxRate: ProductTaxRateInputSchema,
 });
 
 export type CreateProductFormType = z.infer<typeof CreateProductFormSchema>;
@@ -508,6 +524,8 @@ export const CreateProductBodySchema = ProductSchema.pick({
     description: ProductDescriptionInputSchema,
     categories: z.array(z.coerce.number().int().positive()),
     skus: z.array(UpsertSKUBodySchema),
+    // không gửi = theo chi nhánh; gửi null = xoá mức riêng
+    taxRate: ProductTaxRateInputSchema.optional(),
   })
   .strict()
   .superRefine(({ variants, skus, basePrice, images, name }, ctx) => {
@@ -573,6 +591,8 @@ export const UpdateProductBodySchema = ProductSchema.pick({
     description: z.string().trim().max(500, 'Mô tả tối đa 500 ký tự').optional(),
     categories: z.array(z.coerce.number().int().positive()),
     skus: z.array(UpsertSKUBodySchema),
+    // không gửi = giữ nguyên; gửi null = quay về mức của chi nhánh
+    taxRate: ProductTaxRateInputSchema.optional(),
   })
   .strict()
   .superRefine(({ variants, skus, basePrice, images, name }, ctx) => {

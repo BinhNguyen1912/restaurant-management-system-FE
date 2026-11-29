@@ -20,6 +20,18 @@ export const invoiceLineSnapshotSchema = z.object({
   quantity: z.number(),
   unitPrice: z.number(),
   amount: z.number(),
+  /** VAT (%) của chính dòng này — null = phiếu cũ, dùng `taxRate` của phiếu */
+  taxRate: z.number().nullable().optional(),
+});
+
+/**
+ * Thuế tách theo TỪNG MỨC: đơn gọi bia (10%) và cơm (8%) in ra hai dòng VAT.
+ * Phiếu cũ chưa có bảng này thì mảng rỗng, FE quay về hiện một dòng như trước.
+ */
+export const invoiceTaxLineSchema = z.object({
+  rate: z.number(),
+  base: z.number(),
+  tax: z.number(),
 });
 
 export const invoiceSchema = z.object({
@@ -39,6 +51,7 @@ export const invoiceSchema = z.object({
   currency: z.string(),
   branchSnapshot: invoiceBranchSnapshotSchema,
   itemsSnapshot: z.array(invoiceLineSnapshotSchema),
+  taxLines: z.array(invoiceTaxLineSchema).default([]),
   note: z.string().nullable(),
   issuedAt: z.string(),
   issuedById: z.number().nullable(),

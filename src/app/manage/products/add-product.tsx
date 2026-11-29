@@ -72,6 +72,8 @@ export default function AddDish() {
       categories: [],
       variants: [],
       publishedAt: null,
+      // null = theo mức VAT của chi nhánh (món bia phải khai 10%)
+      taxRate: null,
     },
   });
 
@@ -323,6 +325,8 @@ export default function AddDish() {
         publishedAt: values.publishedAt,
         variants: uploadedVariants,
         skus,
+        // null = theo chi nhánh; món bia/rượu khai 10% để hoá đơn đúng mức
+        taxRate: values.taxRate ?? null,
       };
 
       await addProductMutation.mutateAsync(body);
@@ -523,6 +527,44 @@ export default function AddDish() {
                     )}
                   />
                 </div>
+
+                <FormField
+                  control={form.control}
+                  name="taxRate"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t('VAT riêng của món (%)')}</FormLabel>
+                      <FormControl>
+                        <Input
+                          id="tax-rate"
+                          type="number"
+                          min={0}
+                          max={100}
+                          step={0.5}
+                          placeholder={t('Để trống = theo chi nhánh')}
+                          value={
+                            field.value === null || field.value === undefined
+                              ? ''
+                              : field.value
+                          }
+                          onChange={(e) =>
+                            field.onChange(
+                              e.target.value === ''
+                                ? null
+                                : Number(e.target.value),
+                            )
+                          }
+                        />
+                      </FormControl>
+                      <p className="text-xs text-muted-foreground">
+                        {t(
+                          'Bia, rượu chịu 10%; đồ ăn thường 8%. Để trống thì món dùng mức VAT của chi nhánh.',
+                        )}
+                      </p>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
                 <div className="grid grid-cols-2 gap-4">
                   <FormField
