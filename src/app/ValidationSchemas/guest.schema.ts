@@ -107,6 +107,8 @@ export const guestOrderSchema = z.object({
       PaymentStatus.SUCCESS,
       PaymentStatus.FAILED,
       PaymentStatus.PENDING,
+      PaymentStatus.REFUNDED,
+      PaymentStatus.PARTIALLY_REFUNDED,
     ]),
   }),
   items: z.array(guestOrderItemSchema),

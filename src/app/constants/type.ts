@@ -89,12 +89,20 @@ export const PaymentStatus = {
   SUCCESS: 'SUCCESS',
   FAILED: 'FAILED',
   PENDING: 'PENDING',
+  /**
+   * BE hoàn tiền khi huỷ đơn đã thu. Thiếu hai giá trị này thì `GET /orders` trả về trạng thái mà
+   * zod không nhận ⇒ cả danh sách đơn parse lỗi ngay sau lần hoàn tiền đầu tiên.
+   */
+  REFUNDED: 'REFUNDED',
+  PARTIALLY_REFUNDED: 'PARTIALLY_REFUNDED',
 } as const;
 
 export const PaymentStatusValues = [
   PaymentStatus.SUCCESS,
   PaymentStatus.FAILED,
   PaymentStatus.PENDING,
+  PaymentStatus.REFUNDED,
+  PaymentStatus.PARTIALLY_REFUNDED,
 ] as const;
 
 export const TypeToOrderStatus = {

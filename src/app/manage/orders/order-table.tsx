@@ -46,7 +46,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { cn, getVietnameseOrderStatus, handleErrorApi } from '@/lib/utils';
+import { cn, formatCurrency, getVietnameseOrderStatus, handleErrorApi } from '@/lib/utils';
 import { useAppStore } from '@/components/app-provider';
 import { getAccessTokenFormLocalStorage, generateSocketIo } from '@/lib/utils';
 import { OrderStatus, OrderStatusValues } from '@/app/constants/type';
@@ -82,18 +82,22 @@ export type Statics = {
 export type OrderObjectByGuestID = Record<number, OrdersListResType['data']>;
 export type ServingGuestByTableNumber = Record<number, OrderObjectByGuestID>;
 
+/** Payload đổi trạng thái đơn — dùng chung cho context, implementation và người gọi. */
+type ChangeOrderStatusPayload = {
+  orderId: number;
+  dishId: number;
+  status: (typeof OrderStatusValues)[number];
+  quantity: number;
+  reason?: string;
+};
+
 export const OrderTableContext = createContext({
   setOrderIdEdit: (value: number | undefined) => {},
   orderIdEdit: undefined as number | undefined,
   /** đơn đang mở hộp thoại phiếu tính tiền (in phiếu + huỷ món) */
   setOrderIdInvoice: (value: number | undefined) => {},
   orderIdInvoice: undefined as number | undefined,
-  changeStatus: (payload: {
-    orderId: number;
-    dishId: number;
-    status: (typeof OrderStatusValues)[number];
-    quantity: number;
-  }) => {},
+  changeStatus: async (_payload: ChangeOrderStatusPayload) => false,
   orderObjectByGuestId: {} as OrderObjectByGuestID,
   refetchOrderList: () => {},
 });
@@ -332,14 +336,23 @@ export default function OrderTable() {
     }
     setIsCancelSubmitting(true);
     try {
-      await changeStatus({
+      const ok = await changeStatus({
         orderId: cancelRequest.orderId,
         dishId: cancelRequest.dishId,
         quantity: cancelRequest.quantity,
         status: OrderStatus.CANCELLED,
         reason: cancelRequest.reason,
       });
+      // BE từ chối (400) thì `changeStatus` đã hiện lỗi — không được báo "đã hoàn tiền" khi chưa
+      if (!ok) return;
+      toast.success(
+        cancelRequest.isPaid
+          ? t('Đã huỷ đơn và hoàn tiền cho khách')
+          : t('Đã huỷ đơn'),
+      );
       setCancelRequest(null);
+      // Sổ cái/báo cáo đã đổi (bút toán đảo) — tải lại để bảng không hiện số cũ
+      refetchOrderList();
     } finally {
       setIsCancelSubmitting(false);
     }
@@ -359,25 +372,34 @@ export default function OrderTable() {
     dishId: number;
     quantity: number;
     reason: string;
+    /** đơn đã thu tiền ⇒ huỷ là HOÀN TIỀN, phải nói rõ số tiền trước khi bấm */
+    isPaid: boolean;
+    paidAmount: number;
   } | null>(null);
   const [isCancelSubmitting, setIsCancelSubmitting] = useState(false);
 
-  const changeStatus = async (body: {
-    orderId: number;
-    dishId: number;
-    status: (typeof OrderStatusValues)[number];
-    quantity: number;
-    reason?: string;
-  }) => {
+  /**
+   * Đổi trạng thái đơn. Trả `true` khi BE chấp nhận — người gọi PHẢI kiểm giá trị này trước khi báo
+   * thành công: lỗi BE đã hiện toast riêng qua `handleErrorApi`, còn báo "đã hoàn tiền" khi request
+   * 400 là nói dối thu ngân về dòng tiền.
+   */
+  const changeStatus = async (
+    body: ChangeOrderStatusPayload,
+  ): Promise<boolean> => {
     // Chưa có lý do -> hỏi trước, chưa gọi API
     if (body.status === OrderStatus.CANCELLED && !body.reason?.trim()) {
+      const order = orderList.find((item) => item.id === body.orderId);
+      const paymentStatus = order?.payment?.status;
       setCancelRequest({
         orderId: body.orderId,
         dishId: body.dishId,
         quantity: body.quantity,
         reason: '',
+        isPaid:
+          paymentStatus === 'SUCCESS' || paymentStatus === 'PARTIALLY_REFUNDED',
+        paidAmount: Number(order?.payment?.amount ?? 0),
       });
-      return;
+      return false;
     }
 
     try {
@@ -405,8 +427,10 @@ export default function OrderTable() {
           return order;
         }),
       );
+      return true;
     } catch (error) {
       handleErrorApi({ error });
+      return false;
     }
   };
   // Table setup
@@ -545,6 +569,81 @@ export default function OrderTable() {
           setOrderId={setOrderIdInvoice}
           onOrdersChanged={refetchOrderList}
         />
+
+        {/**
+         * Hộp thoại huỷ đơn. Trước đây `setCancelRequest` được gọi nhưng KHÔNG có hộp thoại nào
+         * render nó, nên chọn "Đã huỷ" trong cột trạng thái thì không có gì xảy ra (và đường hoàn
+         * tiền của BE không bao giờ được gọi tới).
+         *
+         * Đơn đã thu tiền thì cảnh báo rõ: huỷ là hoàn tiền — BE ghi bút toán đảo cho doanh thu và
+         * đánh dấu thanh toán REFUNDED, tiền mặt phải trả khách ngay.
+         */}
+        <Dialog
+          open={Boolean(cancelRequest)}
+          onOpenChange={(open) => {
+            if (!open && !isCancelSubmitting) setCancelRequest(null);
+          }}
+        >
+          <DialogContent className="sm:max-w-[460px]">
+            <DialogHeader>
+              <DialogTitle>{t('Huỷ đơn')}</DialogTitle>
+              <DialogDescription>
+                {t(
+                  'Lý do được ghi vào nhật ký thao tác để giải trình khi đối soát.',
+                )}
+              </DialogDescription>
+            </DialogHeader>
+
+            {cancelRequest?.isPaid && (
+              <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+                <p className="font-medium">
+                  {t('Đơn đã thu tiền — huỷ sẽ hoàn tiền cho khách')}
+                </p>
+                <p className="mt-1">
+                  {t('Số tiền hoàn')}:{' '}
+                  <span className="font-semibold">
+                    {formatCurrency(cancelRequest.paidAmount)}
+                  </span>
+                </p>
+                <p className="mt-1 text-xs">
+                  {t(
+                    'Hệ thống ghi bút toán đảo (doanh thu về 0) và đánh dấu thanh toán là đã hoàn. Tiền mặt phải trả khách ngay trong ca.',
+                  )}
+                </p>
+              </div>
+            )}
+
+            <Textarea
+              placeholder={t('Lý do huỷ đơn')}
+              rows={3}
+              value={cancelRequest?.reason ?? ''}
+              onChange={(event) =>
+                setCancelRequest((prev) =>
+                  prev ? { ...prev, reason: event.target.value } : prev,
+                )
+              }
+            />
+
+            <DialogFooter>
+              <Button
+                variant="outline"
+                disabled={isCancelSubmitting}
+                onClick={() => setCancelRequest(null)}
+              >
+                {t('Không huỷ')}
+              </Button>
+              <Button
+                variant="destructive"
+                disabled={isCancelSubmitting}
+                onClick={confirmCancel}
+              >
+                {cancelRequest?.isPaid
+                  ? t('Huỷ và hoàn tiền')
+                  : t('Huỷ đơn')}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
         {/* Order Statistics */}
 
