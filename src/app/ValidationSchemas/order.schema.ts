@@ -248,6 +248,27 @@ export const UpdateOrderResSchema = z.object({
   order: OrderResSchema,
   socketId: z.string(),
 });
+
+/**
+ * Chuyển đơn sang bàn khác. Body KHÔNG có trường tiền nào: chuyển bàn không phải cách sửa hoá đơn
+ * — tiền của đơn giữ nguyên ở bàn mới (BE chặn bằng 400 nếu ai đó thử).
+ */
+export const TransferOrderTableBodySchema = z.object({
+  tableNodeId: z.coerce.number().int().positive(),
+  reason: z.string().trim().max(255).optional(),
+});
+
+/** BE trả đúng thứ thu ngân cần biết: đơn nào sang bàn nào, và bàn cũ đã trống chưa */
+export const TransferOrderTableResSchema = z.object({
+  orderId: z.number(),
+  tableNodeId: z.number(),
+  tableName: z.string(),
+  fromTableReleased: z.boolean(),
+  socketId: z.string(),
+});
+
+export type TransferOrderTableBodyType = z.infer<typeof TransferOrderTableBodySchema>;
+export type TransferOrderTableResType = z.infer<typeof TransferOrderTableResSchema>;
 export type OrderQueryType = z.infer<typeof OrderQuerySchema>;
 export type OrderItemType = z.infer<typeof OrderItemSchema>;
 export type OrderGuestType = z.infer<typeof OrderGuestSchema>;
