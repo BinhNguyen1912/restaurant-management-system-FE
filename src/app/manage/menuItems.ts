@@ -15,6 +15,7 @@ import {
   ClipboardCheck,
   ClipboardList,
   ChefHat,
+  Megaphone,
   Wallet,
   ScrollText,
   Percent,
@@ -188,6 +189,14 @@ const menuItems = [
     Icon: ChefHat,
     href: '/manage/kitchen',
     permission: { module: 'KITCHEN', method: 'GET' },
+    group: 'Thực đơn',
+  },
+  {
+    /** Chỉ ADMIN có quyền CAMPAIGNS — gửi tin quảng cáo là quyết định, không phải thao tác vận hành. */
+    title: 'Chiến Dịch Quảng Cáo',
+    Icon: Megaphone,
+    href: '/manage/campaigns',
+    permission: { module: 'CAMPAIGNS', method: 'GET' },
     group: 'Thực đơn',
   },
   {
