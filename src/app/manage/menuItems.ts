@@ -128,6 +128,14 @@ const menuItems = [
     group: 'Bán hàng',
   },
   {
+    /** Màn hình lễ tân: danh sách lượt đặt bàn của ngày, nút bấm theo trạng thái (ticket #04) */
+    title: 'Đặt bàn',
+    Icon: ClipboardClock,
+    href: '/manage/reservations',
+    permission: { module: 'RESERVATION', method: 'GET' },
+    group: 'Bán hàng',
+  },
+  {
     title: 'Món ăn',
     Icon: Salad,
     href: '/manage/products',
