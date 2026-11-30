@@ -11,6 +11,7 @@ import {
   Warehouse,
   AlarmSmoke,
   ClipboardClock,
+  ClipboardCheck,
   Wallet,
   ScrollText,
   Percent,
@@ -156,6 +157,13 @@ const menuItems = [
     Icon: Warehouse,
     href: '/manage/ingredients',
     permission: { module: 'INGREDIENTS', method: 'GET' },
+    group: 'Thực đơn',
+  },
+  {
+    title: 'Kiểm Kê Kho',
+    Icon: ClipboardCheck,
+    href: '/manage/stocktake',
+    permission: { module: 'STOCKTAKES', method: 'GET' },
     group: 'Thực đơn',
   },
   {
