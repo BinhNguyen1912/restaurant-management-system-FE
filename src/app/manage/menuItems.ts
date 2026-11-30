@@ -13,6 +13,7 @@ import {
   AlarmSmoke,
   ClipboardClock,
   ClipboardCheck,
+  ClipboardList,
   Wallet,
   ScrollText,
   Percent,
@@ -158,6 +159,13 @@ const menuItems = [
     Icon: Warehouse,
     href: '/manage/ingredients',
     permission: { module: 'INGREDIENTS', method: 'GET' },
+    group: 'Thực đơn',
+  },
+  {
+    title: 'Đơn Mua Hàng',
+    Icon: ClipboardList,
+    href: '/manage/purchase-orders',
+    permission: { module: 'PURCHASE-ORDERS', method: 'GET' },
     group: 'Thực đơn',
   },
   {
