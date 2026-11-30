@@ -8,8 +8,10 @@ import {
 /**
  * Danh sách lượt đặt bàn của một ngày (màn hình lễ tân).
  *
- * `staleTime` ngắn: lễ tân làm việc trên danh sách này cả ca, và người khác cũng đổi trạng thái.
- * Không để 10 phút: bấm "vào bàn" xong mà máy bên cạnh vẫn hiện "đã xác nhận" là chuyện thật.
+ * `staleTime` ngắn + `refetchInterval`: lễ tân làm việc trên danh sách này cả ca, và người khác cũng
+ * đổi trạng thái. Không để 10 phút: bấm "vào bàn" xong mà máy bên cạnh vẫn hiện "đã xác nhận" là
+ * chuyện thật. Làm mới định kỳ giống `useCashShift` — màn hình chung thì phải tự cập nhật, không chờ
+ * người dùng bấm gì.
  */
 export const useListReservationStaff = (
   query: Partial<ReservationStaffQueryType>,
@@ -18,6 +20,7 @@ export const useListReservationStaff = (
     queryKey: ['reservations', query],
     queryFn: () => reservationRequestApi.list(query),
     staleTime: 1000 * 20,
+    refetchInterval: 30_000,
   });
 };
 

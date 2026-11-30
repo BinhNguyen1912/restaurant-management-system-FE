@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { endOfDay, startOfDay } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -77,11 +78,8 @@ const toDateInputValue = (date: Date) =>
  * phương thì khung ngày đúng bằng cái người dùng nhìn thấy trên lịch.
  */
 const dayRange = (value: string) => {
-  const from = new Date(`${value}T00:00:00`);
-  const to = new Date(from);
-  to.setDate(to.getDate() + 1);
-  to.setMilliseconds(-1);
-  return { fromDate: from.toISOString(), toDate: to.toISOString() };
+  const day = startOfDay(new Date(`${value}T00:00:00`));
+  return { fromDate: day.toISOString(), toDate: endOfDay(day).toISOString() };
 };
 
 const formatTime = (iso: string) =>
