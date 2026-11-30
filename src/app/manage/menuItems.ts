@@ -14,6 +14,7 @@ import {
   ClipboardClock,
   ClipboardCheck,
   ClipboardList,
+  ChefHat,
   Wallet,
   ScrollText,
   Percent,
@@ -180,6 +181,13 @@ const menuItems = [
     Icon: ClipboardCheck,
     href: '/manage/stocktake',
     permission: { module: 'STOCKTAKES', method: 'GET' },
+    group: 'Thực đơn',
+  },
+  {
+    title: 'Màn Hình Bếp',
+    Icon: ChefHat,
+    href: '/manage/kitchen',
+    permission: { module: 'KITCHEN', method: 'GET' },
     group: 'Thực đơn',
   },
   {

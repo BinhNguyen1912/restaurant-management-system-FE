@@ -292,7 +292,11 @@ const orderTableColumns: ColumnDef<OrderItem>[] = [
       return (
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="h-8 w-8 p-0">
+            <Button
+              variant="ghost"
+              className="h-8 w-8 p-0"
+              data-testid={`order-actions-${row.original.id}`}
+            >
               <span className="sr-only">Open menu</span>
               <DotsHorizontalIcon className="h-4 w-4" />
             </Button>
@@ -301,7 +305,10 @@ const orderTableColumns: ColumnDef<OrderItem>[] = [
             <DropdownMenuLabel>Actions</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={openEditOrder}>{tr("Sửa")}</DropdownMenuItem>
-            <DropdownMenuItem onClick={openInvoice}>
+            <DropdownMenuItem
+              onClick={openInvoice}
+              data-testid={`order-invoice-${row.original.id}`}
+            >
               {tr("Phiếu tính tiền / huỷ món")}
             </DropdownMenuItem>
           </DropdownMenuContent>
