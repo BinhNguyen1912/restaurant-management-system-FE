@@ -1271,5 +1271,7 @@
  "Không in được phiếu của phần này": "Không in được phiếu của phần này",
  "Chọn ít nhất một món cho phần này": "Chọn ít nhất một món cho phần này",
  "Chọn món cho ít nhất một phần, phần còn lại tự thành phần cuối": "Chọn món cho ít nhất một phần, phần còn lại tự thành phần cuối",
- "Đã thu": "Đã thu"
+ "Đã thu": "Đã thu",
+ "Mỗi phần chỉ lấy món trong một đơn — tách đơn kia thành phần khác": "Mỗi phần chỉ lấy món trong một đơn — tách đơn kia thành phần khác",
+ "Đã thu đủ các phần — bấm nút in để in lại phiếu của từng phần.": "Đã thu đủ các phần — bấm nút in để in lại phiếu của từng phần."
 }

@@ -1230,5 +1230,7 @@
  "Không in được phiếu của phần này": "Could not print this part receipt",
  "Chọn ít nhất một món cho phần này": "Choose at least one item for this part",
  "Chọn món cho ít nhất một phần, phần còn lại tự thành phần cuối": "Choose items for at least one part; whatever is left becomes the last part",
- "Đã thu": "Collected"
+ "Đã thu": "Collected",
+ "Mỗi phần chỉ lấy món trong một đơn — tách đơn kia thành phần khác": "Each part takes items from one order only — split the other order into its own part",
+ "Đã thu đủ các phần — bấm nút in để in lại phiếu của từng phần.": "All parts are collected — use the print button to reprint any part receipt."
 }

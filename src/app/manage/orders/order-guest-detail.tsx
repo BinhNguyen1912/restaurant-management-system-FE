@@ -73,7 +73,9 @@ export default function OrderGuestDetail({
    * phần rồi, thu lại là thu hai lần. Nút phải tắt theo đúng sự thật đó.
    */
   const openSplit = useOpenOrderSplit(safeGuest?.id);
-  const splitIsOpen = Boolean(openSplit.data?.payload?.split);
+  // Kế hoạch VỪA HOÀN TẤT vẫn được trả về để in phiếu từng phần, nhưng nó KHÔNG chặn thu tiền:
+  // chỉ kế hoạch còn mở mới chia tiền của bàn, lúc đó mới không được thu cả loạt.
+  const splitIsOpen = openSplit.data?.payload?.split?.status === 'OPEN';
   /** Bấm thu tiền là thao tác tiền thật: phải xác nhận và hiện số tiền trước khi gọi API. */
   const [confirmOpen, setConfirmOpen] = useState(false);
 

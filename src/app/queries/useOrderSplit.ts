@@ -7,11 +7,15 @@ import { CreateOrderSplitBody } from '@/app/ValidationSchemas/order-split.schema
 
 const QUERY_KEY = ['order-split'];
 
-/** Mọi thứ đụng tiền phải làm mới: đơn, sổ, ca, báo cáo — cùng bộ khoá với đường thu tiền cả loạt */
-const invalidateMoney = (queryClient: ReturnType<typeof useQueryClient>) => {
+/**
+ * Làm mới các con số TIỀN (sổ, ca, báo cáo) + kế hoạch tách.
+ *
+ * KHÔNG đụng `['orders']` ở đây: bảng đơn dựng lại là Popover đang mở (khối tách nằm trong đó) bị
+ * unmount, thu ngân mất danh sách phần ngay giữa lúc thu. Bảng đơn chỉ cần làm mới khi trạng thái
+ * đơn thật sự đổi — tức lúc thu xong phần cuối (xem `usePaySplitPartMutation`).
+ */
+const refreshMoneyReports = (queryClient: ReturnType<typeof useQueryClient>) => {
   for (const queryKey of [
-    ['orders'],
-    ['order-detail'],
     QUERY_KEY,
     ['cash-shifts'],
     ['cash-book'],
@@ -38,15 +42,22 @@ export const useCreateOrderSplitMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (body: CreateOrderSplitBody) => orderSplitApiRequest.create(body),
-    onSuccess: () => invalidateMoney(queryClient),
+    onSuccess: () => refreshMoneyReports(queryClient),
   });
 };
 
 export const usePaySplitPartMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, partIndex }: { id: number; partIndex: number }) =>
-      orderSplitApiRequest.payPart(id, partIndex),
-    onSuccess: () => invalidateMoney(queryClient),
+    mutationFn: ({ id, partIndex, note }: { id: number; partIndex: number; note?: string }) =>
+      orderSplitApiRequest.payPart(id, partIndex, note),
+    onSuccess: (response) => {
+      refreshMoneyReports(queryClient);
+      // Thu phần cuối thì các đơn chuyển PAID ⇒ lúc này mới làm mới bảng đơn
+      if (response.payload?.status === 'COMPLETED') {
+        queryClient.invalidateQueries({ queryKey: ['orders'] });
+        queryClient.invalidateQueries({ queryKey: ['order-detail'] });
+      }
+    },
   });
 };

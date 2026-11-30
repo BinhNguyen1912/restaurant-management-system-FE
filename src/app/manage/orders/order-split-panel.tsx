@@ -32,6 +32,7 @@ import {
 } from '@/app/queries/useOrderSplit';
 
 type Line = { orderId: number; itemId: number; productName: string; quantity: number };
+type PickedItem = { orderId: number; itemId: number; quantity: number };
 
 /**
  * Tách hoá đơn (ticket #05). Một bàn trả tiền riêng từng người: chọn món cho từng phần (hoặc chia
@@ -39,25 +40,27 @@ type Line = { orderId: number; itemId: number; productName: string; quantity: nu
  *
  * FE không tự tính tiền của các phần: BE là nguồn duy nhất và bảo đảm Σ các phần = hoá đơn gốc tới
  * từng đồng. Ở đây chỉ hiển thị số BE trả về — tự tính lại là mở đường cho hai con số khác nhau.
+ *
+ * Khối tách nằm INLINE trong panel, không dùng Dialog lồng nhau: panel này sống trong Popover của
+ * bảng đơn, mà Radix đóng Popover khi một Dialog portaled mở ra — thu ngân vừa tách xong là mất
+ * danh sách phần để thu. Chỉ phiếu in dùng Dialog (in xong là hết việc).
  */
 export default function OrderSplitPanel({
   guestId,
   orders,
-  onSplitOpenChange,
 }: {
   guestId: number;
   orders: OrdersListResType['data'];
-  onSplitOpenChange?: (open: boolean) => void;
 }) {
   const { t } = useI18n();
   const openSplitQuery = useOpenOrderSplit(guestId);
   const createSplit = useCreateOrderSplitMutation();
   const payPart = usePaySplitPartMutation();
 
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const [builderOpen, setBuilderOpen] = useState(false);
   const [mode, setMode] = useState<'BY_GUESTS' | 'BY_ITEMS'>('BY_GUESTS');
   const [partCount, setPartCount] = useState(2);
-  const [parts, setParts] = useState<{ items: { orderId: number; itemId: number; quantity: number }[] }[]>([]);
+  const [parts, setParts] = useState<{ items: PickedItem[] }[]>([]);
   const [picked, setPicked] = useState<Record<number, number>>({});
   const [receipt, setReceipt] = useState<SplitPartReceiptType | null>(null);
   const [receiptLoading, setReceiptLoading] = useState(false);
@@ -81,8 +84,15 @@ export default function OrderSplitPanel({
     }
   }
   const pool = allLines.filter((line) => (takenByItem.get(line.itemId) ?? 0) < line.quantity);
+  // nhóm theo đơn: một phần chỉ lấy món trong MỘT đơn, vì BE chia tiền theo từng đơn
+  const poolByOrder = orders
+    .map((order) => ({
+      orderId: order.id,
+      lines: pool.filter((line) => line.orderId === order.id),
+    }))
+    .filter((group) => group.lines.length > 0);
 
-  const resetDialog = () => {
+  const reset = () => {
     setParts([]);
     setPicked({});
     setMode('BY_GUESTS');
@@ -101,6 +111,10 @@ export default function OrderSplitPanel({
       ...item,
       orderId: pool.find((line) => line.itemId === item.itemId)?.orderId as number,
     }));
+    if (new Set(withOrder.map((item) => item.orderId)).size > 1) {
+      toast.info(t('Mỗi phần chỉ lấy món trong một đơn — tách đơn kia thành phần khác'));
+      return;
+    }
     setParts((current) => [...current, { items: withOrder }]);
     setPicked({});
   };
@@ -117,18 +131,15 @@ export default function OrderSplitPanel({
       // mỗi lần "thêm phần" là MỘT phần riêng, gửi đúng thứ tự; món còn lại BE tự thành phần cuối
       body.selections = parts.map((part) => ({
         orderId: part.items[0].orderId,
-        items: part.items
-          .filter((item) => item.orderId === part.items[0].orderId)
-          .map((item) => ({ itemId: item.itemId, quantity: item.quantity })),
+        items: part.items.map((item) => ({ itemId: item.itemId, quantity: item.quantity })),
       }));
     }
 
     createSplit.mutate(body, {
       onSuccess: () => {
         toast.success(t('Đã tách hoá đơn'));
-        resetDialog();
-        setDialogOpen(false);
-        onSplitOpenChange?.(true);
+        reset();
+        setBuilderOpen(false);
         // KHÔNG gọi refetch của bảng đơn ở đây: bảng dựng lại là popover đang làm việc bị đóng,
         // thu ngân mất danh sách phần vừa tách. Query của panel tự làm mới qua invalidate.
       },
@@ -164,19 +175,24 @@ export default function OrderSplitPanel({
   };
 
   return (
-    <div className="space-y-2 rounded-md border p-3">
+    <div className="space-y-2 rounded-md border p-3" data-testid="split-panel">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 text-sm font-medium">
           <Scissors className="h-4 w-4" />
           {t('Tách hoá đơn')}
         </div>
         {split ? (
-          <Badge variant="secondary">
+          <Badge variant="secondary" data-testid="split-progress">
             {split.parts.filter((part) => part.status === 'PAID').length}/{split.partCount}{' '}
             {t('phần đã thu')}
           </Badge>
         ) : (
-          <Button size="sm" variant="outline" onClick={() => setDialogOpen(true)}>
+          <Button
+            size="sm"
+            variant="outline"
+            data-testid="split-open-builder"
+            onClick={() => setBuilderOpen((open) => !open)}
+          >
             {t('Chia hoá đơn')}
           </Button>
         )}
@@ -201,6 +217,7 @@ export default function OrderSplitPanel({
                     <Button
                       size="sm"
                       variant="ghost"
+                      data-testid={`split-receipt-${part.partIndex}`}
                       disabled={receiptLoading}
                       onClick={() => openReceipt(part.partIndex)}
                     >
@@ -208,7 +225,12 @@ export default function OrderSplitPanel({
                     </Button>
                   </>
                 ) : (
-                  <Button size="sm" disabled={payPart.isPending} onClick={() => pay(part.partIndex)}>
+                  <Button
+                    size="sm"
+                    data-testid={`split-pay-${part.partIndex}`}
+                    disabled={payPart.isPending}
+                    onClick={() => pay(part.partIndex)}
+                  >
                     {payPart.isPending ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
@@ -220,21 +242,20 @@ export default function OrderSplitPanel({
               </span>
             </div>
           ))}
-          <p className="text-xs text-muted-foreground">
-            {t('Đang tách thì không thu cả hoá đơn một lần được — thu từng phần ở trên.')}
-          </p>
+          {split.status === 'OPEN' ? (
+            <p className="text-xs text-muted-foreground">
+              {t('Đang tách thì không thu cả hoá đơn một lần được — thu từng phần ở trên.')}
+            </p>
+          ) : (
+            <p className="text-xs text-muted-foreground">
+              {t('Đã thu đủ các phần — bấm nút in để in lại phiếu của từng phần.')}
+            </p>
+          )}
         </div>
       ) : null}
 
-      <Dialog open={dialogOpen} onOpenChange={(open) => (open ? setDialogOpen(true) : (setDialogOpen(false), resetDialog()))}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <DialogTitle>{t('Tách hoá đơn')}</DialogTitle>
-            <DialogDescription>
-              {t('Chia đều theo số khách, hoặc chọn món cho từng phần. Phần còn lại tự thành phần cuối.')}
-            </DialogDescription>
-          </DialogHeader>
-
+      {!split && builderOpen ? (
+        <div className="space-y-2" data-testid="split-builder">
           <div className="flex gap-2">
             <Button
               size="sm"
@@ -266,33 +287,44 @@ export default function OrderSplitPanel({
             </div>
           ) : (
             <div className="space-y-2">
-              <div className="max-h-56 space-y-1 overflow-auto">
-                {pool.length === 0 ? (
+              <div className="max-h-56 space-y-2 overflow-auto">
+                {poolByOrder.length === 0 ? (
                   <p className="text-sm text-muted-foreground">
                     {t('Đã chọn hết món. Phần còn lại tự thành phần cuối.')}
                   </p>
                 ) : (
-                  pool.map((line) => (
-                    <div key={line.itemId} className="flex items-center justify-between gap-2 text-sm">
-                      <span className="truncate">
-                        {line.productName}{' '}
-                        <span className="text-muted-foreground">
-                          ({line.quantity})
-                        </span>
-                      </span>
-                      <Input
-                        className="w-20"
-                        type="number"
-                        min={0}
-                        max={line.quantity}
-                        value={picked[line.itemId] ?? 0}
-                        onChange={(event) =>
-                          setPicked((current) => ({
-                            ...current,
-                            [line.itemId]: Math.min(Number(event.target.value), line.quantity),
-                          }))
-                        }
-                      />
+                  poolByOrder.map((group) => (
+                    <div key={group.orderId} className="space-y-1">
+                      <p className="text-xs font-medium text-muted-foreground">
+                        {t('Đơn')} #{group.orderId}
+                      </p>
+                      {group.lines.map((line) => (
+                        <div
+                          key={line.itemId}
+                          className="flex items-center justify-between gap-2 text-sm"
+                        >
+                          <span className="truncate">
+                            {line.productName}{' '}
+                            <span className="text-muted-foreground">({line.quantity})</span>
+                          </span>
+                          <Input
+                            className="w-20"
+                            type="number"
+                            min={0}
+                            max={line.quantity}
+                            value={picked[line.itemId] ?? 0}
+                            onChange={(event) =>
+                              setPicked((current) => ({
+                                ...current,
+                                [line.itemId]: Math.min(
+                                  Number(event.target.value),
+                                  line.quantity,
+                                ),
+                              }))
+                            }
+                          />
+                        </div>
+                      ))}
                     </div>
                   ))
                 )}
@@ -308,7 +340,10 @@ export default function OrderSplitPanel({
               </div>
 
               {parts.map((part, index) => (
-                <div key={index} className="flex items-center justify-between rounded border px-2 py-1 text-xs">
+                <div
+                  key={index}
+                  className="flex items-center justify-between rounded border px-2 py-1 text-xs"
+                >
                   <span>
                     {t('Phần')} {index + 1}: {part.items.length} {t('món')}
                   </span>
@@ -324,17 +359,29 @@ export default function OrderSplitPanel({
             </div>
           )}
 
-          <DialogFooter>
-            <Button variant="outline" onClick={() => (setDialogOpen(false), resetDialog())}>
-              {t('Huỷ')}
-            </Button>
-            <Button onClick={submit} disabled={createSplit.isPending}>
+          <div className="flex gap-2">
+            <Button
+              size="sm"
+              data-testid="split-submit"
+              onClick={submit}
+              disabled={createSplit.isPending}
+            >
               {createSplit.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               {t('Tách')}
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setBuilderOpen(false);
+                reset();
+              }}
+            >
+              {t('Huỷ')}
+            </Button>
+          </div>
+        </div>
+      ) : null}
 
       <Dialog open={Boolean(receipt)} onOpenChange={(open) => (open ? null : setReceipt(null))}>
         <DialogContent>
