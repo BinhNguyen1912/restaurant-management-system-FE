@@ -9,6 +9,7 @@ import {
   Salad,
   Table,
   Warehouse,
+  Truck,
   AlarmSmoke,
   ClipboardClock,
   ClipboardCheck,
@@ -157,6 +158,13 @@ const menuItems = [
     Icon: Warehouse,
     href: '/manage/ingredients',
     permission: { module: 'INGREDIENTS', method: 'GET' },
+    group: 'Thực đơn',
+  },
+  {
+    title: 'Nhà Cung Cấp',
+    Icon: Truck,
+    href: '/manage/suppliers',
+    permission: { module: 'SUPPLIERS', method: 'GET' },
     group: 'Thực đơn',
   },
   {

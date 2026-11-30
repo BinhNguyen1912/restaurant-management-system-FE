@@ -17,6 +17,8 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { useCreateStockReceipt } from '@/app/queries/useStockReceipt';
+import { useGetSuppliers } from '@/app/queries/useSupplier';
+import { normalizeSupplierName } from '@/apiRequest/supplier';
 import { mediaApiRequest } from '@/apiRequest/media';
 import { useI18n } from '@/i18n/locale-provider';
 import { getApiErrorMessage } from '@/lib/api-error';
@@ -54,6 +56,9 @@ export default function StockReceiptDialog({
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const createReceipt = useCreateStockReceipt();
+  /** danh mục nhà cung cấp: gợi ý để nhập hàng, và để phiếu trỏ vào danh mục thay vì chuỗi gõ tay */
+  const { data: suppliersData } = useGetSuppliers({ isActive: true });
+  const supplierOptions = suppliersData?.data ?? [];
 
   useEffect(() => {
     if (open) return;
@@ -86,12 +91,22 @@ export default function StockReceiptDialog({
     setUploading(true);
     try {
       const images = files.length ? await mediaApiRequest.uploadMany(files) : [];
+      const typedSupplier = supplier.trim();
+      /**
+       * Gõ đúng tên một nhà cung cấp trong danh mục thì gửi `supplierId` (phiếu trỏ vào danh mục,
+       * tra được lịch sử mua). Gõ tên lạ thì vẫn lưu chuỗi như trước — nhập hàng gấp không bị chặn
+       * vì chưa kịp khai nhà cung cấp; lần sau vào danh mục khai rồi backfill.
+       */
+      const matchedSupplier = typedSupplier
+        ? supplierOptions.find((item) => normalizeSupplierName(item.name) === normalizeSupplierName(typedSupplier))
+        : undefined;
       const result = await createReceipt.mutateAsync({
         ingredientId,
         body: {
           quantity: parsedQuantity,
           unitCost: unitCost === '' ? undefined : Number(unitCost),
-          supplier: supplier.trim() || undefined,
+          supplierId: matchedSupplier?.id,
+          supplier: matchedSupplier ? undefined : typedSupplier || undefined,
           note: note.trim() || undefined,
           images,
         },
@@ -183,10 +198,19 @@ export default function StockReceiptDialog({
             <Label htmlFor="receipt-supplier">{t('Nhà cung cấp')}</Label>
             <Input
               id="receipt-supplier"
+              list="receipt-supplier-options"
               value={supplier}
               onChange={(event) => setSupplier(event.target.value)}
-              placeholder={t('Tên NCC / người giao')}
+              placeholder={t('Chọn trong danh mục hoặc gõ tên người giao')}
             />
+            <datalist id="receipt-supplier-options">
+              {supplierOptions.map((item) => (
+                <option key={item.id} value={item.name} />
+              ))}
+            </datalist>
+            <p className="text-xs text-muted-foreground">
+              {t('Chọn đúng nhà cung cấp trong danh mục để phiếu nhập trỏ vào đó; gõ tên ngoài danh mục vẫn lưu được.')}
+            </p>
           </div>
 
           <div className="grid gap-1">

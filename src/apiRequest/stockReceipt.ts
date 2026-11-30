@@ -5,7 +5,10 @@ export type StockReceiptType = {
   ingredientId: number;
   quantity: number;
   unitCost: number;
+  /** đọc ưu tiên danh mục: nhà cung cấp đổi tên thì phiếu cũ hiện tên mới */
   supplier: string | null;
+  supplierId?: number | null;
+  supplierCode?: string | null;
   note: string | null;
   images: string[];
   stockAfter: number;
@@ -17,6 +20,8 @@ export type StockReceiptType = {
 export type CreateStockReceiptBodyType = {
   quantity: number;
   unitCost?: number;
+  /** nhà cung cấp trong danh mục (vé #07) — có thì thắng cột chuỗi */
+  supplierId?: number;
   supplier?: string;
   note?: string;
   images?: string[];
