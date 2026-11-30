@@ -26,6 +26,8 @@ import OrderMoneyBreakdown from '@/components/OrderMoneyBreakdown';
 import { Fragment, useState } from 'react';
 import { OrdersListResType } from '@/app/ValidationSchemas/order.schema';
 import { usePayOrdersByGuestMutation } from '@/app/queries/useOrder';
+import { useOpenOrderSplit } from '@/app/queries/useOrderSplit';
+import OrderSplitPanel from '@/app/manage/orders/order-split-panel';
 import { toast } from 'react-toastify';
 import { T } from '@/components/t';
 import { useI18n } from '@/i18n/locale-provider';
@@ -66,6 +68,12 @@ export default function OrderGuestDetail({
     : [];
 
   const usePayForGuest = usePayOrdersByGuestMutation();
+  /**
+   * Hoá đơn đang tách thì KHÔNG thu cả loạt được (BE trả Error.OrderHasOpenSplit): tiền đã thu từng
+   * phần rồi, thu lại là thu hai lần. Nút phải tắt theo đúng sự thật đó.
+   */
+  const openSplit = useOpenOrderSplit(safeGuest?.id);
+  const splitIsOpen = Boolean(openSplit.data?.payload?.split);
   /** Bấm thu tiền là thao tác tiền thật: phải xác nhận và hiện số tiền trước khi gọi API. */
   const [confirmOpen, setConfirmOpen] = useState(false);
 
@@ -284,7 +292,7 @@ export default function OrderGuestDetail({
           className="w-full"
           size={'sm'}
           variant={'secondary'}
-          disabled={ordersFilterToPurchase.length === 0 || usePayForGuest.isPending}
+          disabled={ordersFilterToPurchase.length === 0 || usePayForGuest.isPending || splitIsOpen}
           onClick={() => setConfirmOpen(true)}
         >
           {usePayForGuest.isPending
@@ -292,6 +300,13 @@ export default function OrderGuestDetail({
             : `${t("Thanh toán tất cả")} (${ordersFilterToPurchase.length} ${t("đơn")})`}
         </Button>
       </div>
+
+      {safeGuest ? (
+        <OrderSplitPanel
+          guestId={safeGuest.id}
+          orders={ordersFilterToPurchase}
+        />
+      ) : null}
 
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogContent>
