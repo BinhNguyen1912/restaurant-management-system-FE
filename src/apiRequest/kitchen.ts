@@ -28,8 +28,8 @@ export type KitchenSnapshotType = {
   counts: Record<KitchenItemStatusType, number>;
   /** giờ của QUÁN: màn hình đếm "chờ bao lâu" theo đồng hồ này, không theo đồng hồ máy tính bảng */
   serverTime: string;
-  /** `null` = ADMIN đang xem mọi chi nhánh */
-  branchId: number | null;
+  /** chi nhánh của bảng này — màn hình bếp luôn thuộc đúng một chi nhánh, không có "mọi chi nhánh" */
+  branchId: number;
 };
 
 export type KitchenTicketType = {
