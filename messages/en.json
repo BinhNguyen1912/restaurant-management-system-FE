@@ -1467,5 +1467,14 @@
  "Chọn món cho ít nhất một phần, phần còn lại tự thành phần cuối": "Choose items for at least one part; whatever is left becomes the last part",
  "Đã thu": "Collected",
  "Mỗi phần chỉ lấy món trong một đơn — tách đơn kia thành phần khác": "Each part takes items from one order only — split the other order into its own part",
- "Đã thu đủ các phần — bấm nút in để in lại phiếu của từng phần.": "All parts are collected — use the print button to reprint any part receipt."
+ "Đã thu đủ các phần — bấm nút in để in lại phiếu của từng phần.": "All parts are collected — use the print button to reprint any part receipt.",
+ "Tải phiếu": "Download receipt",
+ "Từ giờ": "From time",
+ "Đến giờ": "To time",
+ "Tất cả bàn": "All tables",
+ "Xoá lọc": "Clear filters",
+ "Giờ bắt đầu phải trước giờ kết thúc": "Start time must be before end time",
+ "Không có lượt đặt bàn nào khớp bộ lọc": "No reservation matches the filters",
+ "Tìm theo tên hoặc số điện thoại": "Search by name or phone number",
+ "Trình duyệt chặn cửa sổ in — cho phép popup rồi thử lại": "The browser blocked the print window — allow pop-ups and try again"
 }

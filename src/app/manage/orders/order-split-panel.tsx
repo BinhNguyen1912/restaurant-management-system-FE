@@ -26,6 +26,11 @@ import {
 } from '@/app/ValidationSchemas/order-split.schema';
 import { orderSplitApiRequest } from '@/apiRequest/orderSplit';
 import {
+  buildSplitReceiptHtml,
+  printSplitReceipt,
+  splitReceiptFileName,
+} from '@/app/manage/orders/split-receipt-html';
+import {
   useCreateOrderSplitMutation,
   useOpenOrderSplit,
   usePaySplitPartMutation,
@@ -425,10 +430,37 @@ export default function OrderSplitPanel({
               </div>
             </div>
           ) : null}
-          <DialogFooter>
-            <Button variant="outline" onClick={() => window.print()}>
+          <DialogFooter className="gap-2 sm:justify-end">
+            <Button
+              variant="outline"
+              onClick={() => {
+                if (!receipt) return;
+                if (!printSplitReceipt(receipt)) {
+                  toast.error(t('Trình duyệt chặn cửa sổ in — cho phép popup rồi thử lại'));
+                }
+              }}
+            >
               <Printer className="mr-1 h-4 w-4" />
               {t('In')}
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => {
+                if (!receipt) return;
+                const blob = new Blob([buildSplitReceiptHtml(receipt)], {
+                  type: 'text/html;charset=utf-8',
+                });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = splitReceiptFileName(receipt);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+              }}
+            >
+              {t('Tải phiếu')}
             </Button>
           </DialogFooter>
         </DialogContent>
