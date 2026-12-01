@@ -267,7 +267,8 @@ export default function AccountTable() {
     pageSize: PAGE_SIZE, //default page size
   });
 
-  const listAccounts = useGetAccountList();
+  const role = useAppStore((state) => state.role);
+  const listAccounts = useGetAccountList(role === 'ADMIN');
   console.log('listAccount', listAccounts.data?.payload?.data);
 
   data = listAccounts.data?.payload?.data || [];

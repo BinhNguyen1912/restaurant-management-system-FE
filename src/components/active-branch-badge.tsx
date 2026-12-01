@@ -53,7 +53,7 @@ export function ActiveBranchBadge({ className }: { className?: string }) {
 
     return (
       <Link
-        href="/manage/accounts"
+        href="/manage/setting"
         title={t('Chưa gán chi nhánh: tài khoản này sẽ bị từ chối khi đọc dữ liệu chi nhánh')}
         className={cn(
           base,

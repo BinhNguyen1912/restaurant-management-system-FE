@@ -46,10 +46,12 @@ export const useChangePasswordMutation = () => {
   });
 };
 
-export const useGetAccountList = () => {
+export const useGetAccountList = (enabled = true) => {
   return useQuery({
     queryKey: ['accounts'],
     queryFn: accountApiRequests.list,
+    // GET /users là quyền USERS: STAFF không có, gọi vào chỉ nhận 403 và log lỗi.
+    enabled,
   });
 };
 
