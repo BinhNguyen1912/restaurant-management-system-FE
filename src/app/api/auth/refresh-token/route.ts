@@ -3,6 +3,7 @@
 import { authApiRequests } from '@/apiRequest/auth';
 import { cookies } from 'next/headers';
 import jwt from 'jsonwebtoken';
+import { isSecureRequest } from '@/lib/cookie-options';
 export async function POST(request: Request) {
   const cookieStore = cookies();
   const refreshToken = cookieStore.get('refreshToken')?.value;
@@ -42,7 +43,7 @@ export async function POST(request: Request) {
       httpOnly: true,
       sameSite: 'lax',
       name: 'accessToken',
-      secure: true,
+      secure: isSecureRequest(request),
       expires: decodeAccessToken.exp * 1000,
     });
     cookieStore.set({
@@ -51,7 +52,7 @@ export async function POST(request: Request) {
       httpOnly: true,
       sameSite: 'lax',
       name: 'refreshToken',
-      secure: true,
+      secure: isSecureRequest(request),
       expires: decodeRefreshToken.exp * 1000,
     });
     return Response.json(payload.payload);

@@ -2,6 +2,7 @@
 import { cookies } from 'next/headers';
 import { HttpError } from '@/lib/http';
 import { decode } from '@/lib/jwt';
+import { isSecureRequest } from '@/lib/cookie-options';
 export async function POST(request: Request) {
   const body = (await request.json()) as {
     accessToken: string;
@@ -18,14 +19,14 @@ export async function POST(request: Request) {
       path: '/',
       httpOnly: true,
       sameSite: 'lax',
-      secure: true,
+      secure: isSecureRequest(request),
       expires: new Date(decodeAccessToken.exp * 1000),
     });
     cookieStores.set('refreshToken', refreshToken, {
       path: '/',
       httpOnly: true,
       sameSite: 'lax',
-      secure: true,
+      secure: isSecureRequest(request),
       expires: new Date(decodeRefreshToken.exp * 1000),
     });
 

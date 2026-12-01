@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken';
 import { HttpError } from '@/lib/http';
 import { guestApiRequests } from '@/apiRequest/guest';
 import { GuestLoginType } from '@/app/ValidationSchemas/guest.schema';
+import { isSecureRequest } from '@/lib/cookie-options';
 export async function POST(request: Request) {
   const body = (await request.json()) as GuestLoginType;
 
@@ -24,14 +25,14 @@ export async function POST(request: Request) {
       path: '/',
       httpOnly: true,
       sameSite: 'lax',
-      secure: true,
+      secure: isSecureRequest(request),
       expires: new Date(decodeAccessToken.exp * 1000),
     });
     cookieStores.set('refreshToken', refreshToken, {
       path: '/',
       httpOnly: true,
       sameSite: 'lax',
-      secure: true,
+      secure: isSecureRequest(request),
       expires: new Date(decodeRefreshToken.exp * 1000),
     });
 
