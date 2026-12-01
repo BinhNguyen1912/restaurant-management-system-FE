@@ -10,7 +10,7 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        primary: ['var(--font-manrope)'],
+        primary: ['var(--font-be-vietnam-pro)'],
       },
       colors: {
         cream: '#FBF1E2', // 👈 tên custom bạn đặt
