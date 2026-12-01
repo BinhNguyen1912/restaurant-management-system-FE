@@ -4,19 +4,20 @@ import menuItems, { groupMenu, visibleMenu } from '@/app/manage/menuItems';
 import { useMeProfile } from '@/app/queries/useAccount';
 import { useAppStore } from '@/components/app-provider';
 import { cn } from '@/lib/utils';
-import { Package2, Settings } from 'lucide-react';
+import { Package2, PanelLeftClose, PanelLeftOpen, Settings } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useI18n } from '@/i18n/locale-provider';
 
 /**
- * Navbar dọc: mặc định chỉ có icon (w-14), **hover vào thì trượt rộng ra** và hiện chữ (w-64),
- * rời chuột thì thu lại. Mục được gom theo nhóm (`menuGroups`), tiêu đề nhóm cũng chỉ hiện khi mở.
+ * Navbar dọc: **mặc định mở** (w-64) để đọc được tên mục; nút ở đáy thu lại còn icon (w-14)
+ * cho màn hình cần rộng chỗ, lựa chọn do ManageShell nhớ.
  *
- * Dùng `group/nav` + transition width/opacity của CSS, không cần state React -> không re-render
- * khi rê chuột. Tooltip cũ bỏ đi vì chữ đã hiện khi mở.
+ * Trước đây navbar luôn thu và chữ chỉ hiện khi rê chuột (`group-hover/nav`), nên nhìn vào
+ * chỉ thấy icon. Mục gom theo nhóm (`menuGroups`), tiêu đề nhóm chỉ hiện khi navbar mở —
+ * thu lại thì thay bằng một vạch ngăn.
  */
-export default function NavLinks() {
+export default function NavLinks({ open, onToggle }: { open: boolean; onToggle: () => void }) {
   const { t } = useI18n();
   const pathname = usePathname();
   const role = useAppStore((state) => state.role);
@@ -26,8 +27,12 @@ export default function NavLinks() {
     ?.role?.permissions;
   const groups = groupMenu(visibleMenu(permissions, role));
 
-  const renderItem = (Item: (typeof menuItems)[number]) => {
+  const labelClass = cn(
+    'overflow-hidden whitespace-nowrap text-sm transition-opacity duration-200',
+    open ? 'opacity-100' : 'opacity-0',
+  );
 
+  const renderItem = (Item: (typeof menuItems)[number]) => {
     // "/manage/orders/123" vẫn phải sáng mục "Đơn hàng"
     const isActive = pathname === Item.href || pathname.startsWith(`${Item.href}/`);
     return (
@@ -41,7 +46,7 @@ export default function NavLinks() {
         )}
       >
         <Item.Icon className="h-5 w-5 shrink-0" />
-        <span className="overflow-hidden whitespace-nowrap text-sm opacity-0 transition-opacity duration-200 group-hover/nav:opacity-100">
+        <span className={labelClass} aria-hidden={!open}>
           {t(Item.title)}
         </span>
       </Link>
@@ -51,12 +56,10 @@ export default function NavLinks() {
   return (
     <aside
       id="app-nav"
-      /*
-       * Khi hover, navbar rộng ra 16rem và (trước đây) ĐÈ LÊN nút "Tất cả chi nhánh" ở header.
-       * `#app-nav:hover ~ #app-content` trong globals.css sẽ đẩy nội dung sang phải tương ứng,
-       * nên không còn chồng lên nhau. z-40 để navbar nằm trên header khi mở (header là z-30).
-       */
-      className="group/nav fixed inset-y-0 left-0 z-40 hidden w-14 flex-col overflow-hidden border-r bg-background transition-[width,box-shadow] duration-300 ease-out hover:w-64 hover:shadow-xl sm:flex"
+      className={cn(
+        'fixed inset-y-0 left-0 z-40 hidden flex-col overflow-hidden border-r bg-background transition-[width,box-shadow] duration-300 ease-out sm:flex',
+        open ? 'w-64 shadow-xl' : 'w-14',
+      )}
     >
       <div className="flex h-14 items-center gap-3 px-3">
         <Link
@@ -66,7 +69,7 @@ export default function NavLinks() {
           <Package2 className="h-4 w-4" />
           <span className="sr-only">B'Restaurant</span>
         </Link>
-        <span className="overflow-hidden whitespace-nowrap text-sm font-semibold opacity-0 transition-opacity duration-200 group-hover/nav:opacity-100">
+        <span className={cn('text-sm font-semibold', labelClass)} aria-hidden={!open}>
           B&apos;Restaurant
         </span>
       </div>
@@ -77,12 +80,18 @@ export default function NavLinks() {
           if (!items.length) return null; // role không xem được mục nào trong nhóm
           return (
             <div key={group.label} className="flex flex-col gap-1">
-              {/* Thu gọn: 1 vạch ngăn; mở ra: tiêu đề nhóm. Chỉ đổi hiển thị, không đổi layout. */}
+              {/* Mở: tiêu đề nhóm. Thu lại: 1 vạch ngăn. Chỉ đổi hiển thị, không đổi layout. */}
               <div className="px-2 pb-1 pt-3">
-                <span className="hidden whitespace-nowrap text-[11px] font-semibold uppercase tracking-wide text-muted-foreground group-hover/nav:block">
+                <span
+                  className={cn(
+                    'whitespace-nowrap text-[11px] font-semibold uppercase tracking-wide text-muted-foreground',
+                    open ? 'block' : 'hidden',
+                  )}
+                  aria-hidden={!open}
+                >
                   {t(group.label)}
                 </span>
-                <span className="block h-px w-8 bg-border group-hover/nav:hidden" aria-hidden />
+                <span className={cn('h-px w-8 bg-border', open ? 'hidden' : 'block')} aria-hidden />
               </div>
               {items.map(renderItem)}
             </div>
@@ -102,10 +111,28 @@ export default function NavLinks() {
           )}
         >
           <Settings className="h-5 w-5 shrink-0" />
-          <span className="overflow-hidden whitespace-nowrap text-sm opacity-0 transition-opacity duration-200 group-hover/nav:opacity-100">
+          <span className={labelClass} aria-hidden={!open}>
             {t('Cài đặt')}
           </span>
         </Link>
+
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={open}
+          aria-controls="app-nav"
+          title={open ? t('Thu gọn menu') : t('Mở rộng menu')}
+          className="flex h-9 w-full items-center gap-3 rounded-lg px-2 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+        >
+          {open ? (
+            <PanelLeftClose className="h-5 w-5 shrink-0" />
+          ) : (
+            <PanelLeftOpen className="h-5 w-5 shrink-0" />
+          )}
+          <span className={labelClass} aria-hidden={!open}>
+            {t('Thu gọn menu')}
+          </span>
+        </button>
       </div>
     </aside>
   );
