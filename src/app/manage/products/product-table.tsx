@@ -63,6 +63,7 @@ import {
 import { GetListProductsResType } from '@/app/ValidationSchemas/product.schema';
 import { LockKeyhole, LockKeyholeOpen } from 'lucide-react';
 import { useI18n } from '@/i18n/locale-provider';
+import { SkeletonRows } from '@/components/ui/skeleton';
 import { tr } from '@/i18n/tr';
 import { T } from '@/components/t';
 import ProductTranslationsDialog from '@/app/manage/products/product-translations-dialog';
@@ -270,13 +271,13 @@ export default function DishTable() {
     pageSize: PAGE_SIZE, //default page size
   });
 
-  const dataProducts =
-    useGetProductListManager({
-      limit: PAGE_SIZE,
-      page: pageIndex + 1,
-      orderBy: 'desc',
-      sortBy: 'createdAt',
-    }).data?.payload?.data || [];
+  const productsQuery = useGetProductListManager({
+    limit: PAGE_SIZE,
+    page: pageIndex + 1,
+    orderBy: 'desc',
+    sortBy: 'createdAt',
+  });
+  const dataProducts = productsQuery.data?.payload?.data || [];
   // data = dataProducts || [];
 
   const table = useReactTable({
@@ -352,7 +353,9 @@ export default function DishTable() {
               ))}
             </TableHeader>
             <TableBody className="text-center">
-              {table.getRowModel().rows?.length ? (
+              {productsQuery.isPending ? (
+                <SkeletonRows columns={columns.length} label={tr('Đang tải danh sách sản phẩm…')} />
+              ) : table.getRowModel().rows?.length ? (
                 table.getRowModel().rows.map((row) => (
                   <TableRow
                     key={row.id}

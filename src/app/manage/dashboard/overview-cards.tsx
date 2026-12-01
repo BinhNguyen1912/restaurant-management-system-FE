@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useDashboardOverview } from '@/app/queries/useIndicator';
 import { useI18n } from '@/i18n/locale-provider';
 import { cn } from '@/lib/utils';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const money = (value: number, locale: string) =>
   `${Math.round(value).toLocaleString(locale === 'en' ? 'en-US' : 'vi-VN')}đ`;
@@ -49,7 +50,9 @@ export default function OverviewCards({ fromDate, toDate }: { fromDate?: string;
   const { data, isLoading } = useDashboardOverview({ fromDate, toDate });
   const overview = data?.payload?.data;
 
-  const value = (input?: number) => (isLoading ? '…' : money(input ?? 0, locale));
+  // Đang tải: một thanh đúng cỡ con số, để cột số không nhảy khi dữ liệu về
+  const value = (input?: number) =>
+    isLoading ? <Skeleton line width={96} height={16} /> : money(input ?? 0, locale);
 
   return (
     <div className="grid gap-4" data-testid="dashboard-overview">
@@ -78,7 +81,7 @@ export default function OverviewCards({ fromDate, toDate }: { fromDate?: string;
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold tabular-nums">
-              {isLoading ? '…' : (overview?.orderCount ?? 0)}
+              {isLoading ? <Skeleton line width={40} height={16} /> : (overview?.orderCount ?? 0)}
             </p>
             <p className="text-xs text-muted-foreground">
               {t('Thuế')}: {value(overview?.tax)}

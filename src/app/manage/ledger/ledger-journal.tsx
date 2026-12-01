@@ -36,6 +36,7 @@ import {
   useGetLedgerIntegrity,
 } from '@/app/queries/useLedgerEntry';
 import { formatCurrency } from '@/lib/utils';
+import { SkeletonRows } from '@/components/ui/skeleton';
 import { useI18n } from '@/i18n/locale-provider';
 import { T } from '@/components/t';
 
@@ -303,11 +304,7 @@ export default function LedgerJournal() {
             </TableHeader>
             <TableBody>
               {entries.isLoading ? (
-                <TableRow>
-                  <TableCell colSpan={8} className="text-sm text-muted-foreground">
-                    <T>Đang tải nhật ký…</T>
-                  </TableCell>
-                </TableRow>
+                <SkeletonRows columns={8} label={t('Đang tải nhật ký…')} />
               ) : rows.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={8} className="text-sm text-muted-foreground">

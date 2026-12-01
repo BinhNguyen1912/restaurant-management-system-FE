@@ -6,6 +6,7 @@ import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from '
 import { useDashboardOverview } from '@/app/queries/useIndicator';
 import { useI18n } from '@/i18n/locale-provider';
 import { MONEY_COLORS } from '@/app/manage/dashboard/chart-palette';
+import { Skeleton } from '@/components/ui/skeleton';
 
 /**
  * Cơ cấu doanh thu: một thanh xếp chồng, mỗi phần một màu — thấy ngay tiền món, phụ thu, thuế,
@@ -42,7 +43,7 @@ export default function RevenueCompositionChart({ fromDate, toDate }: { fromDate
       </CardHeader>
       <CardContent className="grid gap-4 p-4">
         {isLoading ? (
-          <div className="h-[120px] animate-pulse rounded-md bg-muted" />
+          <Skeleton height={120} radius={8} />
         ) : parts.length === 0 ? (
           <p className="flex h-[120px] items-center justify-center text-sm text-muted-foreground">
             {t('Chưa có doanh thu trong kỳ này')}

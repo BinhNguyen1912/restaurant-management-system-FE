@@ -28,6 +28,7 @@ import {
   UpdateBranchSettingsBodyType,
 } from '@/app/ValidationSchemas/branch.schema';
 import { useGetBranches, useUpdateBranchSettings } from '@/app/queries/useBranch';
+import { SkeletonRows } from '@/components/ui/skeleton';
 import { useI18n } from '@/i18n/locale-provider';
 import { T } from '@/components/t';
 
@@ -99,11 +100,7 @@ export default function TaxSettings() {
             </TableHeader>
             <TableBody>
               {isLoading ? (
-                <TableRow>
-                  <TableCell colSpan={5} className="text-sm text-muted-foreground">
-                    <T>Đang tải…</T>
-                  </TableCell>
-                </TableRow>
+                <SkeletonRows columns={5} label={t('Đang tải cấu hình thuế…')} />
               ) : branches.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={5} className="text-sm text-muted-foreground">

@@ -5,6 +5,7 @@ import { ArrowDownLeft, ArrowUpRight, Banknote, Landmark, Wallet } from 'lucide-
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useGetCashBook } from '@/app/queries/useLedgerEntry';
 import { useGetBranches } from '@/app/queries/useBranch';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useI18n } from '@/i18n/locale-provider';
 import { cn } from '@/lib/utils';
 import CashBookLinesTable from '@/app/manage/cash-book/cash-book-lines-table';
@@ -101,7 +102,7 @@ export default function CashBookPanel() {
             </CardHeader>
             <CardContent>
               <p className={cn('text-2xl tabular-nums', card.tone)}>
-                {isLoading ? '…' : money(card.value, locale)}
+                {isLoading ? <Skeleton line width={110} height={20} /> : money(card.value, locale)}
               </p>
             </CardContent>
           </Card>

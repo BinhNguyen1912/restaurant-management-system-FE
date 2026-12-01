@@ -28,6 +28,7 @@ import {
 import { StockVarianceReasonType, StocktakeLineType } from '@/apiRequest/stocktake';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { formatCurrency } from '@/lib/utils';
+import { Loading, Skeleton, SkeletonRows } from '@/components/ui/skeleton';
 import { useI18n } from '@/i18n/locale-provider';
 import { T } from '@/components/t';
 
@@ -62,10 +63,10 @@ const statusLabel: Record<string, string> = {
 export default function StocktakeBoard({ branchId }: { branchId?: number }) {
   const { t } = useI18n();
 
-  const { data: openList, refetch: refetchOpen } = useGetStocktakes({ status: 'OPEN', branchId, limit: 1 });
+  const { data: openList, isLoading: isLoadingOpen, refetch: refetchOpen } = useGetStocktakes({ status: 'OPEN', branchId, limit: 1 });
   const openSessionId = openList?.data?.[0]?.id ?? 0;
-  const { data: session, refetch: refetchDetail } = useGetStocktake(openSessionId);
-  const { data: history, refetch: refetchHistory } = useGetStocktakes({ branchId, limit: 8 });
+  const { data: session, isLoading: isLoadingSession, refetch: refetchDetail } = useGetStocktake(openSessionId);
+  const { data: history, isLoading: isLoadingHistory, refetch: refetchHistory } = useGetStocktakes({ branchId, limit: 8 });
 
   const openMutation = useOpenStocktake();
   const countsMutation = useRecordCounts();
@@ -230,7 +231,12 @@ export default function StocktakeBoard({ branchId }: { branchId?: number }) {
         </Button>
       </CardHeader>
       <CardContent className="space-y-6">
-        {!session ? (
+        {(isLoadingOpen || isLoadingSession) && !session ? (
+          <Loading className="grid gap-3" label={t('Đang tải phiên kiểm kê…')}>
+            <Skeleton width="40%" height={20} />
+            <Skeleton height={220} radius={12} />
+          </Loading>
+        ) : !session ? (
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground">
               <T>Chưa có phiên kiểm kê nào đang mở. Mở phiên sẽ chụp tồn sổ hiện tại của mọi nguyên liệu.</T>
@@ -441,7 +447,10 @@ export default function StocktakeBoard({ branchId }: { branchId?: number }) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {(history?.data ?? []).length === 0 && (
+              {!(history?.data ?? []).length && isLoadingHistory && (
+                <SkeletonRows columns={5} rows={4} label={t('Đang tải lịch sử kiểm kê…')} />
+              )}
+              {!isLoadingHistory && (history?.data ?? []).length === 0 && (
                 <TableRow>
                   <TableCell colSpan={5} className="text-center text-sm text-muted-foreground">
                     <T>Chưa có phiên kiểm kê nào</T>

@@ -38,6 +38,7 @@ import { useListTableNode } from '@/app/queries/useTableNode';
 import { OrdersListResType } from '@/app/ValidationSchemas/order.schema';
 import { useGetOrderListQuery } from '@/app/queries/useOrder';
 import { endOfDay, startOfDay } from 'date-fns';
+import { Loading, Skeleton } from '@/components/ui/skeleton';
 import { T } from '@/components/t';
 
 export default function OrderStatics({
@@ -142,11 +143,11 @@ export default function OrderStatics({
           )}
           <div>
             {isLoadingTableOrders ? (
-              <div className="flex justify-center items-center py-8">
-                <div className="text-sm text-muted-foreground">
-                  <T>Đang tải đơn hàng...</T>
-                </div>
-              </div>
+              <Loading className="grid gap-2 py-4" label="Đang tải đơn hàng…">
+                {Array.from({ length: 2 }, (_, index) => (
+                  <Skeleton key={index} height={56} radius={10} />
+                ))}
+              </Loading>
             ) : tableOrdersData?.payload?.data?.length ? (
               (() => {
                 const orders = tableOrdersData.payload.data;
@@ -219,11 +220,11 @@ export default function OrderStatics({
       </Dialog>
 
       {isLoading ? (
-        <div className="flex justify-center items-center py-8">
-          <div className="text-sm text-muted-foreground">
-            <T>Đang tải danh sách bàn...</T>
-          </div>
-        </div>
+        <Loading className="flex flex-wrap gap-4 py-4" label="Đang tải danh sách bàn…">
+          {Array.from({ length: 4 }, (_, index) => (
+            <Skeleton key={index} width={140} height={88} radius={12} />
+          ))}
+        </Loading>
       ) : tableList.length === 0 ? (
         <div className="flex justify-center items-center py-8">
           <div className="text-sm text-muted-foreground"><T>Không có bàn nào</T></div>

@@ -25,6 +25,7 @@ import { cn } from '@/lib/utils';
 import { useAppStore } from '@/components/app-provider';
 import { useI18n } from '@/i18n/locale-provider';
 import { T } from '@/components/t';
+import { Loading, Skeleton } from '@/components/ui/skeleton';
 
 export default function AdminConversationDialog() {
   const { t } = useI18n();
@@ -292,9 +293,13 @@ export default function AdminConversationDialog() {
                   <div className="flex-1 p-4 overflow-y-auto">
                     <div className="space-y-4">
                       {isLoadingConversation ? (
-                        <div className="text-center py-8 text-muted-foreground">
-                          <div className="animate-pulse">{t("Đang tải...")}</div>
-                        </div>
+                        <Loading className="space-y-3" label={t('Đang tải tin nhắn…')}>
+                          {[0, 1, 2].map((index) => (
+                            <div key={index} className={index % 2 ? 'flex justify-end' : 'flex justify-start'}>
+                              <Skeleton width="60%" height={44} radius={12} />
+                            </div>
+                          ))}
+                        </Loading>
                       ) : messages.length === 0 ? (
                         <div className="text-center py-8 text-muted-foreground">
                           <MessageSquare className="w-12 h-12 mx-auto mb-4 opacity-50" />

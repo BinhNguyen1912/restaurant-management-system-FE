@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { useDeleteRole, useGetRoleListQuery } from '@/app/queries/useRole';
 import CreateRoleDialog from '@/app/manage/roles/create-role-dialog';
 import PermissionMatrix from '@/app/manage/roles/permission-matrix';
+import { Loading, Skeleton } from '@/components/ui/skeleton';
 import { useI18n } from '@/i18n/locale-provider';
 import { cn } from '@/lib/utils';
 import { getApiErrorMessage } from '@/lib/api-error';
@@ -38,7 +39,18 @@ export default function RolesPanel() {
     setRoleId(firstEditable.id);
   }, [roles, roleId, roleFromUrl]);
 
-  if (isLoading) return <p className="text-sm text-muted-foreground">{t('Đang tải...')}</p>;
+  if (isLoading) {
+    return (
+      <Loading className="grid gap-4 md:grid-cols-[240px_1fr]" label={t('Đang tải danh sách vai trò…')}>
+        <div className="grid gap-2">
+          {Array.from({ length: 4 }, (_, index) => (
+            <Skeleton key={index} height={40} radius={10} />
+          ))}
+        </div>
+        <Skeleton height={360} radius={12} />
+      </Loading>
+    );
+  }
   if (roles.length === 0) return <p className="text-sm text-muted-foreground">{t('Chưa có vai trò nào')}</p>;
 
   const current = roles.find((role: any) => role.id === roleId) ?? roles[0];

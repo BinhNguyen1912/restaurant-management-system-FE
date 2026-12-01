@@ -6,6 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { T } from '@/components/t';
 import { useI18n } from '@/i18n/locale-provider';
+import { Loading, Skeleton } from '@/components/ui/skeleton';
 import { PublicProduct, usePublicProducts } from '@/hooks/usePublicProducts';
 
 type Dish = PublicProduct;
@@ -33,7 +34,7 @@ export default function HorizontalScrollDishes({ products }: { products?: Public
   const [isVisible, setIsVisible] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [viewportWidth, setViewportWidth] = useState(0);
-  const { locale } = useI18n();
+  const { locale, t } = useI18n();
   const { products: loaded, isLoading } = usePublicProducts(products);
   const dishes = loaded.slice(0, MAX_DISHES);
 
@@ -73,18 +74,18 @@ export default function HorizontalScrollDishes({ products }: { products?: Public
 
   if (isLoading) {
     return (
-      <div className="flex gap-6 overflow-hidden">
+      <Loading className="flex gap-6 overflow-hidden" label={t('Đang tải món…')}>
         {Array.from({ length: 3 }).map((_, index) => (
-          <Card key={index} className="w-80 flex-shrink-0 animate-pulse bg-white shadow-lg">
-            <div className="h-48 bg-gray-200" />
+          <Card key={index} className="w-80 flex-shrink-0 bg-white shadow-lg">
+            <Skeleton height={192} radius={0} />
             <CardContent className="space-y-3 p-4">
-              <div className="h-5 w-2/3 rounded bg-gray-200" />
-              <div className="h-4 w-1/3 rounded bg-gray-200" />
-              <div className="h-8 w-1/2 rounded bg-gray-200" />
+              <Skeleton width="66%" height={20} />
+              <Skeleton width="33%" height={16} />
+              <Skeleton width="50%" height={32} />
             </CardContent>
           </Card>
         ))}
-      </div>
+      </Loading>
     );
   }
 

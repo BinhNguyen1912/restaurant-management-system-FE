@@ -674,12 +674,17 @@ const SidebarMenuSkeleton = React.forwardRef<
     >
       {showIcon && (
         <Skeleton
-          className="size-4 rounded-md"
+          width={16}
+          height={16}
+          radius={6}
           data-sidebar="menu-skeleton-icon"
         />
       )}
       <Skeleton
-        className="h-4 max-w-[--skeleton-width] flex-1"
+        width="100%"
+        height={16}
+        radius={6}
+        className="max-w-[--skeleton-width]"
         data-sidebar="menu-skeleton-text"
         style={
           {

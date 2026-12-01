@@ -17,29 +17,30 @@ const RevenueAreaChart = dynamic(
   () => import('@/app/manage/dashboard/revenue-line-chart').then((mod) => mod.RevenueAreaChart),
   {
     ssr: false,
-    loading: () => <div className="h-[300px] w-full animate-pulse rounded-md bg-muted" />,
+    loading: () => <Skeleton height={300} radius={8} />,
   },
 );
 const DishBarChart = dynamic(
   () => import('@/app/manage/dashboard/dish-bar-chart').then((mod) => mod.DishBarChart),
   {
     ssr: false,
-    loading: () => <div className="h-[300px] w-full animate-pulse rounded-md bg-muted" />,
+    loading: () => <Skeleton height={300} radius={8} />,
   },
 );
 /** 2 biểu đồ phụ cũng tách chunk: chỉ tải khi đã vào dashboard */
 const RevenueCompositionChart = dynamic(
   () => import('@/app/manage/dashboard/revenue-composition-chart'),
-  { ssr: false, loading: () => <div className="h-[240px] animate-pulse rounded-md bg-muted" /> },
+  { ssr: false, loading: () => <Skeleton height={240} radius={8} /> },
 );
 const PaymentMethodChart = dynamic(
   () => import('@/app/manage/dashboard/payment-method-chart'),
-  { ssr: false, loading: () => <div className="h-[240px] animate-pulse rounded-md bg-muted" /> },
+  { ssr: false, loading: () => <Skeleton height={240} radius={8} /> },
 );
 import { toast } from 'react-toastify';
 import NewOrderSound from '@/components/newOrderSound';
 import LowStockWarningDialog from '@/components/lowStockWarningDialog';
 import { useI18n } from '@/i18n/locale-provider';
+import { Skeleton } from '@/components/ui/skeleton';
 import { T } from '@/components/t';
 import OverviewCards from '@/app/manage/dashboard/overview-cards';
 

@@ -62,6 +62,7 @@ import {
 import { Wrench, RefreshCw } from 'lucide-react';
 import Link from 'next/link';
 import { useI18n } from '@/i18n/locale-provider';
+import { SkeletonRows } from '@/components/ui/skeleton';
 import { tr } from '@/i18n/tr';
 import { T } from '@/components/t';
 import {
@@ -461,7 +462,9 @@ export default function TableTable() {
               ))}
             </TableHeader>
             <TableBody>
-              {table.getRowModel().rows?.length ? (
+              {tableNodeQuery.isPending ? (
+                <SkeletonRows columns={columns.length} label={tr('Đang tải danh sách bàn…')} />
+              ) : table.getRowModel().rows?.length ? (
                 table.getRowModel().rows.map((row) => (
                   <TableRow
                     key={row.id}

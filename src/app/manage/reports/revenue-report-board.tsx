@@ -29,6 +29,7 @@ import {
   useRecomputeRevenue,
 } from '@/app/queries/useRevenueReport';
 import { formatCurrency } from '@/lib/utils';
+import { SkeletonRows } from '@/components/ui/skeleton';
 import { useI18n } from '@/i18n/locale-provider';
 import { T } from '@/components/t';
 
@@ -274,10 +275,13 @@ export default function RevenueReportBoard() {
                   <TableCell className="text-right">{row.orderCount}</TableCell>
                 </TableRow>
               ))}
-              {!report?.rows.length && (
+              {!report?.rows.length && isFetching && (
+                <SkeletonRows columns={COLUMNS.length + 3} label={t('Đang tải báo cáo doanh thu…')} />
+              )}
+              {!report?.rows.length && !isFetching && (
                 <TableRow>
                   <TableCell colSpan={COLUMNS.length + 3} className="py-8 text-center text-sm text-muted-foreground">
-                    {isFetching ? 'Đang tải…' : 'Kỳ này chưa có bút toán thu tiền nào'}
+                    Kỳ này chưa có bút toán thu tiền nào
                   </TableCell>
                 </TableRow>
               )}
