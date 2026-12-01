@@ -29,6 +29,7 @@ import {
   useRunReconciliation,
 } from '@/app/queries/useLedgerReconciliation';
 import { formatCurrency } from '@/lib/utils';
+import { SkeletonRows } from '@/components/ui/skeleton';
 import { useI18n } from '@/i18n/locale-provider';
 import { T } from '@/components/t';
 
@@ -196,10 +197,13 @@ export default function ReconciliationRuns() {
                   </TableRow>
                 );
               })}
-              {!runs.length && (
+              {!runs.length && isFetching && (
+                <SkeletonRows columns={7} label={t('Đang tải danh sách lần đối soát…')} />
+              )}
+              {!runs.length && !isFetching && (
                 <TableRow>
                   <TableCell colSpan={7} className="py-6 text-center text-sm text-muted-foreground">
-                    {isFetching ? 'Đang tải…' : 'Chưa có lần đối soát nào — bấm "Chạy đối soát & lưu".'}
+                    Chưa có lần đối soát nào — bấm &quot;Chạy đối soát &amp; lưu&quot;.
                   </TableCell>
                 </TableRow>
               )}
@@ -271,10 +275,13 @@ export default function ReconciliationRuns() {
                       </TableCell>
                     </TableRow>
                   ))}
-                  {!detail?.items.length && (
+                  {!detail?.items.length && isDetailFetching && (
+                    <SkeletonRows columns={7} rows={4} label={t('Đang tải chi tiết đối soát…')} />
+                  )}
+                  {!detail?.items.length && !isDetailFetching && (
                     <TableRow>
                       <TableCell colSpan={7} className="py-4 text-center text-sm text-muted-foreground">
-                        {isDetailFetching ? 'Đang tải…' : 'Kỳ này không có giao dịch nào'}
+                        Kỳ này không có giao dịch nào
                       </TableCell>
                     </TableRow>
                   )}

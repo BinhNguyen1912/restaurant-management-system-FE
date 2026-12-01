@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { SkeletonRows } from '@/components/ui/skeleton';
 import CategoryTranslationsDialog from '@/app/manage/categories/category-translations-dialog';
 import { useGetCategories } from '@/app/queries/useCategory';
 import { useI18n } from '@/i18n/locale-provider';
@@ -24,13 +25,7 @@ export default function CategoryTable() {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {isLoading && (
-          <TableRow>
-            <TableCell colSpan={3} className="text-center text-muted-foreground">
-              {t('Đang tải...')}
-            </TableCell>
-          </TableRow>
-        )}
+        {isLoading && <SkeletonRows columns={3} label={t('Đang tải danh sách danh mục…')} />}
         {!isLoading && categories.length === 0 && (
           <TableRow>
             <TableCell colSpan={3} className="text-center text-muted-foreground">

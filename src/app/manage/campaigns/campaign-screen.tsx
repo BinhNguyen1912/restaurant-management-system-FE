@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
+import { SkeletonRows } from '@/components/ui/skeleton';
 import { useI18n } from '@/i18n/locale-provider';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { HttpError } from '@/lib/http';
@@ -297,6 +298,9 @@ export default function CampaignScreen() {
               </TableRow>
             </TableHeader>
             <TableBody>
+              {!(campaignList.data?.data ?? []).length && campaignList.isLoading && (
+                <SkeletonRows columns={6} rows={4} label={t('Đang tải danh sách chiến dịch…')} />
+              )}
               {(campaignList.data?.data ?? []).map((campaign) => (
                 <TableRow key={campaign.id} data-testid={`campaign-row-${campaign.id}`}>
                   <TableCell className="font-medium">{campaign.name}</TableCell>

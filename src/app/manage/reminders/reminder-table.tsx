@@ -56,6 +56,7 @@ import { QuickReminderDialog } from '@/components/reminderDialog';
 import { RepeatModeType } from '@/app/constants/reminder.constant';
 import { useGetRoleListQuery } from '@/app/queries/useRole';
 import { useI18n } from '@/i18n/locale-provider';
+import { SkeletonRows } from '@/components/ui/skeleton';
 import { tr } from '@/i18n/tr';
 import { T } from '@/components/t';
 
@@ -495,7 +496,9 @@ export default function ReminderTable() {
               ))}
             </TableHeader>
             <TableBody>
-              {table.getRowModel().rows?.length ? (
+              {isLoading ? (
+                <SkeletonRows columns={columns.length} label={tr('Đang tải danh sách lời nhắc…')} />
+              ) : table.getRowModel().rows?.length ? (
                 table.getRowModel().rows.map((row) => (
                   <TableRow
                     key={row.id}

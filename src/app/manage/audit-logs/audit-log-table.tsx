@@ -30,6 +30,7 @@ import {
 } from '@/components/ui/table';
 import { useGetAuditLogs } from '@/app/queries/useAuditLog';
 import { AuditLogType } from '@/app/ValidationSchemas/audit-log.schema';
+import { SkeletonRows } from '@/components/ui/skeleton';
 import { useI18n } from '@/i18n/locale-provider';
 import { T } from '@/components/t';
 
@@ -287,10 +288,13 @@ export default function AuditLogTable() {
                   )}
                 </>
               ))}
-              {!logs.length && (
+              {!logs.length && isFetching && (
+                <SkeletonRows columns={7} label={t('Đang tải nhật ký thao tác…')} />
+              )}
+              {!logs.length && !isFetching && (
                 <TableRow>
                   <TableCell colSpan={7} className="py-6 text-center text-sm text-muted-foreground">
-                    {isFetching ? 'Đang tải…' : 'Chưa có thao tác nhạy cảm nào được ghi'}
+                    Chưa có thao tác nhạy cảm nào được ghi
                   </TableCell>
                 </TableRow>
               )}

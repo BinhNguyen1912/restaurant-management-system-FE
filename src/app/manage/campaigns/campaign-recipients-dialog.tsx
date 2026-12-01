@@ -1,13 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Copy, Loader2 } from 'lucide-react';
+import { Copy } from 'lucide-react';
 import { toast } from 'react-toastify';
 
 import { CampaignType } from '@/apiRequest/campaign';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { SkeletonRows } from '@/components/ui/skeleton';
 import { useI18n } from '@/i18n/locale-provider';
 import { useGetCampaignRecipients } from '@/app/queries/useCampaign';
 
@@ -97,12 +98,8 @@ export default function CampaignRecipientsDialog({
                   <TableCell>{row.phone}</TableCell>
                 </TableRow>
               ))}
-              {recipients.isFetching && (
-                <TableRow>
-                  <TableCell colSpan={2} className="text-center">
-                    <Loader2 className="mx-auto h-4 w-4 animate-spin" />
-                  </TableCell>
-                </TableRow>
+              {recipients.isFetching && !rows.length && (
+                <SkeletonRows columns={2} rows={4} label={t('Đang tải danh sách người nhận…')} />
               )}
             </TableBody>
           </Table>

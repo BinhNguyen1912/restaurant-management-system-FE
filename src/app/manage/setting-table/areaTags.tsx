@@ -18,6 +18,7 @@ import {
 import { toast } from 'react-toastify';
 import { AreaType } from '@/app/ValidationSchemas/area.schema';
 import EditAreaDialog from '@/app/manage/setting-table/editAreaDialog';
+import { Loading, Skeleton } from '@/components/ui/skeleton';
 import { useI18n } from '@/i18n/locale-provider';
 import { T } from '@/components/t';
 
@@ -43,7 +44,13 @@ export default function AreaTags({
 
   const areaTags = data?.payload?.data || [];
   if (isLoading) {
-    return <div>{t("Đang tải khu vực...")}</div>;
+    return (
+      <Loading className="flex flex-wrap gap-2" label={t("Đang tải khu vực…")}>
+        {Array.from({ length: 5 }, (_, index) => (
+          <Skeleton key={index} width={96} height={32} radius={999} />
+        ))}
+      </Loading>
+    );
   }
 
   if (isError) {

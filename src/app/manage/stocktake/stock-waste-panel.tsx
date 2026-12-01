@@ -26,6 +26,7 @@ import {
 import { StockVarianceReasonType } from '@/apiRequest/stocktake';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { formatCurrency } from '@/lib/utils';
+import { SkeletonRows } from '@/components/ui/skeleton';
 import { useI18n } from '@/i18n/locale-provider';
 import { T } from '@/components/t';
 
@@ -61,8 +62,8 @@ export default function StockWastePanel({ branchId }: { branchId?: number }) {
 
   const { data: ingredients } = useGetStocktakeIngredients();
   const ingredientRows = ingredients?.data ?? [];
-  const { data: wastes, refetch: refetchWastes } = useGetStockWastes({ fromDate, toDate, branchId, limit: 50 });
-  const { data: report, refetch: refetchReport } = useGetWasteReport({ fromDate, toDate, branchId });
+  const { data: wastes, isLoading: isLoadingWastes, refetch: refetchWastes } = useGetStockWastes({ fromDate, toDate, branchId, limit: 50 });
+  const { data: report, isLoading: isLoadingReport, refetch: refetchReport } = useGetWasteReport({ fromDate, toDate, branchId });
   const createWaste = useCreateStockWaste();
 
   const [ingredientId, setIngredientId] = useState<number | ''>('');
@@ -238,7 +239,10 @@ export default function StockWastePanel({ branchId }: { branchId?: number }) {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {(wastes?.data ?? []).length === 0 && (
+                {!(wastes?.data ?? []).length && isLoadingWastes && (
+                  <SkeletonRows columns={6} rows={4} label={t('Đang tải danh sách hao hụt…')} />
+                )}
+                {!isLoadingWastes && (wastes?.data ?? []).length === 0 && (
                   <TableRow>
                     <TableCell colSpan={6} className="text-center text-sm text-muted-foreground">
                       <T>Chưa có hao hụt trong khoảng này</T>
@@ -290,7 +294,10 @@ export default function StockWastePanel({ branchId }: { branchId?: number }) {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {(report?.data ?? []).length === 0 && (
+                {!(report?.data ?? []).length && isLoadingReport && (
+                  <SkeletonRows columns={5} rows={3} label={t('Đang tải tỉ lệ hao hụt…')} />
+                )}
+                {!isLoadingReport && (report?.data ?? []).length === 0 && (
                   <TableRow>
                     <TableCell colSpan={5} className="text-center text-sm text-muted-foreground">
                       <T>Chưa có dữ liệu hao hụt trong khoảng này</T>

@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { PURCHASE_ORDER_STATUS_LABEL_KEY, statusVariant } from '@/app/manage/purchase-orders/status';
 import { useGetPurchaseOrder } from '@/app/queries/usePurchaseOrder';
+import { Loading, Skeleton } from '@/components/ui/skeleton';
 import { useI18n } from '@/i18n/locale-provider';
 import { formatCurrency } from '@/lib/utils';
 
@@ -39,6 +40,14 @@ export default function OrderDetailDialog({
               : t('Đang tải…')}
           </DialogDescription>
         </DialogHeader>
+
+        {!order && (
+          <Loading className='grid gap-3' label={t('Đang tải chi tiết đơn mua…')}>
+            <Skeleton width='45%' height={18} />
+            <Skeleton height={96} radius={12} />
+            <Skeleton height={160} radius={12} />
+          </Loading>
+        )}
 
         {order && (
           <div className="space-y-4">

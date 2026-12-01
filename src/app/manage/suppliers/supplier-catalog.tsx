@@ -31,6 +31,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { useCreateSupplier, useDeleteSupplier, useGetSuppliers, useUpdateSupplier } from '@/app/queries/useSupplier';
 import { SupplierType } from '@/apiRequest/supplier';
+import { SkeletonRows } from '@/components/ui/skeleton';
 import { useI18n } from '@/i18n/locale-provider';
 import { formatCurrency } from '@/lib/utils';
 import { getApiErrorMessage } from '@/lib/api-error';
@@ -176,13 +177,7 @@ export default function SupplierCatalog() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {isLoading && (
-              <TableRow>
-                <TableCell colSpan={9} className="text-center text-muted-foreground">
-                  {t('Đang tải…')}
-                </TableCell>
-              </TableRow>
-            )}
+            {isLoading && <SkeletonRows columns={9} label={t('Đang tải danh sách nhà cung cấp…')} />}
             {!isLoading && rows.length === 0 && (
               <TableRow>
                 <TableCell colSpan={9} className="text-center text-muted-foreground">

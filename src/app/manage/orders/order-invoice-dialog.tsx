@@ -49,6 +49,7 @@ import { getApiErrorMessage } from '@/lib/api-error';
 import { formatCurrency } from '@/lib/utils';
 import { OrderStatus } from '@/app/constants/type';
 import { OrderDetailType, OrderQueryType } from '@/app/ValidationSchemas/order.schema';
+import { Skeleton, Loading } from '@/components/ui/skeleton';
 import { T } from '@/components/t';
 
 /**
@@ -325,7 +326,12 @@ export default function OrderInvoiceDialog({
           </DialogDescription>
         </DialogHeader>
 
-        {orderDetail.isLoading && <p className="text-sm text-muted-foreground"><T>Đang tải đơn…</T></p>}
+        {orderDetail.isLoading && (
+          <Loading className='grid gap-3' label='Đang tải đơn…'>
+            <Skeleton width='40%' height={18} />
+            <Skeleton height={120} radius={12} />
+          </Loading>
+        )}
 
         {order && (
           <div className="space-y-4">

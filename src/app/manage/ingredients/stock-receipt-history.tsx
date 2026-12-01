@@ -12,6 +12,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { useGetStockReceipts } from '@/app/queries/useStockReceipt';
+import { Loading, Skeleton } from '@/components/ui/skeleton';
 import { useI18n } from '@/i18n/locale-provider';
 
 /** Lịch sử nhập hàng: ai nhập, bao nhiêu, giá nào, ảnh bằng chứng */
@@ -56,7 +57,11 @@ export default function StockReceiptHistory({
         </DialogHeader>
 
         {isLoading ? (
-          <p className="text-sm text-muted-foreground">{t('Đang tải...')}</p>
+          <Loading className='grid gap-3' label={t('Đang tải lịch sử nhập kho…')}>
+            {Array.from({ length: 3 }, (_, index) => (
+              <Skeleton key={index} height={72} radius={10} />
+            ))}
+          </Loading>
         ) : receipts.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted-foreground">{t('Chưa có lần nhập nào')}</p>
         ) : (

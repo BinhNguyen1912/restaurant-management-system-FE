@@ -31,6 +31,7 @@ import {
   canReceive,
   statusVariant,
 } from '@/app/manage/purchase-orders/status';
+import { SkeletonRows } from '@/components/ui/skeleton';
 import { useI18n } from '@/i18n/locale-provider';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { formatCurrency } from '@/lib/utils';
@@ -170,13 +171,7 @@ export default function PurchaseOrderScreen() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {isLoading && (
-              <TableRow>
-                <TableCell colSpan={8} className="text-center text-muted-foreground">
-                  {t('Đang tải…')}
-                </TableCell>
-              </TableRow>
-            )}
+            {isLoading && <SkeletonRows columns={8} label={t('Đang tải danh sách đơn mua…')} />}
             {!isLoading && rows.length === 0 && (
               <TableRow>
                 <TableCell colSpan={8} className="text-center text-muted-foreground">
