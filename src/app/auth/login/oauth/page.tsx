@@ -9,6 +9,7 @@ import {
   setRefreshTokenFormLocalStorage,
 } from '@/lib/utils';
 import { RoleType } from '@/types/jwt.types';
+import { Role } from '@/app/constants/type';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { toast } from 'react-toastify';
@@ -38,7 +39,11 @@ export default function OauthLoginPage() {
 
             setRole(roleName as RoleType);
             setSocket(generateSocketIo(accessToken));
-            route.push('/manage/dashboard');
+            route.push(
+              roleName === Role.STAFF
+                ? '/manage/cash-shifts'
+                : '/manage/dashboard',
+            );
           })
           .catch((e) => {
             toast.error(e.message || 'Lỗi khi đăng nhập với google');

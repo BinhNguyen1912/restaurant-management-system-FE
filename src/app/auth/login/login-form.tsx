@@ -33,6 +33,7 @@ import Link from 'next/link';
 // import { Loader } from 'lucide-react';
 import { TextShimmer } from '../../../../components/motion-primitives/text-shimmer';
 import { RoleType } from '@/types/jwt.types';
+import { Role } from '@/app/constants/type';
 import { useI18n } from '@/i18n/locale-provider';
 import { T } from '@/components/t';
 const getOauthGoogleUrl = () => {
@@ -87,7 +88,11 @@ function Login() {
 
       setRole(resuft?.payload?.user.roleName as RoleType);
       setSocket(generateSocketIo(resuft?.payload?.accessToken!));
-      route.push('/');
+      route.push(
+        resuft?.payload?.user.roleName === Role.STAFF
+          ? '/manage/cash-shifts'
+          : '/manage/dashboard',
+      );
     } catch (error) {
       handleErrorApi({
         error,

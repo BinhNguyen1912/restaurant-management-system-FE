@@ -29,40 +29,40 @@ const menuItems: {
   hideWhenLogin?: boolean;
 }[] = [
   {
-    title: 'home',
+    title: 'Trang chủ',
     href: '/',
   },
 
   {
-    title: 'menu',
+    title: 'Thực đơn',
     href: '/guest/menu',
     role: [Role.GUEST],
   },
   {
-    title: 'Đơn',
+    title: 'Đơn hàng',
     href: '/guest/orders',
     role: [Role.GUEST],
   },
   {
-    title: 'login',
+    title: 'Đăng nhập',
     href: '/auth/login',
     hideWhenLogin: true,
   },
   {
-    title: 'manage',
+    title: 'Quản lý',
     href: '/manage/dashboard',
     role: [Role.ADMIN, Role.STAFF],
   },
   {
-    title: 'privacy-policy',
+    title: 'Chính sách bảo mật',
     href: '/privacy-policy',
   },
   {
-    title: 'term-of-service',
+    title: 'Điều khoản dịch vụ',
     href: '/term-of-service',
   },
   {
-    title: 'about',
+    title: 'Giới thiệu',
     href: '/about',
   },
 ];
@@ -109,7 +109,7 @@ export default function NavItems({ className }: { className?: string }) {
           if (canShowSSR) {
             return (
               <Link href={item.href} key={item.href} className={className}>
-                {item.title}
+                {t(item.title)}
               </Link>
             );
           }
@@ -132,7 +132,7 @@ export default function NavItems({ className }: { className?: string }) {
         if (isAuth || canShow) {
           return (
             <Link href={item.href} key={item.href} className={className}>
-              {item.title}
+              {t(item.title)}
             </Link>
           );
         }
@@ -141,17 +141,17 @@ export default function NavItems({ className }: { className?: string }) {
       {role && (
         <AlertDialog>
           <AlertDialogTrigger asChild>
-            <div className={cn(className, 'cursor-pointer')}>{'logout'}</div>
+            <div className={cn(className, 'cursor-pointer')}>{t('Đăng xuất')}</div>
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>
-                {'Bạn có muốn đăng xuất không'}
+                {t('Bạn có muốn đăng xuất không')}
               </AlertDialogTitle>
               <AlertDialogDescription>{''}</AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>{'hủy'}</AlertDialogCancel>
+              <AlertDialogCancel>{t('Hủy')}</AlertDialogCancel>
               <AlertDialogAction onClick={logout}>OK</AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

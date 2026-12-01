@@ -451,7 +451,7 @@ function Logomarquee() {
       //   backgroundRepeat: 'no-repeat',
       // }}
     >
-      <div className="w-full max-w-6xl flex flex-col gap-y-3">
+      <div className="mx-auto w-full max-w-6xl flex flex-col gap-y-3">
         <SlideInView />
         <Marquee logos={logos1} />
         <Marquee logos={logos2} direction="reverse" />
