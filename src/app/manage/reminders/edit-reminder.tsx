@@ -48,6 +48,7 @@ import { roleName } from '@/app/constants/role.constant';
 import { getVietnameseRoleStatus } from '@/lib/utils';
 import { useI18n } from '@/i18n/locale-provider';
 import { T } from '@/components/t';
+import { Loading, Skeleton } from '@/components/ui/skeleton';
 
 export default function EditReminder({
   id,
@@ -343,9 +344,11 @@ export default function EditReminder({
         </DialogHeader>
 
         {isLoading ? (
-          <div className="flex items-center justify-center py-8">
-            <div className="text-muted-foreground">{t("Đang tải...")}</div>
-          </div>
+          <Loading className="grid gap-3 p-4" label={t('Đang tải lời nhắc…')}>
+            <Skeleton width="45%" height={20} />
+            <Skeleton height={80} radius={10} />
+            <Skeleton height={160} radius={10} />
+          </Loading>
         ) : (
           <form onSubmit={handleSubmit}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

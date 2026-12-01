@@ -39,6 +39,7 @@ import { formatDateTimeToLocaleString, simpleMatchText } from '@/lib/utils';
 import { GuestListType } from '@/app/ValidationSchemas/guest.schema';
 import { useGetGuestListQuery } from '@/app/queries/useAccount';
 import { useI18n } from '@/i18n/locale-provider';
+import { SkeletonRows } from '@/components/ui/skeleton';
 import { T } from '@/components/t';
 
 type GuestItem = GuestListType['data'][0];
@@ -246,14 +247,7 @@ export default function GuestsDialog({
               </TableHeader>
               <TableBody>
                 {isLoading ? (
-                  <TableRow>
-                    <TableCell
-                      colSpan={columns.length}
-                      className="h-24 text-center"
-                    >
-                      <T>Đang tải...</T>
-                    </TableCell>
-                  </TableRow>
+                  <SkeletonRows columns={columns.length} rows={4} label='Đang tải danh sách khách…' />
                 ) : table.getRowModel().rows?.length ? (
                   table.getRowModel().rows.map((row) => (
                     <TableRow

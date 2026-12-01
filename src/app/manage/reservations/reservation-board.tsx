@@ -23,6 +23,7 @@ import { toast } from 'react-toastify';
 import { useListReservationStaff, useReservationTransitionMutation } from '@/app/queries/useReservation';
 import { useMeProfile } from '@/app/queries/useAccount';
 import { getApiErrorMessage } from '@/lib/api-error';
+import { SkeletonRows } from '@/components/ui/skeleton';
 import { useI18n } from '@/i18n/locale-provider';
 import {
   ReservationActionType,
@@ -177,13 +178,7 @@ export default function ReservationBoard() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {listQuery.isLoading && (
-              <TableRow>
-                <TableCell colSpan={6} className="py-8 text-center text-sm text-muted-foreground">
-                  {t('Đang tải danh sách đặt bàn')}
-                </TableCell>
-              </TableRow>
-            )}
+            {listQuery.isLoading && <SkeletonRows columns={6} label={t('Đang tải danh sách đặt bàn…')} />}
             {!listQuery.isLoading && rows.length === 0 && (
               <TableRow>
                 <TableCell colSpan={6} className="py-8 text-center text-sm text-muted-foreground">

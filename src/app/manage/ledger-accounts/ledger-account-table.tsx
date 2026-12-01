@@ -22,6 +22,7 @@ import { LEDGER_ACCOUNT_TYPE_LABEL } from '@/app/ValidationSchemas/ledger-accoun
 import { useGetLedgerAccounts } from '@/app/queries/useLedgerAccount';
 import { formatCurrency } from '@/lib/utils';
 import CreateLedgerAccountDialog from '@/app/manage/ledger-accounts/create-ledger-account-dialog';
+import { SkeletonRows } from '@/components/ui/skeleton';
 import { useI18n } from '@/i18n/locale-provider';
 import { T } from '@/components/t';
 
@@ -91,13 +92,7 @@ export default function LedgerAccountTable() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {isLoading && (
-              <TableRow>
-                <TableCell colSpan={6} className="text-center text-sm text-muted-foreground">
-                  <T>Đang tải danh mục tài khoản…</T>
-                </TableCell>
-              </TableRow>
-            )}
+            {isLoading && <SkeletonRows columns={6} label={t('Đang tải danh mục tài khoản…')} />}
             {isError && (
               <TableRow>
                 <TableCell colSpan={6} className="text-center text-sm text-destructive">

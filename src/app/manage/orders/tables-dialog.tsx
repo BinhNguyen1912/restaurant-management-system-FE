@@ -33,6 +33,7 @@ import { Input } from '@/components/ui/input';
 import { TableStatus } from '@/app/constants/table.constant';
 import { useListTableNode } from '@/app/queries/useTableNode';
 import { TableNodeType } from '@/app/ValidationSchemas/table-node.schema';
+import { SkeletonRows } from '@/components/ui/skeleton';
 import { T } from '@/components/t';
 
 // Mock fallback
@@ -189,90 +190,86 @@ export function TablesDialog({
               />
             </div>
 
-            {isLoading ? (
-              <div className="flex items-center justify-center py-8">
-                <div className="text-sm text-muted-foreground"><T>Đang tải...</T></div>
-              </div>
-            ) : (
-              <div className="rounded-md border">
-                <Table>
-                  <TableHeader>
-                    {table.getHeaderGroups().map((headerGroup) => (
-                      <TableRow key={headerGroup.id}>
-                        {headerGroup.headers.map((header) => {
-                          return (
-                            <TableHead key={header.id}>
-                              {header.isPlaceholder
-                                ? null
-                                : flexRender(
-                                    header.column.columnDef.header,
-                                    header.getContext(),
-                                  )}
-                            </TableHead>
-                          );
-                        })}
-                      </TableRow>
-                    ))}
-                  </TableHeader>
-                  <TableBody>
-                    {table.getRowModel().rows?.length ? (
-                      table
-                        .getRowModel()
-                        .rows.filter((row) => {
-                          const originalType = row.original.type;
-                          return (
-                            originalType === 'SQUARE' ||
-                            originalType === 'ROUND' ||
-                            originalType === 'TABLE'
-                          );
-                        })
-                        .map((row) => (
-                          <TableRow
-                            key={row.id}
-                            data-state={row.getIsSelected() && 'selected'}
-                            onClick={() => {
-                              if (
-                                row.original.status === TableStatus.AVAILABLE ||
-                                row.original.status === TableStatus.RESERVED
-                              ) {
-                                choose(row.original);
-                              }
-                            }}
-                            className={cn({
-                              'cursor-pointer hover:bg-muted/50':
-                                row.original.status === TableStatus.AVAILABLE ||
-                                row.original.status === TableStatus.RESERVED,
-                              'cursor-not-allowed opacity-50':
-                                row.original.status === TableStatus.OCCUPIED ||
-                                row.original.status ===
-                                  TableStatus.OUT_OF_SERVICE ||
-                                row.original.status === TableStatus.HIDE,
-                            })}
-                          >
-                            {row.getVisibleCells().map((cell) => (
-                              <TableCell key={cell.id}>
-                                {flexRender(
-                                  cell.column.columnDef.cell,
-                                  cell.getContext(),
+            <div className="rounded-md border">
+              <Table>
+                <TableHeader>
+                  {table.getHeaderGroups().map((headerGroup) => (
+                    <TableRow key={headerGroup.id}>
+                      {headerGroup.headers.map((header) => {
+                        return (
+                          <TableHead key={header.id}>
+                            {header.isPlaceholder
+                              ? null
+                              : flexRender(
+                                  header.column.columnDef.header,
+                                  header.getContext(),
                                 )}
-                              </TableCell>
-                            ))}
-                          </TableRow>
-                        ))
-                    ) : (
-                      <TableRow>
-                        <TableCell
-                          colSpan={columns.length}
-                          className="h-24 text-center"
+                          </TableHead>
+                        );
+                      })}
+                    </TableRow>
+                  ))}
+                </TableHeader>
+                <TableBody>
+                  {isLoading ? (
+                    <SkeletonRows columns={columns.length} label='Đang tải danh sách bàn…' />
+                  ) : table.getRowModel().rows?.length ? (
+                    table
+                      .getRowModel()
+                      .rows.filter((row) => {
+                        const originalType = row.original.type;
+                        return (
+                          originalType === 'SQUARE' ||
+                          originalType === 'ROUND' ||
+                          originalType === 'TABLE'
+                        );
+                      })
+                      .map((row) => (
+                        <TableRow
+                          key={row.id}
+                          data-state={row.getIsSelected() && 'selected'}
+                          onClick={() => {
+                            if (
+                              row.original.status === TableStatus.AVAILABLE ||
+                              row.original.status === TableStatus.RESERVED
+                            ) {
+                              choose(row.original);
+                            }
+                          }}
+                          className={cn({
+                            'cursor-pointer hover:bg-muted/50':
+                              row.original.status === TableStatus.AVAILABLE ||
+                              row.original.status === TableStatus.RESERVED,
+                            'cursor-not-allowed opacity-50':
+                              row.original.status === TableStatus.OCCUPIED ||
+                              row.original.status ===
+                                TableStatus.OUT_OF_SERVICE ||
+                              row.original.status === TableStatus.HIDE,
+                          })}
                         >
-                          <T>Không có dữ liệu.</T>
-                        </TableCell>
-                      </TableRow>
-                    )}
-                  </TableBody>
-                </Table>
-              </div>
-            )}
+                          {row.getVisibleCells().map((cell) => (
+                            <TableCell key={cell.id}>
+                              {flexRender(
+                                cell.column.columnDef.cell,
+                                cell.getContext(),
+                              )}
+                            </TableCell>
+                          ))}
+                        </TableRow>
+                      ))
+                  ) : (
+                    <TableRow>
+                      <TableCell
+                        colSpan={columns.length}
+                        className="h-24 text-center"
+                      >
+                        <T>Không có dữ liệu.</T>
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </div>
 
             <div className="flex items-center justify-end space-x-2 py-4">
               <div className="text-xs text-muted-foreground py-4 flex-1 ">

@@ -3,6 +3,7 @@
 import { Building2, Users, Table2, Receipt } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { SkeletonRows } from '@/components/ui/skeleton';
 import BranchFormDialog from '@/app/manage/branches/branch-form-dialog';
 import { useGetBranches } from '@/app/queries/useBranch';
 import { useI18n } from '@/i18n/locale-provider';
@@ -51,13 +52,7 @@ export default function BranchTable() {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {isLoading && (
-            <TableRow>
-              <TableCell colSpan={6} className="text-center text-muted-foreground">
-                {t('Đang tải...')}
-              </TableCell>
-            </TableRow>
-          )}
+          {isLoading && <SkeletonRows columns={6} label={t('Đang tải danh sách chi nhánh…')} />}
           {!isLoading && branches.length === 0 && (
             <TableRow>
               <TableCell colSpan={6} className="text-center text-muted-foreground">

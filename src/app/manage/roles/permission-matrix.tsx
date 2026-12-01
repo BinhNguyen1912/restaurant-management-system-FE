@@ -10,6 +10,7 @@ import { useGetRolePermissions, useSaveRolePermissions } from '@/app/queries/use
 import { useI18n } from '@/i18n/locale-provider';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { cn } from '@/lib/utils';
+import { Loading, Skeleton } from '@/components/ui/skeleton';
 import { FEATURE_GROUPS, moduleLabel } from '@/app/manage/roles/permission-labels';
 
 const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const;
@@ -120,7 +121,11 @@ export default function PermissionMatrix({ roleId, roleName }: { roleId: number;
       </CardHeader>
       <CardContent className="overflow-x-auto">
         {isLoading ? (
-          <p className="text-sm text-muted-foreground">{t('Đang tải...')}</p>
+          <Loading className="grid gap-2" label={t('Đang tải phân quyền…')}>
+            {[0, 1, 2, 3, 4].map((index) => (
+              <Skeleton key={index} height={32} radius={6} />
+            ))}
+          </Loading>
         ) : (
           <table className="w-full min-w-[640px] border-collapse text-sm">
             <thead>

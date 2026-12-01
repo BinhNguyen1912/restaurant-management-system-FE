@@ -56,7 +56,9 @@ import { QuickReminderDialog } from '@/components/reminderDialog';
 import { RepeatModeType } from '@/app/constants/reminder.constant';
 import { useGetRoleListQuery } from '@/app/queries/useRole';
 import { useI18n } from '@/i18n/locale-provider';
+import { SkeletonRows } from '@/components/ui/skeleton';
 import { tr } from '@/i18n/tr';
+import { Loading, Skeleton } from '@/components/ui/skeleton';
 import { T } from '@/components/t';
 
 type ReminderItem = ReminderResType;
@@ -442,9 +444,12 @@ export default function ReminderTable() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-8">
-        <div className="text-muted-foreground">{tr("Đang tải...")}</div>
-      </div>
+      <Loading className="grid gap-3 p-4" label={tr('Đang tải lời nhắc…')}>
+        <Skeleton width="40%" height={24} />
+        {[0, 1, 2, 3].map((index) => (
+          <Skeleton key={index} height={40} radius={8} />
+        ))}
+      </Loading>
     );
   }
 
@@ -495,7 +500,9 @@ export default function ReminderTable() {
               ))}
             </TableHeader>
             <TableBody>
-              {table.getRowModel().rows?.length ? (
+              {isLoading ? (
+                <SkeletonRows columns={columns.length} label={tr('Đang tải danh sách lời nhắc…')} />
+              ) : table.getRowModel().rows?.length ? (
                 table.getRowModel().rows.map((row) => (
                   <TableRow
                     key={row.id}

@@ -46,6 +46,7 @@ import {
 } from '@/app/queries/useCashShift';
 import { mediaApiRequest } from '@/apiRequest/media';
 import { formatCurrency } from '@/lib/utils';
+import { Loading, Skeleton, SkeletonRows } from '@/components/ui/skeleton';
 import { useI18n } from '@/i18n/locale-provider';
 import { T } from '@/components/t';
 
@@ -234,8 +235,16 @@ export default function CashShiftBoard() {
     <div className="grid gap-4">
       {current.isLoading ? (
         <Card>
-          <CardContent className="py-6 text-sm text-muted-foreground">
-            <T>Đang tải ca làm việc…</T>
+          <CardContent className="py-6">
+            <Loading className="grid gap-3" label={t('Đang tải ca làm việc…')}>
+              <Skeleton width="40%" height={20} />
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                {Array.from({ length: 5 }, (_, index) => (
+                  <Skeleton key={index} height={64} radius={12} />
+                ))}
+              </div>
+              <Skeleton height={160} radius={12} />
+            </Loading>
           </CardContent>
         </Card>
       ) : shift ? (
@@ -575,7 +584,10 @@ export default function CashShiftBoard() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {historyRows.length === 0 ? (
+              {history.isLoading && !historyRows.length && (
+                <SkeletonRows columns={10} rows={4} label={t('Đang tải lịch sử ca…')} />
+              )}
+              {!history.isLoading && historyRows.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={10} className="text-sm text-muted-foreground">
                     <T>Chưa có ca nào</T>

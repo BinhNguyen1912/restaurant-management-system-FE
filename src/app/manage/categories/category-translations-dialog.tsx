@@ -17,6 +17,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { useGetCategoryTranslations, useSaveCategoryTranslation } from '@/app/queries/useCategoryTranslations';
+import { Loading, Skeleton } from '@/components/ui/skeleton';
 import { useI18n } from '@/i18n/locale-provider';
 import { SUPPORTED_LOCALES, Locale } from '@/i18n/locale';
 
@@ -109,7 +110,10 @@ export default function CategoryTranslationsDialog({
         </DialogHeader>
 
         {isLoading ? (
-          <p className="text-sm text-muted-foreground">{t('Đang tải...')}</p>
+          <Loading className="grid gap-4 sm:grid-cols-2" label={t('Đang tải bản dịch danh mục…')}>
+            <Skeleton height={132} radius={10} />
+            <Skeleton height={132} radius={10} />
+          </Loading>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
             {SUPPORTED_LOCALES.map((locale) => (

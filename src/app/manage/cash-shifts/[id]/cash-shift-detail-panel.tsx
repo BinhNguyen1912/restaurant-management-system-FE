@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Loading, Skeleton } from '@/components/ui/skeleton';
 import { useGetCashShiftDetail } from '@/app/queries/useCashShift';
 import { useI18n } from '@/i18n/locale-provider';
 import { cn } from '@/lib/utils';
@@ -29,7 +30,16 @@ export default function CashShiftDetailPanel({ shiftId }: { shiftId: number }) {
   const dateTime = (value?: string | null) =>
     value ? new Date(value).toLocaleString(locale === 'en' ? 'en-US' : 'vi-VN') : '—';
 
-  if (isLoading) return <p className="text-sm text-muted-foreground">{t('Đang tải...')}</p>;
+  if (isLoading) {
+    return (
+      <Loading className="grid gap-3" label={t('Đang tải ca làm việc…')}>
+        <Skeleton width="45%" height={20} />
+        <Skeleton height={72} radius={12} />
+        <Skeleton height={72} radius={12} />
+        <Skeleton width="60%" height={14} />
+      </Loading>
+    );
+  }
   if (isError || !shift) {
     return (
       <div className="grid gap-2">

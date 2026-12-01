@@ -73,6 +73,7 @@ import StockReceiptDialog from '@/app/manage/ingredients/stock-receipt-dialog';
 import StockReceiptHistory from '@/app/manage/ingredients/stock-receipt-history';
 import EditIngredient from '@/app/manage/ingredients/edit-ingredient';
 import { useI18n } from '@/i18n/locale-provider';
+import { SkeletonRows } from '@/components/ui/skeleton';
 import { tr } from '@/i18n/tr';
 import { T } from '@/components/t';
 
@@ -407,7 +408,9 @@ export default function IngredientTable() {
               ))}
             </TableHeader>
             <TableBody className="text-center">
-              {table.getRowModel().rows?.length ? (
+              {dataIngredients.isPending ? (
+                <SkeletonRows columns={columns.length} label={tr('Đang tải danh sách nguyên liệu…')} />
+              ) : table.getRowModel().rows?.length ? (
                 table.getRowModel().rows.map((row) => (
                   <TableRow
                     key={row.id}

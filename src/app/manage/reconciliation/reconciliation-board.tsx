@@ -27,6 +27,7 @@ import {
   useSettleVnpay,
 } from '@/app/queries/useLedgerReconciliation';
 import { formatCurrency } from '@/lib/utils';
+import { SkeletonRows } from '@/components/ui/skeleton';
 import { useI18n } from '@/i18n/locale-provider';
 import { T } from '@/components/t';
 
@@ -155,6 +156,9 @@ export default function ReconciliationBoard() {
               </TableRow>
             </TableHeader>
             <TableBody>
+              {isFetching && !report?.methods.length && (
+                <SkeletonRows columns={6} rows={3} label={t('Đang tải đối soát theo phương thức…')} />
+              )}
               {(report?.methods ?? []).map((row) => (
                 <TableRow key={row.method}>
                   <TableCell>{METHOD_LABEL[row.method] ?? row.method}</TableCell>

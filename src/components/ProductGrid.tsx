@@ -3,6 +3,7 @@
 import React from 'react';
 import ProductCard from './ProductCard';
 import { useI18n } from '@/i18n/locale-provider';
+import { Loading, Skeleton } from '@/components/ui/skeleton';
 import { T } from '@/components/t';
 
 /**
@@ -48,19 +49,19 @@ export default function ProductGrid({
   const { t } = useI18n();
   if (loading) {
     return (
-      <div className={`grid-responsive ${className}`}>
+      <Loading className={`grid-responsive ${className}`} label={t('Đang tải món…')}>
         {Array.from({ length: 8 }).map((_, index) => (
-          <div key={index} className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden animate-pulse">
-            <div className="aspect-square bg-gray-200"></div>
-            <div className="p-4 space-y-3">
-              <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-              <div className="h-3 bg-gray-200 rounded w-1/2"></div>
-              <div className="h-6 bg-gray-200 rounded w-1/3"></div>
-              <div className="h-10 bg-gray-200 rounded"></div>
+          <div key={index} className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
+            <Skeleton height="auto" radius={0} className="aspect-square" />
+            <div className="space-y-3 p-4">
+              <Skeleton width="75%" height={16} />
+              <Skeleton width="50%" height={12} />
+              <Skeleton width="33%" height={24} />
+              <Skeleton height={40} radius={8} />
             </div>
           </div>
         ))}
-      </div>
+      </Loading>
     );
   }
 

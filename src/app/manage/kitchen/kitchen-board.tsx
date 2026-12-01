@@ -8,6 +8,7 @@ import { KitchenItemStatusType, KitchenItemType } from '@/apiRequest/kitchen';
 import { useAppStore } from '@/components/app-provider';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Loading, Skeleton } from '@/components/ui/skeleton';
 import { useI18n } from '@/i18n/locale-provider';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { useGetKitchenSnapshot, useUpdateKitchenItemStatus } from '@/app/queries/useKitchen';
@@ -187,7 +188,14 @@ export default function KitchenBoard({ branchId }: { branchId?: number }) {
                 <Badge variant="secondary">{rows.length}</Badge>
               </header>
               <div className="space-y-2 p-2">
-                {rows.length === 0 && (
+                {snapshot.isLoading && (
+                  <Loading className="space-y-2" label={t('Đang tải món…')}>
+                    {Array.from({ length: 2 }, (_, index) => (
+                      <Skeleton key={index} height={84} radius={10} />
+                    ))}
+                  </Loading>
+                )}
+                {!snapshot.isLoading && rows.length === 0 && (
                   <p className="px-1 py-6 text-center text-xs text-muted-foreground">{t('Chưa có món')}</p>
                 )}
                 {rows.map((item) => {

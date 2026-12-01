@@ -5,6 +5,7 @@ import { ArrowDownLeft, ArrowUpRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useGetCashBookLines } from '@/app/queries/useLedgerEntry';
+import { SkeletonRows } from '@/components/ui/skeleton';
 import { useI18n } from '@/i18n/locale-provider';
 import { cn } from '@/lib/utils';
 
@@ -83,13 +84,7 @@ export default function CashBookLinesTable({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {isLoading && (
-              <TableRow>
-                <TableCell colSpan={5} className="text-center text-sm text-muted-foreground">
-                  {t('Đang tải...')}
-                </TableCell>
-              </TableRow>
-            )}
+            {isLoading && <SkeletonRows columns={5} label={t('Đang tải chi tiết phát sinh…')} />}
             {isError && (
               <TableRow>
                 <TableCell colSpan={5} className="text-center text-sm text-destructive">

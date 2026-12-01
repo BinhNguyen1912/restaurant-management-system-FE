@@ -63,6 +63,7 @@ import {
 } from '@/app/ValidationSchemas/user.schema';
 import { useAppStore } from '@/components/app-provider';
 import { useI18n } from '@/i18n/locale-provider';
+import { SkeletonRows } from '@/components/ui/skeleton';
 import { tr } from '@/i18n/tr';
 import { T } from '@/components/t';
 
@@ -372,7 +373,9 @@ export default function AccountTable() {
               ))}
             </TableHeader>
             <TableBody>
-              {table.getRowModel().rows?.length ? (
+              {listAccounts.isPending ? (
+                <SkeletonRows columns={columns.length} label={tr('Đang tải danh sách nhân viên…')} />
+              ) : table.getRowModel().rows?.length ? (
                 table.getRowModel().rows.map((row) => (
                   <TableRow
                     key={row.id}
