@@ -163,12 +163,6 @@ export default function KitchenBoard({ branchId }: { branchId?: number }) {
         </div>
       </div>
 
-      {!data?.branchId && (
-        <p className="text-sm text-amber-600" data-testid="kitchen-branch-hint">
-          {t('Chọn một chi nhánh để xem bếp của chi nhánh đó.')}
-        </p>
-      )}
-
       <div className="grid gap-3 md:grid-cols-3">
         {COLUMNS.map((column) => {
           const rows = items

@@ -15,6 +15,9 @@ import { useI18n } from '@/i18n/locale-provider';
  * Nhân viên đã gắn chi nhánh thì không thấy ô chọn — chi nhánh lấy từ token (và BE cũng ép về chi
  * nhánh của họ, nên gửi `branchId` khác cũng vô ích). ADMIN là cấp tổng nên phải chọn: bếp của hai
  * chi nhánh là hai hàng đợi khác nhau, trộn lại thì món ra nhầm quán.
+ *
+ * Tài khoản KHÔNG gắn chi nhánh (ADMIN của chuỗi) thì BE trả 400 `Error.BranchRequired` khi chưa
+ * chọn — nên bảng chỉ được vẽ sau khi đã có chi nhánh; vẽ trước chỉ để hiện một khung lỗi.
  */
 export default function KitchenScreen() {
   const { t } = useI18n();
@@ -50,7 +53,13 @@ export default function KitchenScreen() {
           </select>
         </div>
       )}
-      <KitchenBoard branchId={branchId} />
+      {branchId === undefined ? (
+        <p className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
+          <T>Chọn chi nhánh để mở hàng đợi của bếp</T>
+        </p>
+      ) : (
+        <KitchenBoard branchId={branchId} />
+      )}
     </>
   );
 }
