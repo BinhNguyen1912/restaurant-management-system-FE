@@ -1,0 +1,70 @@
+import http from '@/lib/http';
+
+/**
+ * Màn hình bếp (vé #11, F5).
+ *
+ * `GET /kitchen/items` là SNAPSHOT — nguồn sự thật. Socket chỉ giúp màn hình khỏi phải hỏi lại liên
+ * tục; mất mạng rồi vào lại thì phải gọi lại endpoint này, không dựng lại trạng thái từ chuỗi sự kiện.
+ */
+export type KitchenItemStatusType = 'PENDING' | 'COOKING' | 'READY';
+
+export type KitchenItemType = {
+  id: number;
+  orderId: number;
+  /** trạng thái đơn: bếp cần biết đơn đã huỷ/đã thu để không làm tiếp */
+  orderStatus: string;
+  branchId: number;
+  tableName: string | null;
+  guestName: string | null;
+  productName: string;
+  skuValue: string;
+  quantity: number;
+  kitchenStatus: KitchenItemStatusType;
+  sentToKitchenAt: string;
+};
+
+export type KitchenSnapshotType = {
+  items: KitchenItemType[];
+  counts: Record<KitchenItemStatusType, number>;
+  /** giờ của QUÁN: màn hình đếm "chờ bao lâu" theo đồng hồ này, không theo đồng hồ máy tính bảng */
+  serverTime: string;
+  /** `null` = ADMIN đang xem mọi chi nhánh */
+  branchId: number | null;
+};
+
+export type KitchenTicketType = {
+  orderId: number;
+  tableName: string | null;
+  guestName: string | null;
+  branchName: string;
+  sentAt: string;
+  sentByName: string;
+  items: { id: number; productName: string; skuValue: string; quantity: number }[];
+};
+
+export type SendToKitchenBodyType = { itemIds?: number[] };
+
+const prefix = '/kitchen';
+
+const unwrapData = <T>(response: { payload: { message: string; data: T } | null }): T => {
+  if (response.payload === null) throw new Error('Error.EmptyPayload');
+  return response.payload.data;
+};
+
+export const kitchenApiRequest = {
+  snapshot: async (branchId?: number) => {
+    const query = branchId ? `?branchId=${branchId}` : '';
+    return unwrapData(await http.get<{ message: string; data: KitchenSnapshotType }>(`${prefix}/items${query}`));
+  },
+  updateStatus: async (itemId: number, status: KitchenItemStatusType) =>
+    unwrapData(
+      await http.patch<{ message: string; data: KitchenItemType }>(`${prefix}/items/${itemId}/status`, { status }),
+    ),
+  send: async (orderId: number, body: SendToKitchenBodyType = {}) =>
+    unwrapData(
+      await http.post<{ message: string; data: { items: KitchenItemType[]; ticket: KitchenTicketType } }>(
+        `${prefix}/orders/${orderId}/send`,
+        body,
+      ),
+    ),
+};

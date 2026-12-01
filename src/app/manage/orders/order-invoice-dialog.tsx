@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'react-toastify';
-import { Ban, ArrowRightLeft, Download, GitMerge, Printer, ReceiptText } from 'lucide-react';
+import { Ban, ArrowRightLeft, ChefHat, Download, GitMerge, Printer, ReceiptText } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -43,6 +43,8 @@ import {
   useVoidOrderItem,
 } from '@/app/queries/useInvoice';
 import { buildReceiptHtml, receiptFileName } from '@/app/manage/orders/receipt-html';
+import { printKitchenTicket } from '@/app/manage/orders/kitchen-ticket';
+import { useSendToKitchen } from '@/app/queries/useKitchen';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { formatCurrency } from '@/lib/utils';
 import { OrderStatus } from '@/app/constants/type';
@@ -79,6 +81,7 @@ export default function OrderInvoiceDialog({
   const invoiceQuery = useGetInvoiceByOrder(orderId ?? 0, open);
   const issueInvoice = useIssueInvoice();
   const voidItem = useVoidOrderItem();
+  const sendToKitchen = useSendToKitchen();
   const transferTable = useTransferOrderTableMutation();
   const mergeOrders = useMergeOrdersMutation();
   // Danh sách bàn để chọn bàn đích. Lọc AVAILABLE ở FE chỉ để gợi ý — BE vẫn là nơi quyết định
@@ -135,6 +138,13 @@ export default function OrderInvoiceDialog({
   );
 
   const items = (order?.items ?? []) as any[];
+  /**
+   * Món CHƯA gửi bếp: nút "Gửi bếp" chỉ có nghĩa khi danh sách này khác rỗng. Món đã huỷ không bao
+   * giờ vào bếp; món đã gửi rồi thì gửi lại không làm gì (BE bỏ qua, không nhân đôi).
+   */
+  const unsentItems = items.filter((item) => !item.voidedAt && !item.sentToKitchenAt);
+  const kitchenStatusLabel = (status?: string) =>
+    status === 'COOKING' ? 'Đang làm' : status === 'READY' ? 'Xong' : 'Chờ làm';
   const liveSubtotal = items
     .filter((item) => !item.voidedAt)
     .reduce((total, item) => total + Number(item.skuPrice) * Number(item.quantity), 0);
@@ -157,7 +167,27 @@ export default function OrderInvoiceDialog({
   };
 
   /**
-   * Chuyển bàn: chỉ đổi chỗ ngồi, tiền của đơn giữ nguyên. Bàn đích BE chọn theo trạng thái thật,
+   * Gửi bếp: BE đánh dấu `sentToKitchenAt` cho mọi món chưa gửi của đơn, rồi trả về đủ dữ liệu để
+   * in phiếu bếp ngay tại quầy. Bếp nhận món qua socket, không phải qua tờ giấy này — tờ giấy là
+   * bản dự phòng khi máy bếp trục trặc.
+   */
+  const handleSendToKitchen = async () => {
+    if (!orderId) return;
+    try {
+      const result = await sendToKitchen.mutateAsync({ orderId });
+      const printed = printKitchenTicket(result.ticket);
+      toast.success(
+        printed
+          ? `Đã gửi ${result.items.length} món và in phiếu bếp`
+          : `Đã gửi ${result.items.length} món (trình duyệt chặn cửa sổ in)`,
+      );
+      onOrdersChanged?.();
+    } catch (error) {
+      toast.error(getApiErrorMessage(error));
+    }
+  };
+
+  /** Chuyển bàn: chỉ đổi chỗ ngồi, tiền của đơn giữ nguyên. Bàn đích BE chọn theo trạng thái thật,
    * nên 409 "bàn vừa có khách" vẫn có thể xảy ra dù FE đã lọc — khi đó chỉ cần chọn bàn khác.
    */
   const handleTransfer = async () => {
@@ -318,6 +348,19 @@ export default function OrderInvoiceDialog({
                           {item.productName}{' '}
                           <span className="text-xs text-muted-foreground">{item.skuValue}</span>
                         </div>
+                        {!item.voidedAt && (
+                          <div className="mt-1 text-xs" data-testid={`order-item-kitchen-${item.id}`}>
+                            {item.sentToKitchenAt ? (
+                              <Badge variant={item.kitchenStatus === 'READY' ? 'default' : 'secondary'}>
+                                <T>{kitchenStatusLabel(item.kitchenStatus)}</T>
+                              </Badge>
+                            ) : (
+                              <span className="text-muted-foreground">
+                                <T>Chưa gửi bếp</T>
+                              </span>
+                            )}
+                          </div>
+                        )}
                         {item.voidedAt && (
                           <div className="text-xs text-muted-foreground">
                             <T>Đã huỷ</T>: {item.voidReason}
@@ -376,6 +419,37 @@ export default function OrderInvoiceDialog({
                 </TableBody>
               </Table>
             </div>
+
+            {/* Gửi bếp: in phiếu bếp ngay tại quầy. Món đã huỷ không vào bếp, món đã gửi thì BE bỏ
+                qua — nên nút chỉ bật khi còn món CHƯA gửi. */}
+            {!paid && orderStatus !== OrderStatus.CANCELLED && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3">
+                <div>
+                  <div className="flex items-center gap-2 text-sm font-medium">
+                    <ChefHat className="h-4 w-4" />
+                    <T>Gửi bếp</T>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    {unsentItems.length > 0 ? (
+                      <>
+                        {unsentItems.length} <T>món chưa gửi bếp</T>
+                      </>
+                    ) : (
+                      <T>Mọi món còn sống của đơn đã gửi bếp.</T>
+                    )}
+                  </p>
+                </div>
+                <Button
+                  size="sm"
+                  data-testid="order-send-kitchen"
+                  disabled={unsentItems.length === 0 || sendToKitchen.isPending}
+                  onClick={() => void handleSendToKitchen()}
+                >
+                  <ChefHat className="mr-1 h-4 w-4" />
+                  <T>Gửi bếp và in phiếu</T>
+                </Button>
+              </div>
+            )}
 
             <div className="flex justify-end text-sm">
               <div className="space-y-1 text-right">
