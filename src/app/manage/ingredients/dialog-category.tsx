@@ -10,6 +10,7 @@ import {
   CommandItem,
 } from '@/components/ui/command';
 import React, { useMemo, useRef, useEffect } from 'react';
+import { Loading, Skeleton } from '@/components/ui/skeleton';
 import { useI18n } from '@/i18n/locale-provider';
 
 interface DialogCategoryProps {
@@ -66,7 +67,14 @@ export default function DialogCategory({
     }
   };
 
-  if (isLoading) return <div>Loading...</div>;
+  if (isLoading)
+    return (
+      <Loading className="flex flex-wrap gap-2" label={t('Đang tải danh mục…')}>
+        {Array.from({ length: 4 }, (_, index) => (
+          <Skeleton key={index} width={88} height={32} radius={999} />
+        ))}
+      </Loading>
+    );
   if (error) return <div>Error loading categories</div>;
 
   return (
