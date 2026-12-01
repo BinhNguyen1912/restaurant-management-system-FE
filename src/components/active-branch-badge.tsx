@@ -6,6 +6,7 @@ import { useMeProfile } from '@/app/queries/useAccount';
 import { useAppStore } from '@/components/app-provider';
 import { useI18n } from '@/i18n/locale-provider';
 import { cn } from '@/lib/utils';
+import { Skeleton } from '@/components/ui/skeleton';
 
 /**
  * Chi nhánh đang làm việc — khối riêng bên TRÁI header, to và rõ hơn các icon.
@@ -29,7 +30,7 @@ export function ActiveBranchBadge({ className }: { className?: string }) {
     'inline-flex h-10 items-center gap-2 rounded-lg border px-3 text-sm font-medium transition-colors';
 
   if (isLoading) {
-    return <div className={cn('h-10 w-40 animate-pulse rounded-lg bg-muted', className)} />;
+    return <Skeleton height={40} width={160} radius={8} className={className} />;
   }
 
   const branch = profile?.branch;

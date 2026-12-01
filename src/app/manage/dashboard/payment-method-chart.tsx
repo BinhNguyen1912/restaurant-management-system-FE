@@ -6,6 +6,7 @@ import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from '
 import { useDashboardOverview } from '@/app/queries/useIndicator';
 import { useI18n } from '@/i18n/locale-provider';
 import { MONEY_COLORS } from '@/app/manage/dashboard/chart-palette';
+import { Skeleton } from '@/components/ui/skeleton';
 
 /** Tỷ trọng tiền vào quỹ theo phương thức: Tiền mặt vs Chuyển khoản (VNPay) */
 export default function PaymentMethodChart({ fromDate, toDate }: { fromDate?: string; toDate?: string }) {
@@ -36,7 +37,7 @@ export default function PaymentMethodChart({ fromDate, toDate }: { fromDate?: st
       </CardHeader>
       <CardContent className="p-4">
         {isLoading ? (
-          <div className="h-[220px] animate-pulse rounded-full bg-muted" />
+          <Skeleton height={220} radius="50%" />
         ) : data2.length === 0 ? (
           <p className="flex h-[220px] items-center justify-center text-sm text-muted-foreground">
             {t('Chưa có khoản thu nào trong kỳ này')}

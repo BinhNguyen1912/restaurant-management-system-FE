@@ -19,6 +19,7 @@ import { ConversationResponseType } from '@/app/ValidationSchemas/message.schema
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/i18n/locale-provider';
 import { T } from '@/components/t';
+import { Loading, Skeleton } from '@/components/ui/skeleton';
 
 export default function GuestMessageDialog() {
   const { t } = useI18n();
@@ -114,9 +115,13 @@ export default function GuestMessageDialog() {
         {/* Messages */}
         <div className="flex-1 p-3 overflow-y-auto">
           {isLoading ? (
-            <div className="text-center py-6 text-muted-foreground">
-              <div className="animate-pulse text-sm">{t("Đang tải...")}</div>
-            </div>
+            <Loading className="space-y-3" label={t('Đang tải tin nhắn…')}>
+              {[0, 1, 2].map((index) => (
+                <div key={index} className={index % 2 ? 'flex justify-end' : 'flex justify-start'}>
+                  <Skeleton width="60%" height={44} radius={12} />
+                </div>
+              ))}
+            </Loading>
           ) : messages.length === 0 ? (
             <div className="text-center py-6 text-muted-foreground">
               <MessageSquare className="w-10 h-10 mx-auto mb-3 opacity-50" />

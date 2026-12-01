@@ -34,6 +34,7 @@ import { Bell, CreditCard, Wallet } from 'lucide-react';
 import { useCallStaffMutation } from '@/app/queries/useAccount';
 import { useCreatePaymentUrlMutation } from '@/app/queries/usePayment';
 import { useI18n } from '@/i18n/locale-provider';
+import { Loading, Skeleton } from '@/components/ui/skeleton';
 import { T } from '@/components/t';
 import {
   Dialog,
@@ -47,7 +48,7 @@ import {
 
 export default function OrderList() {
   const { t } = useI18n();
-  const { data, refetch } = useGetGuestOrderList();
+  const { data, isLoading, refetch } = useGetGuestOrderList();
   const socket = useAppStore((state) => state.socket);
   const orders = data?.payload?.data || [];
   const callStaffMutation = useCallStaffMutation();
@@ -318,6 +319,17 @@ export default function OrderList() {
           </Tooltip>
         </TooltipProvider>
       </div>
+
+      {isLoading && !orders.length && (
+        <Loading className="mb-4 grid gap-3" label={t('Đang tải đơn của bạn…')}>
+          {[0, 1].map((index) => (
+            <div key={index} className="rounded-lg border p-4">
+              <Skeleton width="40%" height={20} />
+              <Skeleton className="mt-3" height={72} radius={8} />
+            </div>
+          ))}
+        </Loading>
+      )}
 
       {orders &&
         orders.map((order, index) => (
