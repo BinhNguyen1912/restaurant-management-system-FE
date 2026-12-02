@@ -28,7 +28,7 @@ import {
   Check,
 } from 'lucide-react';
 import { io } from 'socket.io-client';
-import { decode } from '@/lib/jwt';
+import { decode, tryDecode } from '@/lib/jwt';
 import { TableStatus } from '@/app/constants/table.constant';
 import { ProductStatus } from '@/app/constants/product.constant';
 
@@ -124,8 +124,13 @@ export const checkAndRefreshToken = async (param?: {
 
   //sau đó decode để lấy thời gian hết hạn của cặp tokens
 
-  const accessTokenDecode = decode(accessToken);
-  const refreshTokenDecode = decode(refreshToken);
+  // localStorage là dữ liệu người dùng: token rác không được làm ném lỗi giữa luồng refresh.
+  const accessTokenDecode = tryDecode(accessToken);
+  const refreshTokenDecode = tryDecode(refreshToken);
+  if (!accessTokenDecode || !refreshTokenDecode) {
+    removeTokensFormLocalStorage();
+    return param?.onError && param.onError();
+  }
 
   if (!accessToken || !refreshToken) alert('Không tìm thấy Tokens');
   //Thời điểm hết hạn của Tokens được tính theo epoch time (s) giây

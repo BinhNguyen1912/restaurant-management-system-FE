@@ -21,7 +21,7 @@ import {
 import type { Socket } from 'socket.io-client';
 import { RoleType } from '@/types/jwt.types';
 import { set } from 'zod';
-import { decode } from '@/lib/jwt';
+import { tryDecode } from '@/lib/jwt';
 
 /**
  * 4 component realtime (socket + âm thanh + logout) tách chunk riêng:
@@ -109,7 +109,13 @@ export default function AppProvider({
       const accessToken = getAccessTokenFormLocalStorage();
 
       if (accessToken && accessToken !== undefined && accessToken !== '') {
-        const payload = decode(accessToken);
+        /**
+         * `tryDecode` chứ KHÔNG phải `decode`: token trong localStorage có thể là rác (bản deploy
+         * cũ, sửa tay, extension). `decode` ném lỗi → React unmount cả cây → "Application error"
+         * ở mọi trang, kể cả trang chủ công khai và không có đường tự thoát. Token hỏng nghĩa là
+         * chưa đăng nhập: xoá đi và chạy tiếp như khách.
+         */
+        const payload = tryDecode(accessToken);
 
         if (payload && payload.roleName) {
           setRole(payload.roleName);

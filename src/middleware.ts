@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { Role } from '@/app/constants/type';
-import { decode } from '@/lib/jwt';
+import { tryDecode } from '@/lib/jwt';
 
 const managePaths = ['/manage'];
 const guestPaths = ['/guest'];
@@ -64,7 +64,21 @@ export function middleware(request: NextRequest) {
     }
 
     //2.3 Trường hợp Phân Quyền
-    const role = decode(refreshToken).roleName;
+    /**
+     * Cookie là dữ liệu NGƯỜI DÙNG: một refreshToken rác (đổi cookie bằng tay, bản deploy khác
+     * secret, extension) làm `decode` ném lỗi ngay trong middleware → MỌI request đều 500 và
+     * người dùng không vào được cả trang công khai. Token hỏng = chưa đăng nhập: xoá cookie rồi
+     * coi như khách.
+     */
+    const decoded = tryDecode(refreshToken);
+    if (!decoded) {
+      const url = new URL(pathname, request.url);
+      const response = NextResponse.redirect(url);
+      response.cookies.delete('accessToken');
+      response.cookies.delete('refreshToken');
+      return response;
+    }
+    const role = decoded.roleName;
 
     //Trường hợp Guest truy cập vào các paths của Manage
     const isGuestToManagePath =
