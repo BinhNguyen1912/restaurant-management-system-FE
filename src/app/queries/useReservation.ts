@@ -15,12 +15,16 @@ import {
  */
 export const useListReservationStaff = (
   query: Partial<ReservationStaffQueryType>,
+  options?: { enabled?: boolean },
 ) => {
   return useQuery({
     queryKey: ['reservations', query],
     queryFn: () => reservationRequestApi.list(query),
     staleTime: 1000 * 20,
     refetchInterval: 30_000,
+    // Bộ lọc không hợp lệ (vd giờ bắt đầu ≥ giờ kết thúc) thì KHÔNG gọi BE: gọi vẫn ra danh sách
+    // rỗng, và người dùng đọc thành "hôm nay không có khách" thay vì "bộ lọc sai".
+    enabled: options?.enabled ?? true,
   });
 };
 
