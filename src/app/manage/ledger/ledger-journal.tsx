@@ -81,6 +81,10 @@ export default function LedgerJournal() {
   const totals = entries.data?.payload?.totals;
   const totalPages = entries.data?.payload?.totalPages ?? 1;
 
+  // Ba nguyên nhân khác nhau làm `ok = false`; câu mô tả dưới đây nêu đúng cái đang xảy ra.
+  const unbalanced = report?.unbalancedEntries ?? 0;
+  const missingEntry = report?.paidPaymentsWithoutEntry ?? 0;
+
   const toggle = (id: number) =>
     setExpanded((current) =>
       current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
@@ -105,11 +109,38 @@ export default function LedgerJournal() {
             ) : (
               <AlertTriangle className="h-5 w-5 text-destructive" />
             )}
-            Sổ cái có cân không?
+            {report?.ok
+              ? t('Sổ cái đang cân')
+              : t('Sổ cái đang lệch')}
           </CardTitle>
           <CardDescription>
-            Sổ kép phải luôn <b>{t("Tổng Nợ = Tổng Có")}</b>. Nếu chênh lệch ≠ 0 hoặc có bút toán lệch,
-            dữ liệu đã bị ghi sai và phải tìm đúng bút toán trong nhật ký bên dưới.
+            {/*
+             * Câu khẳng định + nêu đúng lý do, không phải câu hỏi: người dùng mở đây để biết sổ có
+             * vấn đề gì, mà tiêu đề dạng hỏi thì câu trả lời nằm ở 4 ô số phía dưới — phải tự ghép.
+             *
+             * Lý do phải LIỆT KÊ theo dữ liệu thật: `ok = false` có ba nguyên nhân khác nhau, và câu
+             * chung chung kiểu “Nợ khác Có” sai ngay khi chênh lệch = 0 mà vẫn còn payment chưa ghi
+             * sổ (đúng ca thường gặp sau khi job ghi sổ chết giữa chừng).
+             */}
+            {report?.ok
+              ? t(
+                  'Tổng Nợ đang bằng Tổng Có, mọi bút toán đủ dòng và mọi khoản đã thu tiền đều đã ghi sổ. Không cần xử lý thêm.',
+                )
+              : [
+                  t('Có chỗ chưa khớp'),
+                  (report?.difference ?? 0) !== 0
+                    ? t(': Tổng Nợ và Tổng Có đang lệch {amount}', {
+                        amount: formatCurrency(report?.difference ?? 0),
+                      })
+                    : null,
+                  unbalanced > 0 ? t(': {count} bút toán ghi thiếu dòng', { count: unbalanced }) : null,
+                  missingEntry > 0
+                    ? t(': {count} khoản đã thu tiền nhưng chưa ghi vào sổ', { count: missingEntry })
+                    : null,
+                  t('. Xem chi tiết ở khung bên dưới rồi mở đúng bút toán trong nhật ký để xử lý.'),
+                ]
+                  .filter(Boolean)
+                  .join('')}
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-3">

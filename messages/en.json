@@ -1498,5 +1498,15 @@
  "Vui lòng liên hệ quản trị viên để đặt lại mật khẩu": "Please contact an administrator to reset your password",
  "hoặc": "or",
  "Đăng ký tài khoản": "Create an account",
- "Đang đăng nhập...": "Signing in..."
+ "Đang đăng nhập...": "Signing in...",
+ "Sổ cái đang cân": "The ledger balances",
+ "Sổ cái đang lệch": "The ledger does not balance",
+ "Tổng Nợ bằng Tổng Có, chênh lệch 0 và không có bút toán nào ghi thiếu dòng. Sổ khớp, không cần xử lý thêm.": "Total debits equal total credits, the difference is 0 and no entry is missing lines. Nothing to fix.",
+ "Tổng Nợ và Tổng Có không bằng nhau, hoặc có bút toán ghi thiếu dòng. Dữ liệu đã ghi sai — tìm đúng bút toán trong nhật ký bên dưới để xử lý.": "Total debits and credits differ, or an entry is missing lines. The data was written incorrectly — find the entry in the journal below and fix it.",
+ "Tổng Nợ đang bằng Tổng Có, mọi bút toán đủ dòng và mọi khoản đã thu tiền đều đã ghi sổ. Không cần xử lý thêm.": "Total debits equal total credits, every entry has its lines and every collected payment is posted. Nothing to fix.",
+ "Có chỗ chưa khớp": "Something is out of step",
+ ": Tổng Nợ và Tổng Có đang lệch {amount}": ": total debits and total credits differ by {amount}",
+ ": {count} bút toán ghi thiếu dòng": ": {count} entries are missing lines",
+ ": {count} khoản đã thu tiền nhưng chưa ghi vào sổ": ": {count} collected payments are not posted yet",
+ ". Xem chi tiết ở khung bên dưới rồi mở đúng bút toán trong nhật ký để xử lý.": ". See the details below, then open the matching entry in the journal."
 }

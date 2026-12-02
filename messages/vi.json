@@ -1539,5 +1539,15 @@
  "Vui lòng liên hệ quản trị viên để đặt lại mật khẩu": "Vui lòng liên hệ quản trị viên để đặt lại mật khẩu",
  "hoặc": "hoặc",
  "Đăng ký tài khoản": "Đăng ký tài khoản",
- "Đang đăng nhập...": "Đang đăng nhập..."
+ "Đang đăng nhập...": "Đang đăng nhập...",
+ "Sổ cái đang cân": "Sổ cái đang cân",
+ "Sổ cái đang lệch": "Sổ cái đang lệch",
+ "Tổng Nợ bằng Tổng Có, chênh lệch 0 và không có bút toán nào ghi thiếu dòng. Sổ khớp, không cần xử lý thêm.": "Tổng Nợ bằng Tổng Có, chênh lệch 0 và không có bút toán nào ghi thiếu dòng. Sổ khớp, không cần xử lý thêm.",
+ "Tổng Nợ và Tổng Có không bằng nhau, hoặc có bút toán ghi thiếu dòng. Dữ liệu đã ghi sai — tìm đúng bút toán trong nhật ký bên dưới để xử lý.": "Tổng Nợ và Tổng Có không bằng nhau, hoặc có bút toán ghi thiếu dòng. Dữ liệu đã ghi sai — tìm đúng bút toán trong nhật ký bên dưới để xử lý.",
+ "Tổng Nợ đang bằng Tổng Có, mọi bút toán đủ dòng và mọi khoản đã thu tiền đều đã ghi sổ. Không cần xử lý thêm.": "Tổng Nợ đang bằng Tổng Có, mọi bút toán đủ dòng và mọi khoản đã thu tiền đều đã ghi sổ. Không cần xử lý thêm.",
+ "Có chỗ chưa khớp": "Có chỗ chưa khớp",
+ ": Tổng Nợ và Tổng Có đang lệch {amount}": ": Tổng Nợ và Tổng Có đang lệch {amount}",
+ ": {count} bút toán ghi thiếu dòng": ": {count} bút toán ghi thiếu dòng",
+ ": {count} khoản đã thu tiền nhưng chưa ghi vào sổ": ": {count} khoản đã thu tiền nhưng chưa ghi vào sổ",
+ ". Xem chi tiết ở khung bên dưới rồi mở đúng bút toán trong nhật ký để xử lý.": ". Xem chi tiết ở khung bên dưới rồi mở đúng bút toán trong nhật ký để xử lý."
 }
