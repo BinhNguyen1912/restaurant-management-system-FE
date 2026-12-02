@@ -26,130 +26,44 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'react-toastify';
 import { Suspense, useEffect, useState } from 'react';
 import { useAppStore } from '@/components/app-provider';
-import envConfig from '@/config';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, LockKeyhole, UserRound } from 'lucide-react';
 import { RoleType } from '@/types/jwt.types';
 import { Role } from '@/app/constants/type';
 import { useI18n } from '@/i18n/locale-provider';
 import { T } from '@/components/t';
-
-const getOauthGoogleUrl = () => {
-  const rootUrl = 'https://accounts.google.com/o/oauth2/v2/auth';
-  const options = {
-    redirect_uri: envConfig.NEXT_PUBLIC_GOOGLE_AUTHORIZED_REDIRECT_URI,
-    client_id: envConfig.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
-    access_type: 'offline',
-    response_type: 'code',
-    prompt: 'consent',
-    scope: [
-      'https://www.googleapis.com/auth/userinfo.profile',
-      'https://www.googleapis.com/auth/userinfo.email',
-    ].join(' '),
-  };
-  const qs = new URLSearchParams(options);
-  return `${rootUrl}?${qs.toString()}`;
-};
+import LoginNetwork, {
+  LoginNetworkCompact,
+} from '@/components/login/login-network';
 
 /**
- * Panel trái của trang đăng nhập: minh hoạ "quán ăn Việt" vẽ bằng SVG nội tuyến.
+ * Ô nhập có icon bên trái và (với mật khẩu) nút hiện/ẩn bên phải.
  *
- * Vì sao không dùng ảnh PNG: ảnh minh hoạ này là khối lớn nhất của trang đăng nhập — đúng chỗ
- * người dùng chờ lâu nhất (mạng chậm, 3G). SVG nội tuyến nặng vài KB, không có request riêng,
- * không nhấp nháy khi tải, và không vỡ nét trên màn hình retina.
+ * Tách khỏi `Input` của shadcn vì cần chỗ cho icon và trạng thái focus riêng: viền + quầng sáng khi
+ * focus phải rõ để dùng được bằng bàn phím, mà `focus-visible` mặc định của trình duyệt bị CSS của
+ * shadcn nuốt mất.
  */
-function BrandArt() {
+function FieldShell({
+  children,
+  icon,
+  trailing,
+}: {
+  children: React.ReactNode;
+  icon: React.ReactNode;
+  trailing?: React.ReactNode;
+}) {
   return (
-    <svg
-      viewBox="0 0 520 420"
-      role="img"
-      aria-label="Minh hoạ bát phở và phiếu đơn hàng"
-      className="mx-auto h-auto w-full max-w-[520px]"
-    >
-      {/* quầng sáng phía sau */}
-      <ellipse cx="250" cy="300" rx="210" ry="90" fill="#2f6b3f" opacity="0.45" />
-
-      {/* thẻ "Đơn hàng hôm nay" */}
-      <g transform="rotate(-6 350 190)">
-        <rect x="252" y="96" width="200" height="150" rx="16" fill="#fdf7ef" />
-        <rect x="252" y="96" width="200" height="150" rx="16" fill="none" stroke="#e7d9c7" />
-        <text x="272" y="126" fontSize="12" fill="#6b7280" fontFamily="inherit">
-          Đơn hàng hôm nay
-        </text>
-        <text x="272" y="152" fontSize="24" fontWeight="700" fill="#1f2937" fontFamily="inherit">
-          28
-        </text>
-        <text x="308" y="152" fontSize="12" fill="#6b7280" fontFamily="inherit">
-          đơn
-        </text>
-        {/* cột biểu đồ nhỏ */}
-        <rect x="392" y="132" width="7" height="20" rx="2" fill="#9bc7a6" />
-        <rect x="404" y="124" width="7" height="28" rx="2" fill="#7fb98f" />
-        <rect x="416" y="116" width="7" height="36" rx="2" fill="#5aa06f" />
-        <rect x="428" y="126" width="7" height="26" rx="2" fill="#9bc7a6" />
-        {/* 3 dòng trạng thái */}
-        {[
-          { y: 172, color: '#dcfce7', text: 'Đã bàn giao', icon: '✓' },
-          { y: 198, color: '#ffedd5', text: 'Đang chuẩn bị', icon: '◔' },
-          { y: 224, color: '#fde68a', text: 'Chờ xử lý', icon: '◷' },
-        ].map((row) => (
-          <g key={row.text}>
-            <rect x="266" y={row.y} width="172" height="20" rx="6" fill={row.color} />
-            <text x="272" y={row.y + 14} fontSize="10" fill="#4b5563" fontFamily="inherit">
-              {row.icon} {row.text}
-            </text>
-          </g>
-        ))}
-      </g>
-
-      {/* hơi nước */}
-      <path d="M232 268c-10-18 6-26-2-44s6-24 2-38" stroke="#b9d8c2" strokeWidth="7" fill="none" opacity="0.75" strokeLinecap="round" />
-      <path d="M262 268c-10-18 6-26-2-44s6-24 2-38" stroke="#b9d8c2" strokeWidth="7" fill="none" opacity="0.55" strokeLinecap="round" />
-
-      {/* tô phở */}
-      <ellipse cx="200" cy="330" rx="150" ry="30" fill="#f3e7d7" />
-      <ellipse cx="200" cy="322" rx="140" ry="26" fill="#fdf7ef" />
-      <path
-        d="M60 300a140 70 0 0 0 280 0z"
-        fill="#f7ecd9"
-        stroke="#e7d3b8"
-        strokeWidth="3"
-      />
-      <ellipse cx="200" cy="300" rx="140" ry="46" fill="#c8721f" />
-      <ellipse cx="200" cy="298" rx="132" ry="40" fill="#e08a33" />
-      {/* bánh phở, thịt, rau */}
-      <ellipse cx="170" cy="292" rx="52" ry="16" fill="#f4e0b8" opacity="0.95" />
-      <ellipse cx="232" cy="288" rx="46" ry="14" fill="#f4e0b8" opacity="0.9" />
-      <ellipse cx="196" cy="286" rx="62" ry="15" fill="#b8642a" opacity="0.85" />
-      <ellipse cx="188" cy="298" rx="30" ry="8" fill="#8e3f1d" opacity="0.7" />
-      <circle cx="226" cy="300" r="5" fill="#d93025" />
-      <circle cx="244" cy="296" r="4" fill="#d93025" />
-      <path d="M150 278c14-10 34-8 44 6" stroke="#5aa06f" strokeWidth="5" fill="none" strokeLinecap="round" />
-      <path d="M258 280c-8-8-22-8-30 2" stroke="#5aa06f" strokeWidth="4" fill="none" strokeLinecap="round" />
-
-      {/* đũa trong ống */}
-      <g>
-        <rect x="56" y="196" width="34" height="96" rx="10" fill="#f3e2c9" stroke="#e2cfb2" />
-        <path d="M64 206l10 76M78 202l8 80" stroke="#c8a878" strokeWidth="5" strokeLinecap="round" />
-      </g>
-
-      {/* chén ớt + chanh + đĩa rau */}
-      <ellipse cx="96" cy="352" rx="36" ry="14" fill="#fdf7ef" />
-      <ellipse cx="96" cy="336" rx="26" ry="12" fill="#e05c3a" />
-      <circle cx="300" cy="356" r="16" fill="#8fbf5a" />
-      <path d="M300 340v32M284 356h32" stroke="#cfe4a8" strokeWidth="3" />
-      <ellipse cx="352" cy="356" rx="52" ry="16" fill="#fdf7ef" />
-      <ellipse cx="352" cy="352" rx="44" ry="11" fill="#e9f2d8" />
-      <path d="M330 348c10-10 30-10 40 0" stroke="#6aa84f" strokeWidth="4" fill="none" strokeLinecap="round" />
-
-      {/* tia nhấn */}
-      <path d="M436 66l16-18M452 84l22-6M420 52l4-22" stroke="#f6c56b" strokeWidth="7" strokeLinecap="round" />
-      <path d="M120 84l-8-16M96 96l-16-8" stroke="#f6c56b" strokeWidth="6" strokeLinecap="round" />
-    </svg>
+    <div className="flex h-14 items-center rounded-xl border border-[#d9e0d7] bg-white transition-[border-color,box-shadow] focus-within:border-[#468a5b] focus-within:shadow-[0_0_0_4px_rgba(70,138,91,.14)]">
+      <span
+        className="ml-4 flex shrink-0 items-center text-[#829887]"
+        aria-hidden
+      >
+        {icon}
+      </span>
+      {children}
+      {trailing}
+    </div>
   );
 }
-
-/** Dựng một lần ở module: URL không đổi giữa các lần render. */
-const googleOauthUrl = getOauthGoogleUrl();
 
 function Login() {
   const { t } = useI18n();
@@ -173,6 +87,7 @@ function Login() {
       setRole(undefined);
     }
   }, [clearTokens, setRole]);
+
   async function onSubmit(values: LoginBodyType) {
     if (loginMutation.isPending) return;
     try {
@@ -180,7 +95,6 @@ function Login() {
 
       toast.success(t('Đăng nhập thành công'));
 
-      // Lưu tokens vào localStorage
       setAccessTokenFormLocalStorage(resuft?.payload?.accessToken!);
       setRefreshTokenFormLocalStorage(resuft?.payload?.refreshToken!);
 
@@ -200,54 +114,108 @@ function Login() {
   }
 
   return (
-    <div className="grid min-h-screen w-full grid-cols-1 lg:grid-cols-[1.05fr_1fr]">
-      {/* ── Trái: thương hiệu ─────────────────────────────────────────── */}
-      <section className="relative hidden overflow-hidden bg-[#1d5b34] lg:flex lg:flex-col lg:justify-center lg:px-14 lg:py-12">
-        {/* mảng lá trang trí ở góc */}
+    <div className="grid min-h-[100svh] w-full grid-cols-1 lg:grid-cols-[54fr_46fr]">
+      {/* ── Trái (54%): thương hiệu + mạng lưới ─────────────────────────── */}
+      <section
+        className="relative flex flex-col overflow-hidden bg-[#164b35] px-6 pb-6 pt-8 text-white lg:px-12 lg:pb-8 lg:pt-10"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle at 68% 74%, #236749 0, transparent 36%), linear-gradient(145deg, #1c5b3d 0%, #12452f 100%)',
+        }}
+      >
+        {/* Vòng trang trí: thuần CSS, không tốn thêm request */}
         <div
           aria-hidden
-          className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[#2b7043]"
+          className="pointer-events-none absolute -left-28 -top-36 h-[420px] w-[420px] rounded-full ring-1 ring-[#d0efcc]/10 [box-shadow:0_0_0_120px_rgba(215,244,207,.035)]"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute -bottom-32 -left-16 h-80 w-80 rounded-[45%] bg-[#2b7043]"
+          className="pointer-events-none absolute -bottom-40 -right-32 h-[480px] w-[480px] rounded-full ring-1 ring-[#d0efcc]/10 [box-shadow:0_0_0_100px_rgba(215,244,207,.025)]"
         />
 
-        <div className="relative z-10 mx-auto w-full max-w-[34rem]">
-          <h1 className="text-4xl font-extrabold leading-tight text-white xl:text-5xl">
-            <T>Quản lý nhà hàng</T>
-            <br />
-            <T>dễ dàng hơn</T>
-          </h1>
-          <p className="mt-4 text-lg text-white/85">
-            <T>Mọi hoạt động trong một nơi.</T>
-          </p>
-
-          <div className="mt-10">
-            <BrandArt />
+        <div className="relative z-10">
+          <div className="flex items-center gap-3">
+            <span className="grid h-11 w-11 place-items-center rounded-[13px] border border-white/20 bg-[#f4cb91] text-[#174a32]">
+              <svg
+                viewBox="0 0 30 30"
+                fill="none"
+                className="h-7 w-7"
+                aria-hidden
+              >
+                <path
+                  d="M4 20h22M6 20c.5-6.5 3.8-10 9-10s8.5 3.5 9 10M15 10V7M11 6h8M6 24h18"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </span>
+            <span className="text-[17px] font-extrabold leading-none tracking-tight">
+              Mr. Bình Nguyễn
+              <small className="mt-1.5 block text-[10px] font-bold tracking-[0.17em] text-[#bdd7c2]">
+                RESTAURANT OS
+              </small>
+            </span>
           </div>
+
+          <div className="mt-9 max-w-[680px] lg:mt-12">
+            <div className="flex items-center gap-2.5 text-[11px] font-extrabold tracking-[0.18em] text-[#f5c88c]">
+              <span className="h-[7px] w-[7px] rounded-full bg-[#f4ae69] shadow-[0_0_0_5px_rgba(244,174,105,.13)]" />
+              <T>VẬN HÀNH KẾT NỐI</T>
+            </div>
+            <h1 className="mt-4 text-[clamp(2rem,3.4vw,3.9rem)] font-extrabold leading-[1.07] tracking-[-0.05em]">
+              <T>Mọi vận hành.</T>{' '}
+              <span className="text-[#f3c382]">
+                <T>Một trung tâm.</T>
+              </span>
+            </h1>
+            <p className="mt-4 max-w-[615px] text-sm leading-relaxed text-[#d5e5d5] lg:text-base">
+              <T>Dữ liệu từ bàn ăn đến sổ sách cùng chảy về một nơi.</T>
+            </p>
+          </div>
+        </div>
+
+        {/*
+          Desktop/tablet: mạng lưới 3D. `mt-auto` đẩy minh hoạ xuống đáy cột: không có nó thì khung
+          760px cao để lại một khoảng trống lớn dưới mạng lưới, và mắt đọc ra là bố cục bị lỗi.
+          Cột phải có `justify-between` tương tự để hai bên cân nhau.
+        */}
+        <div className="relative z-10 mt-auto hidden md:block">
+          <LoginNetwork />
+        </div>
+        <div className="relative z-10 md:hidden">
+          <LoginNetworkCompact />
         </div>
       </section>
 
-      {/* ── Phải: form ──────────────────────────────────────────────── */}
-      <section className="flex items-center justify-center bg-cream px-6 py-12">
-        <div className="w-full max-w-md">
-          {/* cờ Việt Nam */}
-          <div className="mx-auto w-fit">
-            <svg viewBox="0 0 60 40" className="h-14 w-20 drop-shadow-sm" aria-label="Việt Nam">
-              <rect width="60" height="40" rx="4" fill="#da251d" />
+      {/* ── Phải (46%): form ────────────────────────────────────────────── */}
+      <section className="flex flex-col bg-[#fcf8f0] px-6 pb-6 pt-7 lg:px-14 lg:pt-9">
+        <div className="flex justify-end">
+          <span className="flex items-center gap-2 text-xs font-bold text-[#637568]">
+            <svg
+              viewBox="0 0 30 20"
+              className="h-4 w-6 rounded-[2px]"
+              aria-hidden
+            >
+              <path fill="#DA251D" d="M0 0h30v20H0z" />
               <path
-                d="M30 9l3.8 11.7h12.3l-10 7.2 3.8 11.7L30 32.4l-9.9 7.2 3.8-11.7-10-7.2h12.3z"
-                fill="#ffde00"
+                fill="#FF0"
+                d="m15 3 1.76 5.42h5.69l-4.6 3.35 1.76 5.42L15 13.84l-4.61 3.35 1.76-5.42-4.6-3.35h5.69z"
               />
             </svg>
-          </div>
+            <T>Tiếng Việt</T>
+          </span>
+        </div>
 
-          <h2 className="mt-6 text-center text-3xl font-extrabold text-[#12351f]">
+        <div className="mx-auto w-full max-w-[440px] flex-1 py-8 sm:py-10">
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#528361]">
+            <T>Cổng quản trị nhà hàng</T>
+          </p>
+          <h2 className="mt-3 text-[clamp(2rem,3vw,2.9rem)] font-extrabold leading-[1.12] tracking-[-0.05em] text-[#143b29]">
             <T>Chào mừng trở lại</T>
           </h2>
-          <p className="mt-2 text-center text-sm text-muted-foreground">
-            <T>Đăng nhập vào hệ thống quản lý nhà hàng</T>
+          <p className="mb-9 mt-2 text-[15px] leading-relaxed text-[#718073]">
+            <T>Đăng nhập để tiếp tục công việc của bạn.</T>
           </p>
 
           <Form {...loginform}>
@@ -255,24 +223,28 @@ function Login() {
               onSubmit={loginform.handleSubmit(onSubmit, () => {
                 toast.error(t('Đăng nhập thất bại'));
               })}
-              className="mt-8 space-y-5"
+              className="space-y-5"
               noValidate
             >
               <FormField
                 control={loginform.control}
                 name="email"
                 render={({ field }) => (
-                  <FormItem className="space-y-1.5">
-                    <FormLabel className="text-sm font-semibold text-[#12351f]">
+                  <FormItem className="space-y-2">
+                    <FormLabel className="text-sm font-bold text-[#264a34]">
                       <T>Tên đăng nhập</T>
                     </FormLabel>
                     <FormControl>
-                      <Input
-                        {...field}
-                        autoComplete="username"
-                        placeholder={t('Nhập tên đăng nhập')}
-                        className="h-11 rounded-xl border-[#e3d9c9] bg-white text-base placeholder:text-muted-foreground/70 focus-visible:ring-2 focus-visible:ring-[#1d5b34]/35"
-                      />
+                      <FieldShell
+                        icon={<UserRound className="h-[19px] w-[19px]" />}
+                      >
+                        <Input
+                          {...field}
+                          autoComplete="username"
+                          placeholder={t('Nhập tên đăng nhập')}
+                          className="h-full flex-1 border-0 bg-transparent px-3 text-[15px] text-[#193b2b] shadow-none placeholder:text-[#9aa99e] focus-visible:ring-0"
+                        />
+                      </FieldShell>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -283,33 +255,41 @@ function Login() {
                 control={loginform.control}
                 name="password"
                 render={({ field }) => (
-                  <FormItem className="space-y-1.5">
-                    <FormLabel className="text-sm font-semibold text-[#12351f]">
+                  <FormItem className="space-y-2">
+                    <FormLabel className="text-sm font-bold text-[#264a34]">
                       <T>Mật khẩu</T>
                     </FormLabel>
                     <FormControl>
-                      {/* `relative` để đặt nút hiện/ẩn mật khẩu trong lòng ô nhập */}
-                      <div className="relative">
+                      <FieldShell
+                        icon={<LockKeyhole className="h-[19px] w-[19px]" />}
+                        trailing={
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setShowPassword((previous) => !previous)
+                            }
+                            aria-label={t(
+                              showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu',
+                            )}
+                            aria-pressed={showPassword}
+                            className="mr-2 flex shrink-0 items-center rounded-lg p-2.5 text-[#447957] transition-colors hover:bg-[#eef5ee] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e2a05d]"
+                          >
+                            {showPassword ? (
+                              <EyeOff className="h-[18px] w-[18px]" />
+                            ) : (
+                              <Eye className="h-[18px] w-[18px]" />
+                            )}
+                          </button>
+                        }
+                      >
                         <Input
                           {...field}
                           type={showPassword ? 'text' : 'password'}
                           autoComplete="current-password"
                           placeholder={t('Nhập mật khẩu')}
-                          className="h-11 rounded-xl border-[#e3d9c9] bg-white pr-11 text-base placeholder:text-muted-foreground/70 focus-visible:ring-2 focus-visible:ring-[#1d5b34]/35"
+                          className="h-full flex-1 border-0 bg-transparent px-3 text-[15px] text-[#193b2b] shadow-none placeholder:text-[#9aa99e] focus-visible:ring-0"
                         />
-                        <button
-                          type="button"
-                          onClick={() => setShowPassword((previous) => !previous)}
-                          aria-label={t(showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu')}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
-                        >
-                          {showPassword ? (
-                            <EyeOff className="h-5 w-5" />
-                          ) : (
-                            <Eye className="h-5 w-5" />
-                          )}
-                        </button>
-                      </div>
+                      </FieldShell>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -317,15 +297,18 @@ function Login() {
               />
 
               <div className="flex justify-end">
-                {/* Chưa có luồng quên mật khẩu tự phục vụ; ẩn hẳn còn hơn một link chết. */}
+                {/*
+                  Dự án CHƯA có luồng đặt lại mật khẩu tự phục vụ (không có route quên mật khẩu ở
+                  BE), nên link này báo đúng việc phải làm thay vì mở một trang không tồn tại.
+                */}
                 <button
                   type="button"
-                  className="text-sm font-semibold text-[#1d5b34] underline-offset-4 hover:underline"
                   onClick={() =>
                     toast.info(
                       t('Vui lòng liên hệ quản trị viên để đặt lại mật khẩu'),
                     )
                   }
+                  className="rounded text-[13px] font-extrabold text-[#28754a] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e2a05d]"
                 >
                   <T>Quên mật khẩu?</T>
                 </button>
@@ -334,53 +317,26 @@ function Login() {
               <Button
                 type="submit"
                 disabled={loginMutation.isPending}
-                className="h-12 w-full rounded-xl bg-[#1d5b34] text-base font-semibold text-white hover:bg-[#17492a]"
+                className="h-14 w-full rounded-xl bg-[#1d7547] text-[15px] font-extrabold text-white shadow-[0_10px_24px_rgba(29,117,71,.2)] transition-[background,transform,box-shadow] hover:bg-[#17623b] hover:shadow-[0_14px_26px_rgba(29,117,71,.26)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e2a05d] active:translate-y-0 motion-safe:hover:-translate-y-0.5"
               >
-                {loginMutation.isPending ? t('Đang đăng nhập...') : t('Đăng nhập')}
+                {loginMutation.isPending
+                  ? t('Đang đăng nhập...')
+                  : t('Đăng nhập')}
               </Button>
-
-              <div className="flex items-center gap-3 pt-1">
-                <span className="h-px flex-1 bg-[#e3d9c9]" />
-                <span className="text-xs uppercase tracking-wide text-muted-foreground">
-                  {t('hoặc')}
-                </span>
-                <span className="h-px flex-1 bg-[#e3d9c9]" />
-              </div>
-
-              <div className="grid gap-2">
-                <a href={googleOauthUrl} className="w-full">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="h-11 w-full rounded-xl border-[#e3d9c9] bg-white"
-                  >
-                    <T>Đăng nhập với Google</T>
-                  </Button>
-                </a>
-                <a href="/auth/register" className="w-full">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    className="h-11 w-full rounded-xl text-[#1d5b34]"
-                  >
-                    <T>Đăng ký tài khoản</T>
-                  </Button>
-                </a>
-              </div>
             </form>
           </Form>
-
-          <p className="mt-10 text-center text-xs text-muted-foreground">
-            © 2026 Mr. Binh Nguyen
-          </p>
         </div>
+
+        <p className="text-center text-xs text-[#9aab9d]">
+          © 2026 Mr. Bình Nguyễn
+        </p>
       </section>
     </div>
   );
 }
 export default function LoginForm() {
   return (
-    <Suspense fallback={<div>Loading.....</div>}>
+    <Suspense fallback={<div className="min-h-[100svh]" />}>
       <Login />
     </Suspense>
   );

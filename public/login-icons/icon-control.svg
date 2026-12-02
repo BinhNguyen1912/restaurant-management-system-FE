@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="t d"><title id="t">Kiểm soát</title><desc id="d">Lá chắn kiểm soát với dấu kiểm xuất hiện nhẹ.</desc>
+<style>.check{transform-origin:32px 33px;animation:verify 4s ease-in-out infinite}@keyframes verify{0%,18%{opacity:.25;transform:scale(.8)}42%,100%{opacity:1;transform:scale(1)}}@media(prefers-reduced-motion:reduce){.check{animation:none}}</style>
+<path d="M32 6 53 14v17c0 14-9 23-21 28C20 54 11 45 11 31V14L32 6Z" fill="#E6F2E4" stroke="#236346" stroke-width="3" stroke-linejoin="round"/>
+<path d="M32 14 45 19v12c0 9-5 15-13 19-8-4-13-10-13-19V19l13-5Z" fill="#F8E5C7"/>
+<path class="check" d="m23 32 6 6 13-14" fill="none" stroke="#2E8C55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-labelledby="t d"><title id="t">Phần mềm quản lý nhà hàng</title><desc id="d">Giao diện phần mềm chứa biểu tượng nhà hàng, biểu đồ và trạng thái đang hoạt động.</desc>
+<style>.pulse{transform-origin:60px 60px;animation:pulse 3.6s ease-in-out infinite}.status{animation:blink 2.2s ease-in-out infinite}.bar{transform-box:fill-box;transform-origin:center bottom;animation:grow 2.8s ease-in-out infinite alternate}.bar.two{animation-delay:-.8s}.bar.three{animation-delay:-1.5s}@keyframes pulse{50%{opacity:.42;transform:scale(1.09)}}@keyframes blink{50%{opacity:.35}}@keyframes grow{from{transform:scaleY(.58)}to{transform:scaleY(1)}}@media(prefers-reduced-motion:reduce){.pulse,.status,.bar{animation:none}}</style>
+<circle class="pulse" cx="60" cy="60" r="55" fill="none" stroke="#F1BD77" stroke-width="3" opacity=".85"/>
+<circle cx="60" cy="60" r="51" fill="#FFF3DB"/>
+<rect x="19" y="24" width="82" height="74" rx="12" fill="#FFFCF4" stroke="#1A593D" stroke-width="3"/>
+<path d="M20 36V35c0-6 5-10 11-10h58c6 0 11 4 11 10v1H20Z" fill="#F0C187"/>
+<circle cx="29" cy="31" r="2" fill="#D47441"/><circle cx="36" cy="31" r="2" fill="#FFF7E7"/><circle cx="43" cy="31" r="2" fill="#FFF7E7"/>
+<circle class="status" cx="91" cy="31" r="3" fill="#3C9B5E"/>
+<rect x="27" y="45" width="17" height="44" rx="4" fill="#E4F0DE"/>
+<path d="M31 53h9M31 61h7M31 69h9" stroke="#78A983" stroke-width="2.3" stroke-linecap="round"/>
+<rect class="bar" x="30" y="78" width="3" height="7" rx="1" fill="#6AA977"/><rect class="bar two" x="35" y="74" width="3" height="11" rx="1" fill="#6AA977"/><rect class="bar three" x="40" y="70" width="3" height="15" rx="1" fill="#6AA977"/>
+<path d="M52 58h39l-5-10H57l-5 10Z" fill="#EFA966" stroke="#1A593D" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M57 49 55 58m10-9v9m10-9v9m10-9 2 9" stroke="#FFF5E6" stroke-width="4.5"/>
+<path d="M52 58c0 5 7 6 10 1 2 5 8 5 11 0 2 5 8 5 10 0 3 5 9 4 9-1" fill="#FFF7E8" stroke="#1A593D" stroke-width="2.1" stroke-linecap="round"/>
+<path d="M57 62v26h31V62" fill="#F8E5C4" stroke="#1A593D" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M68 88V71h10v17" fill="#D67E46" stroke="#1A593D" stroke-width="2"/><path d="M60 69h5v7h-5zM81 69h5v7h-5z" fill="#A9D4B8" stroke="#1A593D" stroke-width="1.6"/>
+</svg>

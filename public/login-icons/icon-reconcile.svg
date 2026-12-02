@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="t d"><title id="t">Đối soát</title><desc id="d">Hai cột dữ liệu đối chiếu và dấu kiểm xuất hiện nhẹ.</desc>
+<style>.check{transform-origin:46px 45px;animation:confirm 4s ease-in-out infinite}@keyframes confirm{0%,15%{opacity:.25;transform:scale(.82)}40%,100%{opacity:1;transform:scale(1)}}@media(prefers-reduced-motion:reduce){.check{animation:none}}</style>
+<rect x="7" y="10" width="22" height="39" rx="5" fill="#FFF2DD" stroke="#236346" stroke-width="2.5"/><rect x="35" y="10" width="22" height="39" rx="5" fill="#E5F2E4" stroke="#236346" stroke-width="2.5"/>
+<path d="M13 20h10m-10 8h10m-10 8h7M41 20h10m-10 8h10m-10 8h7" stroke="#95B698" stroke-width="2.5" stroke-linecap="round"/>
+<g class="check"><circle cx="46" cy="47" r="12" fill="#52A66D"/><path d="m40 47 4 4 8-9" fill="none" stroke="#FFF9ED" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>

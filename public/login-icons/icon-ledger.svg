@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="t d"><title id="t">Sổ cái</title><desc id="d">Cuốn sổ kế toán với trang giấy lật nhẹ.</desc>
+<style>.page{transform-origin:47px 17px;animation:turn 5s ease-in-out infinite}@keyframes turn{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-7deg)}}@media(prefers-reduced-motion:reduce){.page{animation:none}}</style>
+<rect x="9" y="9" width="46" height="46" rx="6" fill="#D9874D" stroke="#236346" stroke-width="2.5"/><path d="M17 10v44" stroke="#FFF2DB" stroke-width="3"/>
+<path class="page" d="M22 15h26v35H22z" fill="#FFF7E8" stroke="#236346" stroke-width="2" stroke-linejoin="round"/>
+<path d="M27 23h15M27 30h15M27 37h10" stroke="#91AE95" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="43" cy="43" r="5" fill="#E5B16F"/>
+</svg>
