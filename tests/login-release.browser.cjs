@@ -69,6 +69,41 @@ test('fresh guest login connects to realtime with the returned access token with
   }
 });
 
+for (const roleName of ['ADMIN', 'STAFF']) {
+  test(`fresh ${roleName} login connects with its authenticated token before navigation/reload`, { timeout: 30000 }, async () => {
+    const io = new Server({ cors: { origin: true } });
+    io.listen(0);
+    const port = io.httpServer.address().port;
+    const b64 = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
+    const accessToken = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ userId: 11, roleName, exp: Math.floor(Date.now() / 1000) + 3600 })}.test`;
+    let handshake;
+    io.on('connection', (socket) => { handshake = socket.handshake.auth; });
+    try {
+      await browserPage(async (page) => {
+        await page.route('**/socket.io/**', async (route) => {
+          const url = new URL(route.request().url());
+          const response = await route.fetch({ url: `http://localhost:${port}${url.pathname}${url.search}`, timeout: 10000 });
+          await route.fulfill({ response });
+        });
+        await page.route('**/api/auth/login', (route) => route.fulfill({ json: {
+          user: { id: 11, name: 'Regression operator', roleName }, accessToken, refreshToken: accessToken,
+        } }));
+        // Keep the same mounted AppProvider alive; a navigation reload must not be what starts it.
+        await page.route('**/manage/**', () => {});
+        await hydrated(page, '/auth/login');
+        const connected = page.waitForEvent('console', {
+          predicate: (message) => message.text().includes('Socket connected successfully with ID:'), timeout: 4000,
+        }).then(() => true, () => false);
+        await page.locator('input[name="email"]').fill('operator@example.com');
+        await page.locator('input[name="password"]').fill('sample-password');
+        await page.locator('button[type="submit"]').click();
+        assert.equal(await connected, true, 'socket must start immediately on fresh login');
+        assert.deepEqual(handshake, { authorization: `Bearer ${accessToken}` });
+      });
+    } finally { await new Promise((resolve) => io.close(resolve)); }
+  });
+}
+
 for (const scenario of ['WebGL1 only', 'renderer fails after WebGL2 probe']) {
   test(`login stays usable with ${scenario}`, { timeout: 180000 }, async () => {
     await browserPage(async (page) => {

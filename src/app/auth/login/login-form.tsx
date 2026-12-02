@@ -31,6 +31,7 @@ import { RoleType } from '@/types/jwt.types';
 import { Role } from '@/app/constants/type';
 import { useI18n } from '@/i18n/locale-provider';
 import { T } from '@/components/t';
+import styles from '@/components/login/login-visual.module.css';
 import LoginNetwork, {
   LoginNetworkCompact,
 } from '@/components/login/login-network';
@@ -114,7 +115,7 @@ function Login() {
   }
 
   return (
-    <div className="grid min-h-[100svh] w-full grid-cols-1 lg:grid-cols-[54fr_46fr]">
+    <div className="grid min-h-[100svh] w-full grid-cols-1 font-primary lg:grid-cols-[54fr_46fr]">
       {/* ── Trái (54%): thương hiệu + mạng lưới ─────────────────────────── */}
       <section
         className="relative flex flex-col overflow-hidden bg-[#164b35] px-6 pb-6 pt-8 text-white lg:px-12 lg:pb-8 lg:pt-10"
@@ -150,19 +151,9 @@ function Login() {
                 />
               </svg>
             </span>
-            <span className="text-[17px] font-extrabold leading-none tracking-tight">
-              Mr. Bình Nguyễn
-              <small className="mt-1.5 block text-[10px] font-bold tracking-[0.17em] text-[#bdd7c2]">
-                RESTAURANT OS
-              </small>
-            </span>
           </div>
 
           <div className="mt-9 max-w-[680px] lg:mt-12">
-            <div className="flex items-center gap-2.5 text-[11px] font-extrabold tracking-[0.18em] text-[#f5c88c]">
-              <span className="h-[7px] w-[7px] rounded-full bg-[#f4ae69] shadow-[0_0_0_5px_rgba(244,174,105,.13)]" />
-              <T>VẬN HÀNH KẾT NỐI</T>
-            </div>
             <h1 className="mt-4 text-[clamp(2rem,3.4vw,3.9rem)] font-extrabold leading-[1.07] tracking-[-0.05em]">
               <T>Mọi vận hành.</T>{' '}
               <span className="text-[#f3c382]">
@@ -242,7 +233,7 @@ function Login() {
                           {...field}
                           autoComplete="username"
                           placeholder={t('Nhập tên đăng nhập')}
-                          className="h-full flex-1 border-0 bg-transparent px-3 text-[15px] text-[#193b2b] shadow-none placeholder:text-[#9aa99e] focus-visible:ring-0"
+                          className={`${styles.field} h-full flex-1 border-0 bg-white px-3 text-[15px] text-[#193b2b] shadow-none placeholder:text-[#9aa99e] focus-visible:ring-0 focus-visible:ring-offset-0`}
                         />
                       </FormControl>
                     </FieldShell>
@@ -287,7 +278,7 @@ function Login() {
                           type={showPassword ? 'text' : 'password'}
                           autoComplete="current-password"
                           placeholder={t('Nhập mật khẩu')}
-                          className="h-full flex-1 border-0 bg-transparent px-3 text-[15px] text-[#193b2b] shadow-none placeholder:text-[#9aa99e] focus-visible:ring-0"
+                          className={`${styles.field} h-full flex-1 border-0 bg-white px-3 text-[15px] text-[#193b2b] shadow-none placeholder:text-[#9aa99e] focus-visible:ring-0 focus-visible:ring-offset-0`}
                         />
                       </FormControl>
                     </FieldShell>
@@ -325,11 +316,14 @@ function Login() {
               </Button>
             </form>
           </Form>
-        </div>
 
-        <p className="text-center text-xs text-[#9aab9d]">
-          © 2026 Mr. Bình Nguyễn
-        </p>
+          <aside className="mt-6 rounded-xl border border-[#d9e0d7] bg-white p-4 text-sm text-[#264a34]" aria-label="Tài khoản demo">
+            <p className="font-bold">Tài khoản demo</p>
+            <p className="mt-2">Email: <span className="select-all">admin@order.com</span></p>
+            <p>Mật khẩu: <span className="select-all">123456</span></p>
+            <p className="mt-2 text-xs leading-relaxed text-[#637568]">Tài khoản công khai để trải nghiệm. Không nhập dữ liệu nhạy cảm.</p>
+          </aside>
+        </div>
       </section>
     </div>
   );

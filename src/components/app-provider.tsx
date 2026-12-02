@@ -70,17 +70,26 @@ type AppStoreType = {
   setSocket: (socket?: Socket | undefined) => void;
   disconnectSocket: () => void;
 };
-export const useAppStore = create<AppStoreType>((set) => ({
+export const useAppStore = create<AppStoreType>((set, get) => ({
   isAuth: false,
   role: undefined as RoleType | undefined,
   setRole: (role?: RoleType | undefined) => {
     set({ role, isAuth: Boolean(role) });
     if (!role) {
+      get().disconnectSocket();
       removeTokensFormLocalStorage();
     }
   },
   socket: undefined as Socket | undefined,
-  setSocket: (socket?: Socket | undefined) => set({ socket }),
+  // All login paths install sockets here (password, OAuth, registration, guest, reload).
+  // The factory intentionally uses autoConnect:false; ownership includes starting the new
+  // connection and retiring the previous identity before it can keep receiving events.
+  setSocket: (socket?: Socket | undefined) => {
+    const previous = get().socket;
+    if (previous !== socket) previous?.disconnect();
+    set({ socket });
+    if (socket && !socket.active) socket.connect();
+  },
   disconnectSocket: () =>
     set((state) => {
       state.socket?.disconnect();
@@ -122,10 +131,6 @@ export default function AppProvider({
           const newSocket = generateSocketIo(accessToken);
           setSocket(newSocket);
 
-          // Connect socket một lần duy nhất
-          if (!newSocket.connected) {
-            newSocket.connect();
-          }
         } else {
           console.warn('AccessToken không hợp lệ hoặc thiếu roleName', payload);
           //(X)

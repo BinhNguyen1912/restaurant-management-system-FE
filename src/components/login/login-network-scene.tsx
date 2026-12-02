@@ -221,6 +221,7 @@ function FlowNetwork({ reducedMotion }: { reducedMotion: boolean }) {
 export type LoginNetworkProps = {
   /** Bật khi người dùng chọn giảm chuyển động hoặc WebGL không dùng được */
   reducedMotion: boolean;
+  onReady: () => void;
 };
 
 /**
@@ -232,11 +233,13 @@ export type LoginNetworkProps = {
  */
 export default function LoginNetworkScene({
   reducedMotion,
+  onReady,
 }: LoginNetworkProps) {
   return (
     <Canvas
       // Màn hình 3x mà render full là 9 lần số pixel cho một minh hoạ trang trí.
       dpr={[1, 1.75]}
+      onCreated={onReady}
       camera={{ position: [0, 0, 7.2], fov: 42 }}
       gl={{ antialias: true, alpha: true, powerPreference: 'low-power' }}
       // Giảm chuyển động thì chỉ vẽ một khung hình, không chạy vòng lặp.

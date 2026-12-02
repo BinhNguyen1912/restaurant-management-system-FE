@@ -1,13 +1,15 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { Component, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Component, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import styles from './login-visual.module.css';
 
 import {
   FLOW_ICON_HINT,
   FLOW_ICON_LABEL,
   FLOW_ICON_SRC,
   FLOW_NODE_LAYOUT_PERCENT,
+  FLOW_WIRE_DURATION,
   type FlowIconKey,
 } from '@/components/login/login-flow-icons';
 import {
@@ -43,7 +45,7 @@ function supportsWebGL(): boolean {
 
 /** Chỉ bỏ lớp dây trang trí khi tải/dựng cảnh lỗi; icon DOM và form vẫn hoạt động. */
 class DecorationBoundary extends Component<
-  { children: ReactNode },
+  { children: ReactNode; onFailure: () => void },
   { failed: boolean }
 > {
   state = { failed: false };
@@ -54,6 +56,7 @@ class DecorationBoundary extends Component<
 
   componentDidCatch(error: Error) {
     console.warn('Login decoration unavailable:', error.message);
+    this.props.onFailure();
   }
 
   render() {
@@ -161,8 +164,8 @@ function IconNode({
  * Cấu trúc hai lớp, cố ý:
  *  - **Lớp WebGL** vẽ dây cong + 14 mũi tên + quầng tâm (chuyển động bằng `useFrame`, thời gian
  *    delta nên không giật khi FPS đổi).
- *  - **Lớp DOM** vẽ icon. Icon luôn hiện, kể cả khi WebGL chết hoặc ba chưa tải xong — dây chỉ là
- *    phần trang trí, mất dây thì minh hoạ vẫn đọc được.
+ *  - **Lớp SVG/DOM** vẽ dây và icon ngay từ HTML ban đầu. Chỉ ẩn dây SVG khi renderer 3D
+ *    đã sẵn sàng; nếu tải/dựng cảnh lỗi hoặc giảm chuyển động, SVG vẫn là minh hoạ đầy đủ.
  *
  * Vị trí icon đặt thẳng bằng phần trăm từ `FLOW_NODE_LAYOUT_PERCENT`; toạ độ 3D của dây được nghịch
  * đảo ra từ chính phần trăm đó (`percentToScene`), nên tâm dây luôn trùng tâm icon ở mọi bề rộng.
@@ -171,6 +174,9 @@ export default function LoginNetwork() {
   const { t } = useI18n();
   const reducedMotion = useReducedMotion();
   const [webgl, setWebgl] = useState<boolean | null>(null);
+  const [sceneReady, setSceneReady] = useState(false);
+  const onSceneReady = useCallback(() => setSceneReady(true), []);
+  const onSceneFailure = useCallback(() => setSceneReady(false), []);
 
   useEffect(() => {
     setWebgl(supportsWebGL());
@@ -203,9 +209,44 @@ export default function LoginNetwork() {
         className="pointer-events-none absolute left-1/2 top-1/2 h-[62%] w-[62%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(246,197,141,.16),transparent_68%)]"
       />
 
+      {/* Base artwork is server-rendered: never wait for a chunk or a GPU to show connections. */}
+      <svg
+        viewBox="0 0 640 390"
+        aria-hidden="true"
+        data-testid="login-connections"
+        className={styles.connections}
+        style={{ opacity: sceneReady && webgl && !reducedMotion ? 0 : 1 }}
+        fill="none"
+      >
+        {nodes.map((node) => {
+          const x = node.left * 6.4;
+          const y = node.top * 3.9;
+          const dx = 320 - x;
+          const dy = 195 - y;
+          const bendX = -dy * 0.16;
+          const bendY = dx * 0.16;
+          const d = `M ${x} ${y} C ${x + dx * 0.35 + bendX} ${y + dy * 0.35 + bendY}, ${x + dx * 0.72 + bendX} ${y + dy * 0.72 + bendY}, 320 195`;
+          return (
+            <g key={node.key}>
+              <path d={d} stroke="#9fd0ae" strokeWidth="1.5" strokeOpacity="0.6" />
+              <path
+                d={d}
+                pathLength="1"
+                stroke="#ffc574"
+                strokeWidth="3"
+                strokeLinecap="round"
+                data-flow-spark=""
+                className={styles.spark}
+                style={{ ['--flow-duration' as string]: `${FLOW_WIRE_DURATION[node.key]}s` }}
+              />
+            </g>
+          );
+        })}
+      </svg>
+
       {webgl && !reducedMotion ? (
-        <DecorationBoundary>
-          <LoginNetworkScene reducedMotion={reducedMotion} />
+        <DecorationBoundary onFailure={onSceneFailure}>
+          <LoginNetworkScene reducedMotion={reducedMotion} onReady={onSceneReady} />
         </DecorationBoundary>
       ) : null}
 
