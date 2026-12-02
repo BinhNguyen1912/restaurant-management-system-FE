@@ -234,18 +234,18 @@ function Login() {
                     <FormLabel className="text-sm font-bold text-[#264a34]">
                       <T>Tên đăng nhập</T>
                     </FormLabel>
-                    <FormControl>
-                      <FieldShell
-                        icon={<UserRound className="h-[19px] w-[19px]" />}
-                      >
+                    <FieldShell
+                      icon={<UserRound className="h-[19px] w-[19px]" />}
+                    >
+                      <FormControl>
                         <Input
                           {...field}
                           autoComplete="username"
                           placeholder={t('Nhập tên đăng nhập')}
                           className="h-full flex-1 border-0 bg-transparent px-3 text-[15px] text-[#193b2b] shadow-none placeholder:text-[#9aa99e] focus-visible:ring-0"
                         />
-                      </FieldShell>
-                    </FormControl>
+                      </FormControl>
+                    </FieldShell>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -259,29 +259,29 @@ function Login() {
                     <FormLabel className="text-sm font-bold text-[#264a34]">
                       <T>Mật khẩu</T>
                     </FormLabel>
-                    <FormControl>
-                      <FieldShell
-                        icon={<LockKeyhole className="h-[19px] w-[19px]" />}
-                        trailing={
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setShowPassword((previous) => !previous)
-                            }
-                            aria-label={t(
-                              showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu',
-                            )}
-                            aria-pressed={showPassword}
-                            className="mr-2 flex shrink-0 items-center rounded-lg p-2.5 text-[#447957] transition-colors hover:bg-[#eef5ee] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e2a05d]"
-                          >
-                            {showPassword ? (
-                              <EyeOff className="h-[18px] w-[18px]" />
-                            ) : (
-                              <Eye className="h-[18px] w-[18px]" />
-                            )}
-                          </button>
-                        }
-                      >
+                    <FieldShell
+                      icon={<LockKeyhole className="h-[19px] w-[19px]" />}
+                      trailing={
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setShowPassword((previous) => !previous)
+                          }
+                          aria-label={t(
+                            showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu',
+                          )}
+                          aria-pressed={showPassword}
+                          className="mr-2 flex shrink-0 items-center rounded-lg p-2.5 text-[#447957] transition-colors hover:bg-[#eef5ee] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e2a05d]"
+                        >
+                          {showPassword ? (
+                            <EyeOff className="h-[18px] w-[18px]" />
+                          ) : (
+                            <Eye className="h-[18px] w-[18px]" />
+                          )}
+                        </button>
+                      }
+                    >
+                      <FormControl>
                         <Input
                           {...field}
                           type={showPassword ? 'text' : 'password'}
@@ -289,8 +289,8 @@ function Login() {
                           placeholder={t('Nhập mật khẩu')}
                           className="h-full flex-1 border-0 bg-transparent px-3 text-[15px] text-[#193b2b] shadow-none placeholder:text-[#9aa99e] focus-visible:ring-0"
                         />
-                      </FieldShell>
-                    </FormControl>
+                      </FormControl>
+                    </FieldShell>
                     <FormMessage />
                   </FormItem>
                 )}

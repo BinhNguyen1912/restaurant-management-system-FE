@@ -156,6 +156,12 @@ export default function OrderList() {
               autoClose: 3000,
             },
           );
+        } else if (data?.kitchenStatus) {
+          // Bếp vừa đổi trạng thái MỘT MÓN — thông điệp đã dựng sẵn ở BE, nói đúng món nào.
+          toast.info(data.message || t('Bếp vừa cập nhật món của bạn'), {
+            hideProgressBar: true,
+            autoClose: 3000,
+          });
         } else {
           toast.success(
             `Đơn hàng của bạn đã được cập nhật sang "trạng thái ${getVietnameseOrderStatus(data?.order?.status) || 'Chờ xử lý'}"`,
@@ -375,8 +381,32 @@ export default function OrderList() {
                     </div>
                   )}
                 </div>
-                <div className="space-y-1 flex-1">
-                  <h3 className="text-sm font-medium">{item.productName}</h3>
+                <div className="space-y-1 flex-1 min-w-0">
+                  {/**
+                   * Tên món + badge bếp trên CÙNG một hàng, `flex-wrap`: đặt badge thành một khối
+                   * riêng giữa các hàng thì nó chen lên giá và số lượng, làm dòng tiền bị đẩy lệch.
+                   */}
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <h3 className="text-sm font-medium">{item.productName}</h3>
+                    {!item.voidedAt && item.kitchenStatus && (
+                      <span
+                        className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                          {
+                            PENDING: 'bg-amber-100 text-amber-800',
+                            COOKING: 'bg-blue-100 text-blue-800',
+                            READY: 'bg-green-100 text-green-800',
+                          }[item.kitchenStatus]
+                        }`}
+                        title={t('Trạng thái món ở bếp')}
+                      >
+                        {item.kitchenStatus === 'READY'
+                          ? t('Món đã xong')
+                          : item.kitchenStatus === 'COOKING'
+                            ? t('Đang chế biến')
+                            : t('Bếp đã nhận')}
+                      </span>
+                    )}
+                  </div>
                   <p className="text-xs text-gray-600">{item.skuValue}</p>
                   {item.voidedAt && (
                     <p className="text-xs font-semibold text-red-600">Đã huỷ — không tính tiền</p>

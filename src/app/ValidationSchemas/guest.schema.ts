@@ -64,6 +64,14 @@ export const guestOrderItemSchema = z.object({
   /** huỷ món tại dòng: dòng ở lại trong đơn nhưng không tính tiền */
   voidedAt: z.string().nullable().optional(),
   voidReason: z.string().nullable().optional(),
+  /**
+   * Trạng thái của món ở bếp. `null` = chưa gửi bếp.
+   *
+   * Có trường này thì trang đơn của khách mới hiện được "đang chờ / đang làm / đã xong"; trước đây
+   * type không khai nên dữ liệu về tới nhưng bị bỏ.
+   */
+  kitchenStatus: z.enum(['PENDING', 'COOKING', 'READY']).nullable().optional(),
+  sentToKitchenAt: z.string().nullable().optional(),
 });
 
 export const guestOrderSchema = z.object({

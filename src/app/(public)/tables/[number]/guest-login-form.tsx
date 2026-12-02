@@ -10,10 +10,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useGuestLoginMutation } from '@/app/queries/useGuest';
 import { useAppStore } from '@/components/app-provider';
-import { handleErrorApi } from '@/lib/utils';
+import { generateSocketIo, handleErrorApi } from '@/lib/utils';
 import { useEffect } from 'react';
-import envConfig from '@/config';
-import { io } from 'socket.io-client';
 import { Loader } from 'lucide-react';
 import { useI18n } from '@/i18n/locale-provider';
 import {
@@ -63,13 +61,17 @@ export default function GuestLoginForm() {
         }
       } catch {}
       setRole(resuft?.payload?.guest.role);
-      setSocket(
-        io(envConfig.NEXT_PUBLIC_API_ENDPOINT, {
-          extraHeaders: {
-            Authorization: `Bearer ${resuft?.payload?.accessToken}`,
-          },
-        }),
-      );
+      // PHẢI dùng chung `generateSocketIo`: BE đọc token ở `socket.handshake.auth.authorization`
+      // (xem `WebSocketAuthAdapter.authMiddleware`). `extraHeaders` chỉ đi vào HTTP header của
+      // lần handshake và **không** vào `handshake.auth`, nên BE trả
+      // `Error.MissingAccessTokenInHeaders` và socket khách không bao giờ kết nối được.
+      const accessToken = resuft?.payload?.accessToken;
+      if (!accessToken) {
+        throw new Error('Guest login không trả accessToken');
+      }
+      const socket = generateSocketIo(accessToken);
+      setSocket(socket);
+      socket.connect();
       route.push('/guest/menu');
     } catch (error) {
       handleErrorApi({

@@ -1520,5 +1520,10 @@
  "Đăng nhập để tiếp tục công việc của bạn.": "Sign in to continue your work.",
  "Mạng lưới mở bàn, đặt món, giao dịch, đối soát, sổ cái, CRM và kiểm soát cùng chảy về trung tâm nhà hàng": "Network of table opening, ordering, transactions, reconciliation, ledger, CRM and control all flowing into the restaurant hub",
  "Bảy nghiệp vụ trong hệ thống": "Seven operations in the system",
- "Trung tâm vận hành": "Operations hub"
+ "Trung tâm vận hành": "Operations hub",
+ "Trạng thái món ở bếp": "Dish status in the kitchen",
+ "Món đã xong": "Dish is ready",
+ "Đang chế biến": "Being prepared",
+ "Bếp đã nhận": "Kitchen received",
+ "Bếp vừa cập nhật món của bạn": "The kitchen just updated your dish"
 }

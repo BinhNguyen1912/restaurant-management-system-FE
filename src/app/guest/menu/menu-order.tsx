@@ -299,7 +299,11 @@ export default function MenuOrder() {
   }, [dishes, selectedCategory]);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    /*
+     * `pb-24 lg:pb-0`: thanh giỏ hàng dưới là `fixed` cao ~69px, nên nếu không chừa chỗ thì nó che
+     * mất nút "Thêm vào giỏ" của card cuối — đúng lỗi "nhiều item thì mất nút thêm giỏ".
+     */
+    <div className="min-h-screen bg-gray-50 pb-24 lg:pb-0">
       <CategoryTabs
         categories={categories}
         selectedCategory={selectedCategory}
@@ -307,8 +311,13 @@ export default function MenuOrder() {
       />
 
       <div className="flex flex-col lg:flex-row">
-        <div className="flex-1 px-4 py-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-4 lg:gap-6 p-4">
+        <div className="flex-1">
+          {/*
+            2 cột ngay từ mobile: thẻ món xếp 1 cột làm trang dài gấp đôi và đẩy giá/nút ra khỏi
+            tầm mắt; 2 cột đủ chỗ cho tên + giá + nút. `p-4` trước đây cộng với `px-4` của cha thành
+            32px mỗi bên — mất 1/4 bề ngang màn 390px.
+          */}
+          <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3 p-3 lg:gap-6 lg:p-4">
             {filteredDishes
               .filter((dish) => dish.status !== ProductStatus.HIDDEN)
               .map((dish) => {
@@ -357,17 +366,22 @@ export default function MenuOrder() {
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-2 mb-3 md:mb-4">
+                      <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 md:mb-4">
                         {priceInfo.hasDiscount ? (
                           <>
-                            <span className="text-base md:text-lg font-bold text-red-600">
+                            <span className="text-base font-bold text-red-600 md:text-lg">
                               {formatCurrency(priceInfo.discountedPrice)}
                             </span>
-                            <span className="text-xs md:text-sm text-gray-500 line-through">
+                            <span className="text-xs text-gray-500 line-through md:text-sm">
                               {formatCurrency(priceInfo.originalPrice)}
                             </span>
-                            <span className="text-xs bg-green-100 text-green-700 px-1.5 md:px-2 py-0.5 md:py-1 rounded-full">
-                              Giảm{' '}
+                            {/**
+                             * `flex-wrap` ở hàng ngoài + nhãn giảm giá KHÔNG `whitespace-nowrap`: trên
+                             * card 2 cột (màn 390px) ba phần tử này cộng lại rộng hơn thẻ, nên nhãn bị
+                             * cắt cụt thành "Giả…". Cho xuống dòng thì nó hiện đủ.
+                             */}
+                            <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs text-green-700">
+                              <T>Giảm</T>{' '}
                               {formatCurrency(
                                 priceInfo.originalPrice -
                                   priceInfo.discountedPrice,
@@ -375,7 +389,7 @@ export default function MenuOrder() {
                             </span>
                           </>
                         ) : (
-                          <span className="text-base md:text-lg font-bold text-gray-900">
+                          <span className="text-base font-bold text-gray-900 md:text-lg">
                             {formatCurrency(priceInfo.originalPrice)}
                           </span>
                         )}
@@ -417,14 +431,20 @@ export default function MenuOrder() {
                       )}
 
                       <Button
-                        className="w-full h-8 md:h-10 font-semibold rounded-lg flex items-center justify-center gap-1 md:gap-2 text-xs md:text-sm"
+                        className="w-full h-10 md:h-10 font-semibold rounded-lg flex items-center justify-center gap-1.5 text-sm"
                         onClick={() => handleProductClick(dish.id)}
                         disabled={isUnavailable}
                         variant="outline"
                       >
-                        <Plus className="w-3 h-3 md:w-4 md:h-4" />
-                        <span className="hidden sm:inline">{t("Thêm vào giỏ")}</span>
-                        <span className="sm:hidden">+</span>
+                        {/**
+                         * Icon Plus, KHÔNG kèm ký tự "+".
+                         *
+                         * Trước đây có cả hai (`<Plus />` và `<span className="sm:hidden">+</span>`) nên
+                         * trên mobile nút hiện "+ +" — hai dấu cộng cạnh nhau vì icon vốn đã là dấu cộng.
+                         * Nhãn chữ ẩn dưới `sm` là đủ gọn, không cần thêm ký tự.
+                         */}
+                        <Plus className="h-4 w-4" aria-hidden />
+                        <T>Thêm vào giỏ</T>
                       </Button>
                     </div>
                   </div>

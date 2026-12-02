@@ -17,7 +17,7 @@ export default function PublicHeader() {
   const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
 
-  const isGuestMenu = pathname?.includes('/guest/menu');
+  const hasSolidHeader = pathname !== '/' || (mounted && scrolled);
   const isGuestRoute = pathname?.includes('/guest/');
 
   useEffect(() => {
@@ -34,7 +34,7 @@ export default function PublicHeader() {
     <header
       className={
         `fixed top-0 left-0 right-0 z-30 flex h-16 items-center gap-4 px-4 md:px-6 transition-colors duration-300 ` +
-        (isGuestMenu || (mounted && scrolled)
+        (hasSolidHeader
           ? 'border-b border-border bg-background/90 backdrop-blur'
           : 'border-b border-transparent bg-transparent')
       }
@@ -44,9 +44,7 @@ export default function PublicHeader() {
           href="#"
           className={
             `flex items-center gap-2 text-lg font-semibold md:text-base ` +
-            (isGuestMenu || (mounted && scrolled)
-              ? 'text-foreground'
-              : 'text-white drop-shadow')
+            (hasSolidHeader ? 'text-foreground' : 'text-white drop-shadow')
           }
         >
           <Package2 className="h-6 w-6" />
@@ -54,7 +52,7 @@ export default function PublicHeader() {
         </Link>
         <NavItems
           className={
-            (isGuestMenu || (mounted && scrolled)
+            (hasSolidHeader
               ? 'text-muted-foreground hover:text-foreground'
               : 'text-white/90 hover:text-white drop-shadow') +
             ' transition-colors flex-shrink-0'
@@ -64,11 +62,11 @@ export default function PublicHeader() {
       <Sheet>
         <SheetTrigger asChild>
           <Button
-            variant={isGuestMenu || (mounted && scrolled) ? 'outline' : 'ghost'}
+            variant={hasSolidHeader ? 'outline' : 'ghost'}
             size="icon"
             className={
               'shrink-0 md:hidden ' +
-              (isGuestMenu || (mounted && scrolled)
+              (hasSolidHeader
                 ? ''
                 : 'bg-white/10 text-white border-white/20 hover:bg-white/20')
             }

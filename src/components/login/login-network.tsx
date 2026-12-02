@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useEffect, useMemo, useState } from 'react';
+import { Component, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import {
   FLOW_ICON_HINT,
@@ -31,17 +31,33 @@ const LoginNetworkScene = dynamic(
   },
 );
 
-/** Kiểm tra WebGL thật, không chỉ `'WebGLRenderingContext' in window` (một số máy chặn theo driver). */
+/** Three r180 yêu cầu WebGL2; WebGL1 không đủ để dựng renderer. */
 function supportsWebGL(): boolean {
   try {
     const canvas = document.createElement('canvas');
-    return Boolean(
-      canvas.getContext('webgl2') ||
-        canvas.getContext('webgl') ||
-        canvas.getContext('experimental-webgl'),
-    );
+    return Boolean(canvas.getContext('webgl2'));
   } catch {
     return false;
+  }
+}
+
+/** Chỉ bỏ lớp dây trang trí khi tải/dựng cảnh lỗi; icon DOM và form vẫn hoạt động. */
+class DecorationBoundary extends Component<
+  { children: ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch(error: Error) {
+    console.warn('Login decoration unavailable:', error.message);
+  }
+
+  render() {
+    return this.state.failed ? null : this.props.children;
   }
 }
 
@@ -188,7 +204,9 @@ export default function LoginNetwork() {
       />
 
       {webgl && !reducedMotion ? (
-        <LoginNetworkScene reducedMotion={reducedMotion} />
+        <DecorationBoundary>
+          <LoginNetworkScene reducedMotion={reducedMotion} />
+        </DecorationBoundary>
       ) : null}
 
       {/* Tâm: phần mềm quản lý nhà hàng */}
