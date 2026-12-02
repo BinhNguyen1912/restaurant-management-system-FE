@@ -1525,5 +1525,19 @@
  "Chưa có đơn": "Chưa có đơn",
  "Nhận": "Nhận",
  "{done}/{total} món xong": "{done}/{total} món xong",
- "Error.TableSessionInconsistent": "Trạng thái bàn và phiên mở bàn không khớp nhau. Hãy dùng nút \"Mở bàn\" để tạo phiên cho khách quét QR."
+ "Error.TableSessionInconsistent": "Trạng thái bàn và phiên mở bàn không khớp nhau. Hãy dùng nút \"Mở bàn\" để tạo phiên cho khách quét QR.",
+ "Quản lý nhà hàng": "Quản lý nhà hàng",
+ "dễ dàng hơn": "dễ dàng hơn",
+ "Mọi hoạt động trong một nơi.": "Mọi hoạt động trong một nơi.",
+ "Chào mừng trở lại": "Chào mừng trở lại",
+ "Đăng nhập vào hệ thống quản lý nhà hàng": "Đăng nhập vào hệ thống quản lý nhà hàng",
+ "Nhập tên đăng nhập": "Nhập tên đăng nhập",
+ "Nhập mật khẩu": "Nhập mật khẩu",
+ "Hiện mật khẩu": "Hiện mật khẩu",
+ "Ẩn mật khẩu": "Ẩn mật khẩu",
+ "Quên mật khẩu?": "Quên mật khẩu?",
+ "Vui lòng liên hệ quản trị viên để đặt lại mật khẩu": "Vui lòng liên hệ quản trị viên để đặt lại mật khẩu",
+ "hoặc": "hoặc",
+ "Đăng ký tài khoản": "Đăng ký tài khoản",
+ "Đang đăng nhập...": "Đang đăng nhập..."
 }

@@ -1484,5 +1484,19 @@
  "Chưa có đơn": "No orders yet",
  "Nhận": "Accept",
  "{done}/{total} món xong": "{done}/{total} items done",
- "Error.TableSessionInconsistent": "Table state and open session do not match. Use the \"Open table\" button so guests can scan the QR code."
+ "Error.TableSessionInconsistent": "Table state and open session do not match. Use the \"Open table\" button so guests can scan the QR code.",
+ "Quản lý nhà hàng": "Restaurant management",
+ "dễ dàng hơn": "made simple",
+ "Mọi hoạt động trong một nơi.": "Every operation in one place.",
+ "Chào mừng trở lại": "Welcome back",
+ "Đăng nhập vào hệ thống quản lý nhà hàng": "Sign in to the restaurant management system",
+ "Nhập tên đăng nhập": "Enter your username",
+ "Nhập mật khẩu": "Enter your password",
+ "Hiện mật khẩu": "Show password",
+ "Ẩn mật khẩu": "Hide password",
+ "Quên mật khẩu?": "Forgot password?",
+ "Vui lòng liên hệ quản trị viên để đặt lại mật khẩu": "Please contact an administrator to reset your password",
+ "hoặc": "or",
+ "Đăng ký tài khoản": "Create an account",
+ "Đang đăng nhập...": "Signing in..."
 }
