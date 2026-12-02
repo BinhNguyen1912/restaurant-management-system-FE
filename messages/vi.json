@@ -1524,5 +1524,6 @@
  "In phiếu": "In phiếu",
  "Chưa có đơn": "Chưa có đơn",
  "Nhận": "Nhận",
- "{done}/{total} món xong": "{done}/{total} món xong"
+ "{done}/{total} món xong": "{done}/{total} món xong",
+ "Error.TableSessionInconsistent": "Trạng thái bàn và phiên mở bàn không khớp nhau. Hãy dùng nút \"Mở bàn\" để tạo phiên cho khách quét QR."
 }

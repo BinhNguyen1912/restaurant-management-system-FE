@@ -1483,5 +1483,6 @@
  "In phiếu": "Print ticket",
  "Chưa có đơn": "No orders yet",
  "Nhận": "Accept",
- "{done}/{total} món xong": "{done}/{total} items done"
+ "{done}/{total} món xong": "{done}/{total} items done",
+ "Error.TableSessionInconsistent": "Table state and open session do not match. Use the \"Open table\" button so guests can scan the QR code."
 }
