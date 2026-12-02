@@ -68,7 +68,14 @@ export const handleErrorApi = ({
       });
     });
   } else {
-    toast.error(`${error?.message || 'Lỗi hệ thống'}`, {
+    // `HttpError.message` được dựng từ payload đã dịch ở `request()`; chỉ khi nó rỗng mới dùng câu
+    // dự phòng. Trước đây luôn đọc `error.message`, nên lỗi 422 nghiệp vụ (không phải EntityError)
+    // hiện câu mặc định "Lỗi thực thể"/"Lỗi" thay vì lý do thật.
+    const message =
+      (typeof error?.payload?.message === 'string' && error.payload.message.trim()) ||
+      (typeof error?.message === 'string' && error.message.trim()) ||
+      'Lỗi hệ thống';
+    toast.error(`${message}`, {
       delay: duration || 3000, // Hoặc `delay` nếu thư viện bạn dùng cần vậy
     });
   }

@@ -85,7 +85,7 @@ export const buildKitchenTicketHtml = (ticket: KitchenTicketType): string => {
     <div class="meta">
       <div>Đơn: #${esc(ticket.orderId)}${ticket.guestName ? ` · ${esc(ticket.guestName)}` : ''}</div>
       <div>Giờ gửi: ${esc(sentAtText(ticket.sentAt))}</div>
-      <div>Người gửi: ${esc(ticket.sentByName)}</div>
+      ${ticket.sentByName ? `<div>Người gửi: ${esc(ticket.sentByName)}</div>` : ''}
     </div>
     <hr />
     <table><tbody>${rows}</tbody></table>
@@ -97,8 +97,19 @@ export const buildKitchenTicketHtml = (ticket: KitchenTicketType): string => {
 };
 
 /** Mở cửa sổ in của trình duyệt với phiếu bếp vừa sinh. */
-export const printKitchenTicket = (ticket: KitchenTicketType): boolean => {
-  const html = buildKitchenTicketHtml(ticket);
+export const printKitchenTicket = (ticket: KitchenTicketType): boolean =>
+  openTicketWindow(buildKitchenTicketHtml(ticket));
+
+/**
+ * In lại phiếu bếp của MỘT ĐƠN từ màn hình bếp.
+ *
+ * `sentByName` để trống: người in lại không phải người gửi bếp, ghi tên họ vào phiếu là sai lịch
+ * sử. Giờ in là giờ của chính lần in này.
+ */
+export const printKitchenCard = (card: Omit<KitchenTicketType, 'sentByName'>): boolean =>
+  openTicketWindow(buildKitchenTicketHtml({ ...card, sentByName: '' }));
+
+const openTicketWindow = (html: string): boolean => {
   const printWindow = window.open('', '_blank', 'width=420,height=680');
   if (!printWindow) return false;
   printWindow.document.open();

@@ -58,7 +58,14 @@ export default function KitchenScreen() {
           <T>Chọn chi nhánh để mở hàng đợi của bếp</T>
         </p>
       ) : (
-        <KitchenBoard branchId={branchId} />
+        <KitchenBoard
+          branchId={branchId}
+          branchName={
+            myBranchId
+              ? (branches?.payload?.data ?? []).find((branch) => branch.id === myBranchId)?.name
+              : (branches?.payload?.data ?? []).find((branch) => branch.id === branchId)?.name
+          }
+        />
       )}
     </>
   );

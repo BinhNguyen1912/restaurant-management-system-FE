@@ -143,13 +143,33 @@ const request = async <Response>(
       data.payload = payload; // `data` đã giữ tham chiếu cũ ở trên
     }
 
-    if (res.status === ENTITY_ERROR_STATUS) {
+    /**
+     * 422 ở dự án này có HAI nghĩa, phân biệt bằng hình dạng payload:
+     *  - `{ message, errors: [{ path, message }] }` → lỗi validate theo từng field (Zod) → EntityError,
+     *    để form gắn message vào đúng ô nhập.
+     *  - `{ message, error, statusCode }` → lỗi NGHIỆP VỤ mà BE chọn mã 422 (vd `Error.TableNotOpened`
+     *    khi khách quét QR lúc bàn chưa mở). Trước đây nhánh này cũng bị coi là EntityError, nên
+     *    `handleErrorApi` gắn message vào một field `undefined` và người dùng **không thấy gì cả** —
+     *    bấm Đăng nhập mà trang đứng im, đúng lỗi "ra sai message".
+     */
+    const isFieldValidationError =
+      res.status === ENTITY_ERROR_STATUS &&
+      Array.isArray((payload as { errors?: unknown } | null)?.errors);
+
+    if (isFieldValidationError) {
       throw new EntityError(
         data as {
           status: 422;
           payload: EntityErrorPayload;
         },
       );
+    } else if (res.status === ENTITY_ERROR_STATUS) {
+      // 422 nghiệp vụ: ném như lỗi HTTP thường để nơi gọi hiện toast kèm câu đã dịch.
+      throw new HttpError({
+        payload: data.payload,
+        status: data.status,
+        message: translatedMessage,
+      });
     } else if (res.status === AUTHENTICATION_ERROR_STATUS) {
       if (isClient) {
         if (!clientLogoutRequest) {
@@ -174,11 +194,19 @@ const request = async <Response>(
           }
         }
       } else {
-        const accessToken = (options?.headers as any)?.Authorization.split(
-          'Bearer ',
-        )[1];
+        // Ở server, token nằm trong `baseHeaders.authorization` (chữ thường) vì đó là nơi
+        // `request()` đính nó; `options.headers` thường là `undefined` nên đọc
+        // `options?.headers?.Authorization` sẽ ném TypeError (`undefined.split`) thay vì
+        // redirect logout. Đọc đúng nguồn và chịu được trường hợp không có token.
+        const authorization =
+          (options?.headers as any)?.authorization ??
+          (options?.headers as any)?.Authorization ??
+          baseHeaders.authorization;
+        const accessToken = authorization?.split('Bearer ')[1];
 
-        redirect(`/auth/logout?accessToken=${accessToken}`);
+        redirect(
+          `/auth/logout${accessToken ? `?accessToken=${accessToken}` : ''}`,
+        );
       }
     } else {
       throw new HttpError({

@@ -1,7 +1,16 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Check, ChefHat, Loader2, RefreshCw, Wifi, WifiOff } from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  ChefHat,
+  Loader2,
+  Printer,
+  RefreshCw,
+  Wifi,
+  WifiOff,
+} from 'lucide-react';
 import { toast } from 'react-toastify';
 
 import { KitchenItemStatusType, KitchenItemType } from '@/apiRequest/kitchen';
@@ -12,17 +21,71 @@ import { Loading, Skeleton } from '@/components/ui/skeleton';
 import { useI18n } from '@/i18n/locale-provider';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { useGetKitchenSnapshot, useUpdateKitchenItemStatus } from '@/app/queries/useKitchen';
+import { printKitchenCard } from '@/app/manage/orders/kitchen-ticket';
 
-const COLUMNS: { status: KitchenItemStatusType; labelKey: string }[] = [
+type ColumnKey = 'PENDING' | 'COOKING' | 'READY';
+
+const COLUMNS: { status: ColumnKey; labelKey: string }[] = [
   { status: 'PENDING', labelKey: 'Chờ làm' },
   { status: 'COOKING', labelKey: 'Đang làm' },
   { status: 'READY', labelKey: 'Xong' },
 ];
 
+/** Một đơn trên bảng bếp: card hiển thị TRỌN các món của đơn, không phải từng dòng rời rạc. */
+type KitchenCard = {
+  orderId: number;
+  tableName: string | null;
+  guestName: string | null;
+  orderStatus: string;
+  items: KitchenItemType[];
+  /** giờ gửi sớm nhất của đơn: card chờ lâu nhất nằm trên */
+  oldestSentAt: string;
+  column: ColumnKey;
+};
+
 /**
- * Màn hình bếp (vé #11, F5).
+ * Cột của card suy từ trạng thái các MÓN, không lưu riêng.
  *
- * Cách nó giữ trạng thái đúng — đây là phần dễ làm sai nhất:
+ * Bếp làm từng món (dữ liệu là dòng món), nhưng nhìn theo đơn để bưng cả bàn một lượt. Đơn có món
+ * xong + món đang làm thì nằm ở "Đang làm": nó còn việc, và đặt ở "Xong" là báo bàn đã ra đủ.
+ */
+const columnOf = (items: KitchenItemType[]): ColumnKey => {
+  if (items.every((item) => item.kitchenStatus === 'READY')) return 'READY';
+  if (items.some((item) => item.kitchenStatus !== 'PENDING')) return 'COOKING';
+  return 'PENDING';
+};
+
+/** Gom dòng món thành card theo đơn, giữ thứ tự gửi bếp. */
+const groupByOrder = (items: KitchenItemType[]): KitchenCard[] => {
+  const byOrder = new Map<number, KitchenItemType[]>();
+  for (const item of items) {
+    const rows = byOrder.get(item.orderId);
+    if (rows) rows.push(item);
+    else byOrder.set(item.orderId, [item]);
+  }
+
+  return Array.from(byOrder.entries())
+    .map(([orderId, rows]) => {
+      const sorted = [...rows].sort(
+        (left, right) => new Date(left.sentToKitchenAt).getTime() - new Date(right.sentToKitchenAt).getTime(),
+      );
+      return {
+        orderId,
+        tableName: sorted[0].tableName,
+        guestName: sorted[0].guestName,
+        orderStatus: sorted[0].orderStatus,
+        items: sorted,
+        oldestSentAt: sorted[0].sentToKitchenAt,
+        column: columnOf(sorted),
+      } satisfies KitchenCard;
+    })
+    .sort((left, right) => new Date(left.oldestSentAt).getTime() - new Date(right.oldestSentAt).getTime());
+};
+
+/**
+ * Màn hình bếp (vé #11, F5) — bảng Kanban theo ĐƠN.
+ *
+ * Cách nó giữ trạng thái đúng — phần dễ làm sai nhất:
  *  - Lúc mở, và **mỗi lần socket nối lại**, gọi `GET /kitchen/items` (snapshot). Chuỗi sự kiện chỉ
  *    là phần thêm vào; món gửi bếp trong lúc màn hình mất mạng không nằm trong chuỗi đó, nên tin
  *    sự kiện là màn hình bếp mất đúng những món ấy.
@@ -30,7 +93,13 @@ const COLUMNS: { status: KitchenItemStatusType; labelKey: string }[] = [
  *  - Đồng hồ đếm "chờ bao lâu" chạy theo giờ MÁY CHỦ (`serverTime`), không theo đồng hồ máy tính
  *    bảng của bếp.
  */
-export default function KitchenBoard({ branchId }: { branchId?: number }) {
+export default function KitchenBoard({
+  branchId,
+  branchName,
+}: {
+  branchId?: number;
+  branchName?: string;
+}) {
   const { t } = useI18n();
   const socket = useAppStore((state) => state.socket);
   const snapshot = useGetKitchenSnapshot(branchId);
@@ -40,6 +109,8 @@ export default function KitchenBoard({ branchId }: { branchId?: number }) {
   const [items, setItems] = useState<KitchenItemType[]>([]);
   const [connected, setConnected] = useState(false);
   const [now, setNow] = useState(() => Date.now());
+  /** đơn đang bấm "tất cả", để chỉ khoá đúng card đó thay vì cả bảng */
+  const [busyOrderId, setBusyOrderId] = useState<number | null>(null);
 
   /** Lệch giữa đồng hồ quán và đồng hồ máy này; tính lại mỗi lần lấy snapshot */
   const serverOffset = useMemo(() => {
@@ -127,10 +198,58 @@ export default function KitchenBoard({ branchId }: { branchId?: number }) {
     }
   };
 
-  const minutesWaiting = (item: KitchenItemType) => {
-    const sentAt = new Date(item.sentToKitchenAt).getTime();
+  /**
+   * Đẩy CẢ ĐƠN sang trạng thái kế tiếp, tuần tự từng món.
+   *
+   * Tuần tự chứ không `Promise.all`: BE ghi từng dòng và phát sự kiện; bắn song song thì màn hình
+   * nhận loạt sự kiện lệch thứ tự và nháy qua lại giữa hai cột. Món nào lỗi thì báo và dừng — báo
+   * "xong cả bàn" khi còn dòng chưa ghi được là nói dối người bưng bê.
+   */
+  const advanceOrder = async (card: KitchenCard, status: KitchenItemStatusType) => {
+    const targets = card.items.filter((item) => {
+      if (status === 'COOKING') return item.kitchenStatus === 'PENDING';
+      return item.kitchenStatus !== 'READY';
+    });
+    if (targets.length === 0) return;
+
+    setBusyOrderId(card.orderId);
+    try {
+      for (const item of targets) {
+        await updateStatus.mutateAsync({ itemId: item.id, status });
+      }
+    } catch (error) {
+      toast.error(getApiErrorMessage(error));
+    } finally {
+      setBusyOrderId(null);
+    }
+  };
+
+  const minutesWaiting = (iso: string) => {
+    const sentAt = new Date(iso).getTime();
     if (Number.isNaN(sentAt)) return 0;
     return Math.max(0, Math.floor((now + serverOffset - sentAt) / 60_000));
+  };
+
+  const cards = useMemo(() => groupByOrder(items), [items]);
+
+  /** In lại phiếu bếp của đơn: bếp dán ở quầy, hoặc mất phiếu bản giấy. */
+  const printCard = (card: KitchenCard) => {
+    const printed = printKitchenCard({
+      orderId: card.orderId,
+      tableName: card.tableName,
+      guestName: card.guestName,
+      branchName: branchName ?? '',
+      sentAt: card.oldestSentAt,
+      items: card.items.map((item) => ({
+        id: item.id,
+        productName: item.productName,
+        skuValue: item.skuValue,
+        quantity: item.quantity,
+      })),
+    });
+    if (!printed) {
+      toast.error(t('Trình duyệt chặn cửa sổ in — cho phép popup rồi thử lại'));
+    }
   };
 
   return (
@@ -139,7 +258,7 @@ export default function KitchenBoard({ branchId }: { branchId?: number }) {
         <div>
           <h1 className="text-lg font-semibold">{t('Màn hình bếp')}</h1>
           <p className="text-sm text-muted-foreground">
-            {t('Món đã gửi bếp hiện ở đây. Bếp bấm nhận làm rồi bấm xong; huỷ món thì dòng biến mất ngay.')}
+            {t('Mỗi thẻ là một đơn. Bấm nhận làm rồi bấm xong; huỷ món thì dòng biến mất ngay.')}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -166,17 +285,12 @@ export default function KitchenBoard({ branchId }: { branchId?: number }) {
 
       <div className="grid gap-3 md:grid-cols-3">
         {COLUMNS.map((column) => {
-          const rows = items
-            .filter((item) => item.kitchenStatus === column.status)
-            .sort(
-              (left, right) =>
-                new Date(left.sentToKitchenAt).getTime() - new Date(right.sentToKitchenAt).getTime(),
-            );
+          const rows = cards.filter((card) => card.column === column.status);
 
           return (
             <section
               key={column.status}
-              className="rounded-lg border bg-card"
+              className="flex min-h-[12rem] flex-col rounded-lg border bg-card"
               data-testid={`kitchen-column-${column.status}`}
             >
               <header className="flex items-center justify-between border-b px-3 py-2">
@@ -187,74 +301,133 @@ export default function KitchenBoard({ branchId }: { branchId?: number }) {
                 </span>
                 <Badge variant="secondary">{rows.length}</Badge>
               </header>
-              <div className="space-y-2 p-2">
+              <div className="flex-1 space-y-2 p-2">
                 {snapshot.isLoading && (
                   <Loading className="space-y-2" label={t('Đang tải món…')}>
                     {Array.from({ length: 2 }, (_, index) => (
-                      <Skeleton key={index} height={84} radius={10} />
+                      <Skeleton key={index} height={120} radius={10} />
                     ))}
                   </Loading>
                 )}
                 {!snapshot.isLoading && rows.length === 0 && (
-                  <p className="px-1 py-6 text-center text-xs text-muted-foreground">{t('Chưa có món')}</p>
+                  <p className="px-1 py-6 text-center text-xs text-muted-foreground">{t('Chưa có đơn')}</p>
                 )}
-                {rows.map((item) => {
-                  const waiting = minutesWaiting(item);
+                {rows.map((card) => {
+                  const waiting = minutesWaiting(card.oldestSentAt);
+                  const busy = busyOrderId === card.orderId;
+                  const doneCount = card.items.filter((item) => item.kitchenStatus === 'READY').length;
+                  const late = waiting >= 15 && card.column !== 'READY';
+
                   return (
                     <article
-                      key={item.id}
-                      data-testid={`kitchen-card-${item.id}`}
-                      className={`rounded-md border p-3 text-sm ${
-                        waiting >= 15 && item.kitchenStatus !== 'READY' ? 'border-amber-400 bg-amber-50/40' : ''
-                      }`}
+                      key={card.orderId}
+                      data-testid={`kitchen-card-${card.orderId}`}
+                      className={`rounded-md border p-3 text-sm ${late ? 'border-amber-400 bg-amber-50/40' : ''}`}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <p className="truncate font-semibold">
-                            {item.quantity} × {item.productName}
+                            {/* Tên bàn trong DB đã có chữ "Bàn" (Bàn 05) — ghép thêm là "Bàn Bàn 05" */}
+                            {card.tableName ?? t('Mang về')}
+                            <span className="ml-2 text-xs font-normal text-muted-foreground">
+                              #{card.orderId}
+                            </span>
                           </p>
-                          <p className="truncate text-xs text-muted-foreground">{item.skuValue}</p>
+                          {card.guestName ? (
+                            <p className="truncate text-xs text-muted-foreground">{card.guestName}</p>
+                          ) : null}
                         </div>
                         <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
                           {waiting} {t('phút')}
                         </span>
                       </div>
-                      <p className="mt-1 text-xs">
-                        {item.tableName ? `${t('Bàn')}: ${item.tableName}` : t('Mang về')}
-                        {item.guestName ? ` · ${item.guestName}` : ''}
-                      </p>
-                      <div className="mt-2 flex gap-2">
-                        {item.kitchenStatus === 'PENDING' && (
-                          <Button
-                            size="sm"
-                            className="flex-1"
-                            data-testid={`kitchen-pick-${item.id}`}
-                            disabled={updateStatus.isPending}
-                            onClick={() => void advance(item, 'COOKING')}
-                          >
-                            {updateStatus.isPending ? (
-                              <Loader2 className="h-4 w-4 animate-spin" />
+
+                      {/* ĐẦY ĐỦ món của đơn: bếp phải thấy cả bàn, không phải một dòng */}
+                      <ul className="mt-2 space-y-1" data-testid={`kitchen-card-items-${card.orderId}`}>
+                        {card.items.map((item) => (
+                          <li key={item.id} className="flex items-center justify-between gap-2">
+                            <span className="min-w-0 truncate">
+                              <span className="tabular-nums font-medium">{item.quantity}×</span>{' '}
+                              {item.productName}
+                              {item.skuValue ? (
+                                <span className="ml-1 text-[11px] text-muted-foreground">{item.skuValue}</span>
+                              ) : null}
+                            </span>
+                            {item.kitchenStatus === 'PENDING' ? (
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="h-7 shrink-0 px-2 text-xs"
+                                data-testid={`kitchen-pick-${item.id}`}
+                                disabled={updateStatus.isPending}
+                                onClick={() => void advance(item, 'COOKING')}
+                              >
+                                {t('Nhận')}
+                              </Button>
+                            ) : item.kitchenStatus === 'COOKING' ? (
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="h-7 shrink-0 px-2 text-xs"
+                                data-testid={`kitchen-ready-${item.id}`}
+                                disabled={updateStatus.isPending}
+                                onClick={() => void advance(item, 'READY')}
+                              >
+                                {t('Xong')}
+                              </Button>
                             ) : (
-                              <ArrowRight className="h-4 w-4" />
+                              <Check className="h-4 w-4 shrink-0 text-emerald-600" />
                             )}
-                            <span className="ml-1">{t('Nhận làm')}</span>
-                          </Button>
-                        )}
-                        {item.kitchenStatus === 'COOKING' && (
+                          </li>
+                        ))}
+                      </ul>
+
+                      <div className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground">
+                        <span>
+                          {t('{done}/{total} món xong', { done: doneCount, total: card.items.length })}
+                        </span>
+                        {card.orderStatus === 'PAID' || card.orderStatus === 'CANCELLED' ? (
+                          <Badge variant="outline">{card.orderStatus}</Badge>
+                        ) : null}
+                      </div>
+
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {card.column === 'PENDING' && (
                           <Button
                             size="sm"
                             className="flex-1"
-                            data-testid={`kitchen-ready-${item.id}`}
-                            disabled={updateStatus.isPending}
-                            onClick={() => void advance(item, 'READY')}
+                            data-testid={`kitchen-order-pick-${card.orderId}`}
+                            disabled={busy || updateStatus.isPending}
+                            onClick={() => void advanceOrder(card, 'COOKING')}
                           >
-                            <Check className="h-4 w-4" />
-                            <span className="ml-1">{t('Xong')}</span>
+                            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
+                            <span className="ml-1">{t('Nhận cả đơn')}</span>
                           </Button>
                         )}
-                        {item.kitchenStatus === 'READY' && (
-                          <span className="text-xs text-muted-foreground">{t('Chờ phục vụ bưng ra')}</span>
+                        {card.column === 'COOKING' && (
+                          <Button
+                            size="sm"
+                            className="flex-1"
+                            data-testid={`kitchen-order-ready-${card.orderId}`}
+                            disabled={busy || updateStatus.isPending}
+                            onClick={() => void advanceOrder(card, 'READY')}
+                          >
+                            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+                            <span className="ml-1">{t('Xong cả đơn')}</span>
+                          </Button>
                         )}
+                        {card.column === 'READY' && (
+                          <span className="flex-1 text-xs text-muted-foreground">{t('Chờ phục vụ bưng ra')}</span>
+                        )}
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          data-testid={`kitchen-print-${card.orderId}`}
+                          onClick={() => printCard(card)}
+                        >
+                          <Printer className="h-4 w-4" />
+                          <span className="ml-1">{t('In phiếu')}</span>
+                        </Button>
                       </div>
                     </article>
                   );

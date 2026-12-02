@@ -1476,5 +1476,12 @@
  "Giờ bắt đầu phải trước giờ kết thúc": "Start time must be before end time",
  "Không có lượt đặt bàn nào khớp bộ lọc": "No reservation matches the filters",
  "Tìm theo tên hoặc số điện thoại": "Search by name or phone number",
- "Trình duyệt chặn cửa sổ in — cho phép popup rồi thử lại": "The browser blocked the print window — allow pop-ups and try again"
+ "Trình duyệt chặn cửa sổ in — cho phép popup rồi thử lại": "The browser blocked the print window — allow pop-ups and try again",
+ "Mỗi thẻ là một đơn. Bấm nhận làm rồi bấm xong; huỷ món thì dòng biến mất ngay.": "Each card is one order. Tap accept, then done; a voided item disappears immediately.",
+ "Nhận cả đơn": "Accept whole order",
+ "Xong cả đơn": "Finish whole order",
+ "In phiếu": "Print ticket",
+ "Chưa có đơn": "No orders yet",
+ "Nhận": "Accept",
+ "{done}/{total} món xong": "{done}/{total} items done"
 }
