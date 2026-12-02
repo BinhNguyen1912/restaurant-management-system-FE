@@ -68,6 +68,19 @@ export const ledgerIntegritySchema = z.object({
   unbalancedEntries: z.number(),
   staleDrafts: z.number(),
   paidPaymentsWithoutEntry: z.number(),
+  /** Những khoản đã thu tiền mà sổ chưa ghi (tối đa 50 dòng mới nhất) */
+  unpostedPayments: z
+    .array(
+      z.object({
+        id: z.number(),
+        amount: z.number(),
+        method: z.string().nullable(),
+        paidAt: z.string().nullable(),
+        branchId: z.number(),
+        orderId: z.number().nullable(),
+      }),
+    )
+    .default([]),
   checkedAt: z.string(),
 });
 export type LedgerIntegrityTypeRes = z.infer<typeof ledgerIntegritySchema>;

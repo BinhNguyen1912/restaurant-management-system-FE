@@ -6,8 +6,10 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronRight,
+  ExternalLink,
   RefreshCw,
 } from 'lucide-react';
+import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -203,6 +205,56 @@ export default function LedgerJournal() {
                   </li>
                 ) : null}
               </ul>
+
+              {/* Con số một mình không sửa được: mở ra đúng những khoản chưa ghi sổ. */}
+              {(report.unpostedPayments ?? []).length > 0 ? (
+                <div className="mt-3 rounded-md border bg-background">
+                  <div className="flex items-center justify-between gap-2 border-b px-3 py-2">
+                    <span className="text-xs font-semibold uppercase text-muted-foreground">
+                      {t('Tiền đã thu nhưng sổ chưa ghi')}
+                    </span>
+                    <Badge variant="secondary">{(report.unpostedPayments ?? []).length}</Badge>
+                  </div>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className="w-16">#</TableHead>
+                        <TableHead className="w-40">{t('Lúc thu')}</TableHead>
+                        <TableHead className="w-28">{t('Hình thức')}</TableHead>
+                        <TableHead className="w-28 text-right">{t('Số tiền')}</TableHead>
+                        <TableHead className="w-24">{t('Đơn')}</TableHead>
+                        <TableHead className="w-16" />
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {(report.unpostedPayments ?? []).map((row) => (
+                        <TableRow key={row.id}>
+                          <TableCell className="tabular-nums text-muted-foreground">{row.id}</TableCell>
+                          <TableCell className="tabular-nums">{formatTime(row.paidAt)}</TableCell>
+                          <TableCell>{row.method ?? '—'}</TableCell>
+                          <TableCell className="text-right font-medium tabular-nums">
+                            {formatCurrency(row.amount)}
+                          </TableCell>
+                          <TableCell>
+                            {row.orderId ? `#${row.orderId}` : <span className="text-muted-foreground">—</span>}
+                          </TableCell>
+                          <TableCell>
+                            {row.orderId ? (
+                              <Link
+                                href={`/manage/orders?search=${row.orderId}`}
+                                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                              >
+                                <ExternalLink className="h-3 w-3" />
+                                {t('Mở')}
+                              </Link>
+                            ) : null}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              ) : null}
             </div>
           ) : null}
 

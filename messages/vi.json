@@ -1549,5 +1549,8 @@
  ": Tổng Nợ và Tổng Có đang lệch {amount}": ": Tổng Nợ và Tổng Có đang lệch {amount}",
  ": {count} bút toán ghi thiếu dòng": ": {count} bút toán ghi thiếu dòng",
  ": {count} khoản đã thu tiền nhưng chưa ghi vào sổ": ": {count} khoản đã thu tiền nhưng chưa ghi vào sổ",
- ". Xem chi tiết ở khung bên dưới rồi mở đúng bút toán trong nhật ký để xử lý.": ". Xem chi tiết ở khung bên dưới rồi mở đúng bút toán trong nhật ký để xử lý."
+ ". Xem chi tiết ở khung bên dưới rồi mở đúng bút toán trong nhật ký để xử lý.": ". Xem chi tiết ở khung bên dưới rồi mở đúng bút toán trong nhật ký để xử lý.",
+ "Tiền đã thu nhưng sổ chưa ghi": "Tiền đã thu nhưng sổ chưa ghi",
+ "Lúc thu": "Lúc thu",
+ "Hình thức": "Hình thức"
 }

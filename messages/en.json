@@ -1508,5 +1508,8 @@
  ": Tổng Nợ và Tổng Có đang lệch {amount}": ": total debits and total credits differ by {amount}",
  ": {count} bút toán ghi thiếu dòng": ": {count} entries are missing lines",
  ": {count} khoản đã thu tiền nhưng chưa ghi vào sổ": ": {count} collected payments are not posted yet",
- ". Xem chi tiết ở khung bên dưới rồi mở đúng bút toán trong nhật ký để xử lý.": ". See the details below, then open the matching entry in the journal."
+ ". Xem chi tiết ở khung bên dưới rồi mở đúng bút toán trong nhật ký để xử lý.": ". See the details below, then open the matching entry in the journal.",
+ "Tiền đã thu nhưng sổ chưa ghi": "Collected but not posted",
+ "Lúc thu": "Collected at",
+ "Hình thức": "Method"
 }
