@@ -4,6 +4,8 @@ import { useMemo, useState } from 'react';
 import { toast } from 'react-toastify';
 import { BarChart3, Calculator, FileDown, RefreshCw, Wallet } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import DateRangePresetSelect from '@/components/date-range-preset-select';
+import type { DatePreset } from '@/lib/date-presets';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -66,6 +68,8 @@ export default function RevenueReportBoard() {
   const { t } = useI18n();
   const [fromDate, setFromDate] = useState(firstDayOfMonth());
   const [toDate, setToDate] = useState(todayISO());
+  /** mốc đang áp; sửa tay một trong hai ngày thì bỏ chọn (khoảng không còn là mốc đó nữa) */
+  const [preset, setPreset] = useState<DatePreset | undefined>('monthToDate');
 
   const query = useMemo(() => ({ fromDate, toDate }), [fromDate, toDate]);
   const { data, isFetching, refetch } = useGetRevenueReport(query);
@@ -125,6 +129,14 @@ export default function RevenueReportBoard() {
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap items-end gap-3">
+          <DateRangePresetSelect
+            value={preset}
+            onChange={(range, next) => {
+              setFromDate(range.from);
+              setToDate(range.to);
+              setPreset(next);
+            }}
+          />
           <div className="grid gap-1">
             <Label htmlFor="report-from">{t("Từ ngày")}</Label>
             <Input
@@ -132,7 +144,10 @@ export default function RevenueReportBoard() {
               type="date"
               className="w-40"
               value={fromDate}
-              onChange={(event) => setFromDate(event.target.value)}
+              onChange={(event) => {
+                setFromDate(event.target.value);
+                setPreset(undefined);
+              }}
             />
           </div>
           <div className="grid gap-1">
@@ -142,7 +157,10 @@ export default function RevenueReportBoard() {
               type="date"
               className="w-40"
               value={toDate}
-              onChange={(event) => setToDate(event.target.value)}
+              onChange={(event) => {
+                setToDate(event.target.value);
+                setPreset(undefined);
+              }}
             />
           </div>
           <Button variant="outline" onClick={() => refetch()} disabled={isFetching}>

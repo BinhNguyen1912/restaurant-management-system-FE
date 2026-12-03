@@ -30,6 +30,8 @@ import { formatCurrency } from '@/lib/utils';
 import { SkeletonRows } from '@/components/ui/skeleton';
 import { useI18n } from '@/i18n/locale-provider';
 import { T } from '@/components/t';
+import DateRangePresetSelect from '@/components/date-range-preset-select';
+import type { DatePreset } from '@/lib/date-presets';
 
 const METHOD_LABEL: Record<string, string> = {
   CASH: 'Tiền mặt',
@@ -42,6 +44,8 @@ export default function ReconciliationBoard() {
   const { t } = useI18n();
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
+  /** mốc đang áp; sửa tay một ngày thì bỏ chọn mốc */
+  const [preset, setPreset] = useState<DatePreset | undefined>();
   const [amount, setAmount] = useState('');
   const [reference, setReference] = useState('');
   const [note, setNote] = useState('');
@@ -94,13 +98,37 @@ export default function ReconciliationBoard() {
         </CardHeader>
         <CardContent className="grid gap-3">
           <div className="flex flex-wrap items-end gap-2">
+            <DateRangePresetSelect
+              value={preset}
+              onChange={(range, next) => {
+                setFromDate(range.from);
+                setToDate(range.to);
+                setPreset(next);
+              }}
+            />
             <div className="grid gap-1">
               <Label htmlFor="from">{t("Từ ngày")}</Label>
-              <Input id="from" type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} />
+              <Input
+                id="from"
+                type="date"
+                value={fromDate}
+                onChange={(e) => {
+                  setFromDate(e.target.value);
+                  setPreset(undefined);
+                }}
+              />
             </div>
             <div className="grid gap-1">
               <Label htmlFor="to">{t("Đến ngày")}</Label>
-              <Input id="to" type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} />
+              <Input
+                id="to"
+                type="date"
+                value={toDate}
+                onChange={(e) => {
+                  setToDate(e.target.value);
+                  setPreset(undefined);
+                }}
+              />
             </div>
             <Button variant="outline" onClick={() => refetch()} disabled={isFetching}>
               <RefreshCw className="mr-1 h-4 w-4" /> Kiểm lại

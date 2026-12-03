@@ -21,16 +21,23 @@ const PAGE_SIZE = 10;
 export default function CashBookLinesTable({
   account,
   branchId,
+  fromDate,
+  toDate,
 }: {
   /** 'CASH' | 'BANK' theo tab; undefined = cả hai quỹ */
   account?: 'CASH' | 'BANK';
   branchId?: number;
+  /** khoảng ngày của bảng phải khớp 4 thẻ phía trên, nếu không hai chỗ nói hai kỳ khác nhau */
+  fromDate?: string;
+  toDate?: string;
 }) {
   const { t, locale } = useI18n();
   const [page, setPage] = useState(1);
   const { data, isLoading, isError } = useGetCashBookLines({
     account,
     branchId,
+    fromDate,
+    toDate,
     page,
     limit: PAGE_SIZE,
   });

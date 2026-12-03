@@ -9,6 +9,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useI18n } from '@/i18n/locale-provider';
 import { cn } from '@/lib/utils';
 import CashBookLinesTable from '@/app/manage/cash-book/cash-book-lines-table';
+import DateRangePresetSelect from '@/components/date-range-preset-select';
+import type { DatePreset } from '@/lib/date-presets';
 
 type TabKey = 'CASH' | 'BANK' | 'TOTAL';
 
@@ -31,7 +33,11 @@ export default function CashBookPanel() {
   const { t, locale } = useI18n();
   const [tab, setTab] = useState<TabKey>('CASH');
   const [branchId, setBranchId] = useState<number | undefined>(undefined);
-  const { data, isLoading } = useGetCashBook({ branchId });
+  /** khoảng ngày: bỏ trống = hôm nay (mặc định của BE) */
+  const [fromDate, setFromDate] = useState<string | undefined>(undefined);
+  const [toDate, setToDate] = useState<string | undefined>(undefined);
+  const [preset, setPreset] = useState<DatePreset | undefined>('today');
+  const { data, isLoading } = useGetCashBook({ branchId, fromDate, toDate });
   const { data: branchesData } = useGetBranches();
 
   const branches = branchesData?.payload?.data ?? [];
@@ -53,6 +59,14 @@ export default function CashBookPanel() {
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
+        <DateRangePresetSelect
+          value={preset}
+          onChange={(range, next) => {
+            setFromDate(range.from);
+            setToDate(range.to);
+            setPreset(next);
+          }}
+        />
         <div className="flex flex-wrap gap-1 rounded-lg bg-muted p-1" data-testid="cash-book-tabs">
           {TABS.map((item) => {
             const active = tab === item.key;
@@ -116,7 +130,12 @@ export default function CashBookPanel() {
       </p>
 
       {/* Dòng dữ liệu: thẻ ở trên là tổng, bảng dưới là bằng chứng */}
-      <CashBookLinesTable account={tab === 'TOTAL' ? undefined : tab} branchId={branchId} />
+      <CashBookLinesTable
+        account={tab === 'TOTAL' ? undefined : tab}
+        branchId={branchId}
+        fromDate={fromDate}
+        toDate={toDate}
+      />
     </div>
   );
 }

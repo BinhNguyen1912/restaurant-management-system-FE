@@ -41,6 +41,8 @@ import { formatCurrency } from '@/lib/utils';
 import { SkeletonRows } from '@/components/ui/skeleton';
 import { useI18n } from '@/i18n/locale-provider';
 import { T } from '@/components/t';
+import DateRangePresetSelect from '@/components/date-range-preset-select';
+import type { DatePreset } from '@/lib/date-presets';
 
 const REF_TYPES: LedgerRefTypeValue[] = [
   'ORDER_PAID_CASH',
@@ -58,6 +60,8 @@ const formatTime = (value: string | null) =>
 export default function LedgerJournal() {
   const { t } = useI18n();
   const [fromDate, setFromDate] = useState('');
+  /** mốc đang áp; sửa tay một ngày thì bỏ chọn mốc */
+  const [preset, setPreset] = useState<DatePreset | undefined>();
   const [toDate, setToDate] = useState('');
   const [refType, setRefType] = useState<'' | LedgerRefTypeValue>('');
   const [accountCode, setAccountCode] = useState('');
@@ -288,6 +292,15 @@ export default function LedgerJournal() {
         </CardHeader>
         <CardContent className="grid gap-3">
           <div className="flex flex-wrap items-end gap-2">
+            <DateRangePresetSelect
+              value={preset}
+              onChange={(range, next) => {
+                setFromDate(range.from);
+                setToDate(range.to);
+                setPreset(next);
+                setPage(1);
+              }}
+            />
             <div className="grid gap-1">
               <Label htmlFor="from">{t("Từ ngày")}</Label>
               <Input
@@ -296,6 +309,7 @@ export default function LedgerJournal() {
                 value={fromDate}
                 onChange={(event) => {
                   setFromDate(event.target.value);
+                  setPreset(undefined);
                   setPage(1);
                 }}
               />
@@ -308,6 +322,7 @@ export default function LedgerJournal() {
                 value={toDate}
                 onChange={(event) => {
                   setToDate(event.target.value);
+                  setPreset(undefined);
                   setPage(1);
                 }}
               />
