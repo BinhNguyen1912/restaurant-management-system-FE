@@ -303,7 +303,7 @@ export default function MenuOrder() {
      * `pb-24 lg:pb-0`: thanh giỏ hàng dưới là `fixed` cao ~69px, nên nếu không chừa chỗ thì nó che
      * mất nút "Thêm vào giỏ" của card cuối — đúng lỗi "nhiều item thì mất nút thêm giỏ".
      */
-    <div className="min-h-screen bg-gray-50 pb-24 lg:pb-0">
+    <div className="min-h-screen bg-gray-50 pb-28 lg:pb-0">
       <CategoryTabs
         categories={categories}
         selectedCategory={selectedCategory}
@@ -317,7 +317,7 @@ export default function MenuOrder() {
             tầm mắt; 2 cột đủ chỗ cho tên + giá + nút. `p-4` trước đây cộng với `px-4` của cha thành
             32px mỗi bên — mất 1/4 bề ngang màn 390px.
           */}
-          <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3 p-3 lg:gap-6 lg:p-4">
+          <div className="grid grid-cols-2 gap-2.5 p-3 lg:grid-cols-3 lg:gap-4 lg:p-4">
             {filteredDishes
               .filter((dish) => dish.status !== ProductStatus.HIDDEN)
               .map((dish) => {
@@ -327,12 +327,16 @@ export default function MenuOrder() {
                 return (
                   <div
                     key={dish.id}
-                    className="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-md transition-shadow"
+                    className="overflow-hidden rounded-lg bg-white shadow-sm transition-shadow hover:shadow-md"
                   >
-                    <div className="relative aspect-square">
+                    {/*
+                      Ảnh 4/3 thay vì vuông: ảnh vuông cộng phần chữ làm mỗi card cao ~330px trên màn
+                      390px, chỉ thấy một hàng rưỡi. 4/3 giữ được món nhìn rõ mà vẫn tiết kiệm chiều cao.
+                    */}
+                    <div className="relative aspect-[4/3]">
                       {isUnavailable && (
-                        <div className="absolute inset-0 bg-black/50 flex items-center justify-center z-10">
-                          <span className="text-white text-xs font-medium bg-red-500 px-2 py-1 rounded">
+                        <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/50">
+                          <span className="rounded bg-red-500 px-2 py-1 text-xs font-medium text-white">
                             <T>Hết hàng</T>
                           </span>
                         </div>
@@ -344,107 +348,59 @@ export default function MenuOrder() {
                         className="object-cover"
                       />
 
-                      <div className="absolute top-2 left-2">
-                        <span className="bg-orange-500 text-white text-xs font-medium px-2 py-1 rounded-full">
-                          <T>Đặc biệt</T>
-                        </span>
-                      </div>
+                      {/*
+                        Nhãn giảm giá là thông tin THẬT lấy từ giá bán; nhãn "Đặc biệt" trước đây gắn
+                        cho mọi món nên bỏ — một nhãn ai cũng có thì không nói lên điều gì.
+                      */}
+                      {priceInfo.hasDiscount && (
+                        <div className="absolute left-2 top-2">
+                          <span className="rounded-full bg-green-600 px-2 py-0.5 text-[11px] font-semibold text-white">
+                            <T>Giảm giá</T>
+                          </span>
+                        </div>
+                      )}
                     </div>
 
-                    <div className="p-3 md:p-4">
-                      <h3 className="font-semibold text-gray-900 text-sm md:text-base mb-2 line-clamp-2">
+                    <div className="p-2.5">
+                      <h3 className="mb-1.5 line-clamp-2 text-[13px] font-semibold leading-[18px] text-gray-900">
                         {dish.name}
                       </h3>
 
-                      <div className="hidden md:flex items-center gap-4 text-xs text-gray-500 mb-3">
-                        <span>
-                          {Math.floor(Math.random() * 500) + 100} đã đặt
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <span>❤️</span>
-                          {Math.floor(Math.random() * 200) + 50} thích
-                        </span>
-                      </div>
-
-                      <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 md:mb-4">
+                      <div className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1">
                         {priceInfo.hasDiscount ? (
                           <>
-                            <span className="text-base font-bold text-red-600 md:text-lg">
+                            <span className="text-[15px] font-bold text-red-600">
                               {formatCurrency(priceInfo.discountedPrice)}
                             </span>
-                            <span className="text-xs text-gray-500 line-through md:text-sm">
+                            <span className="text-xs text-gray-500 line-through">
                               {formatCurrency(priceInfo.originalPrice)}
-                            </span>
-                            {/**
-                             * `flex-wrap` ở hàng ngoài + nhãn giảm giá KHÔNG `whitespace-nowrap`: trên
-                             * card 2 cột (màn 390px) ba phần tử này cộng lại rộng hơn thẻ, nên nhãn bị
-                             * cắt cụt thành "Giả…". Cho xuống dòng thì nó hiện đủ.
-                             */}
-                            <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs text-green-700">
-                              <T>Giảm</T>{' '}
-                              {formatCurrency(
-                                priceInfo.originalPrice -
-                                  priceInfo.discountedPrice,
-                              )}
                             </span>
                           </>
                         ) : (
-                          <span className="text-base font-bold text-gray-900 md:text-lg">
+                          <span className="text-[15px] font-bold text-gray-900">
                             {formatCurrency(priceInfo.originalPrice)}
                           </span>
                         )}
                       </div>
 
-                      {dish.variants && dish.variants.length > 0 && (
-                        <div className="hidden md:block space-y-2 mb-3 md:mb-4">
-                          {dish.variants.map((variant, index) => (
-                            <div key={index}>
-                              <label className="block text-xs md:text-sm font-medium text-gray-700 mb-1">
-                                {variant.value}:
-                              </label>
-                              <div className="flex flex-wrap gap-1 md:gap-2">
-                                {variant.valueOption.map((option, optIndex) => {
-                                  const skuId = dish.skus[optIndex]
-                                    ?.id as number;
-                                  const currentQuantity = getCurrentQuantity(
-                                    dish.id,
-                                    skuId,
-                                  );
-                                  return (
-                                    <button
-                                      key={optIndex}
-                                      className={`px-2 md:px-3 py-1 text-xs rounded-full border transition-colors ${
-                                        isUnavailable
-                                          ? 'border-gray-200 text-gray-400 cursor-not-allowed'
-                                          : 'border-gray-300 text-gray-700 hover:border-red-500 hover:text-red-600'
-                                      }`}
-                                      disabled={isUnavailable}
-                                    >
-                                      {option.value}
-                                    </button>
-                                  );
-                                })}
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
+                      {/*
+                        KHÔNG còn chip biến thể ở đây.
 
+                        Chúng không có `onClick` nên bấm vào không đổi gì; khách tưởng đã chọn "Lớn"
+                        nhưng thực ra đặt mặc định. Chọn cỡ thật nằm trong `ProductDetailDialog`
+                        (mỗi SKU một dòng có giá riêng), nên nút "Thêm vào giỏ" mở đúng chỗ đó và nói
+                        rõ là còn chọn cỡ.
+                      */}
                       <Button
-                        className="w-full h-10 md:h-10 font-semibold rounded-lg flex items-center justify-center gap-1.5 text-sm"
+                        className="min-h-[44px] w-full rounded-lg text-[13px] font-semibold"
                         onClick={() => handleProductClick(dish.id)}
                         disabled={isUnavailable}
                         variant="outline"
                       >
-                        {/**
-                         * Icon Plus, KHÔNG kèm ký tự "+".
-                         *
-                         * Trước đây có cả hai (`<Plus />` và `<span className="sm:hidden">+</span>`) nên
-                         * trên mobile nút hiện "+ +" — hai dấu cộng cạnh nhau vì icon vốn đã là dấu cộng.
-                         * Nhãn chữ ẩn dưới `sm` là đủ gọn, không cần thêm ký tự.
-                         */}
                         <Plus className="h-4 w-4" aria-hidden />
-                        <T>Thêm vào giỏ</T>
+                        <span className="ml-1">
+                          {dish.skus && dish.skus.length > 1 ? <T>Chọn & thêm</T> : <T>Thêm vào giỏ</T>}
+                        </span>
                       </Button>
                     </div>
                   </div>
@@ -580,7 +536,11 @@ export default function MenuOrder() {
         </aside>
       </div>
 
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-3 md:p-4 shadow-lg z-50">
+      {/*
+        Thanh giỏ dưới: `pb-[max(...)]` để không bị thanh home của iPhone che mất, vàng safe-area.
+        Lưới món phía trên đã chừa `pb-28` nên card cuối không bị thanh này đè lên nút "Thêm".
+      */}
+      <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-gray-200 bg-white px-3 pt-2 pb-[max(8px,env(safe-area-inset-bottom))] shadow-lg lg:hidden">
         <div className="flex gap-2">
           {/* Call Staff Button - Mobile */}
           <TooltipProvider>
@@ -591,7 +551,7 @@ export default function MenuOrder() {
                   size="sm"
                   onClick={handleCallStaff}
                   disabled={callStaffMutation.isPending}
-                  className="h-11 md:h-12 px-3 md:px-4 flex-shrink-0"
+                  className="h-11 shrink-0 px-3"
                 >
                   <Bell className="h-4 w-4 md:h-5 md:w-5" />
                   <span className="hidden sm:inline ml-2 text-xs md:text-sm">
@@ -607,12 +567,15 @@ export default function MenuOrder() {
 
           {/* Cart Button */}
           <Button
-            className="flex-1 h-11 md:h-12 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg"
+            className="h-11 flex-1 rounded-lg bg-red-600 font-semibold text-white hover:bg-red-700"
             onClick={() => setIsMobileCartOpen(true)}
             disabled={orders.length === 0}
           >
-            <div className="flex justify-between items-center w-full text-sm md:text-base">
-              <span>Giỏ hàng · {orders.length} món</span>
+            <div className="flex w-full items-center justify-between text-sm">
+              {/* Tổng SỐ MÓN, không phải số dòng: 2 phần Phở vẫn là 2 món khách phải trả. */}
+              <span>
+                Giỏ hàng · {selectedSkus.reduce((sum, item) => sum + item.quantity, 0)} món
+              </span>
               <span className="font-bold">{formatCurrency(money.grandTotal)}</span>
             </div>
           </Button>
