@@ -8,6 +8,8 @@ import dynamic from 'next/dynamic';
 import { useDashBoardIndicators } from '@/app/queries/useIndicator';
 import { formatCurrency } from '@/lib/utils';
 import { useAppStore } from '@/components/app-provider';
+import DateRangePresetSelect from '@/components/date-range-preset-select';
+import type { DatePreset } from '@/lib/date-presets';
 
 /**
  * Biểu đồ dùng recharts (~112kB) chỉ cần khi dashboard vẽ số liệu:
@@ -54,6 +56,8 @@ export default function DashboardMain() {
   const { t } = useI18n();
   const [fromDate, setFromDate] = useState(initFromDate);
   const [toDate, setToDate] = useState(initToDate);
+  /** mốc đang áp; sửa tay một đầu thì bỏ mốc để ô chọn không nói sai khoảng */
+  const [preset, setPreset] = useState<DatePreset | undefined>('today');
   const { data, isLoading, error } = useDashBoardIndicators({
     fromDate: fromDate.toISOString(),
     toDate: toDate.toISOString(),
@@ -69,6 +73,7 @@ export default function DashboardMain() {
   const resetDateFilter = () => {
     setFromDate(initFromDate);
     setToDate(initToDate);
+    setPreset('today');
   };
   const socket = useAppStore((state) => state.socket);
   const [hasNewOrder, setHasNewOrder] = useState(false);
@@ -158,6 +163,15 @@ export default function DashboardMain() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-2">
+        <DateRangePresetSelect
+          value={preset}
+          onChange={(range, next) => {
+            // Ô chọn trả `yyyy-MM-dd`; dashboard dùng Date cho cả hai đầu nên đổi ở đây.
+            setFromDate(startOfDay(new Date(`${range.from}T00:00:00`)));
+            setToDate(endOfDay(new Date(`${range.to}T00:00:00`)));
+            setPreset(next);
+          }}
+        />
         <div className="flex items-center">
           <NewOrderSound hasNewOrder={hasNewOrder} />
           <span className="mr-2">{t("Từ")}</span>
@@ -166,7 +180,10 @@ export default function DashboardMain() {
             placeholder={t("Từ ngày")}
             className="text-sm"
             value={format(fromDate, 'yyyy-MM-dd HH:mm').replace(' ', 'T')}
-            onChange={(event) => setFromDate(new Date(event.target.value))}
+            onChange={(event) => {
+              setFromDate(new Date(event.target.value));
+              setPreset(undefined);
+            }}
           />
         </div>
         <div className="flex items-center">
@@ -175,7 +192,10 @@ export default function DashboardMain() {
             type="datetime-local"
             placeholder={t("Đến ngày")}
             value={format(toDate, 'yyyy-MM-dd HH:mm').replace(' ', 'T')}
-            onChange={(event) => setToDate(new Date(event.target.value))}
+            onChange={(event) => {
+              setToDate(new Date(event.target.value));
+              setPreset(undefined);
+            }}
           />
         </div>
         <Button className="" variant={'outline'} onClick={resetDateFilter}>
