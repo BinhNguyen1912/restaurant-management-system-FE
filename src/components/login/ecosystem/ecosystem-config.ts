@@ -1,0 +1,147 @@
+import type { LucideIcon } from 'lucide-react'
+import {
+  BarChart3,
+  CalendarCheck2,
+  ChefHat,
+  CreditCard,
+  Gift,
+  Package,
+  QrCode,
+  Users,
+} from 'lucide-react'
+
+export type EcosystemModuleKey =
+  | 'ordering'
+  | 'reservation'
+  | 'kitchen'
+  | 'inventory'
+  | 'payment'
+  | 'loyalty'
+  | 'staff'
+  | 'analytics'
+
+export type EcosystemModule = {
+  key: EcosystemModuleKey
+  /** Nhãn ngắn hiển thị bên dưới icon */
+  label: string
+  /** Mô tả ngắn hiện khi hover/focus */
+  description: string
+  Icon: LucideIcon
+  /** Góc trên vòng tròn (độ), -90 là 12 giờ, tăng theo chiều kim đồng hồ */
+  angleDeg: number
+  /** Toạ độ tâm node tính theo % khung vuông (50, 50 là trung tâm) */
+  left: number
+  top: number
+  /** Độ trễ floating (giây) để nhịp chuyển động tự nhiên, không đồng loạt */
+  floatDelay: number
+  /** Chu kỳ dòng chảy dữ liệu hướng vào trung tâm (giây) */
+  flowDuration: number
+  /** Độ trễ âm để dòng chảy bắt đầu ở pha khác nhau ngay khi mở trang */
+  flowDelay: number
+}
+
+/** Bán kính vòng tròn đặt 8 node chức năng (% trên khung vuông 1:1). */
+export const ECOSYSTEM_RING_RADIUS_PERCENT = 35
+
+type ModuleSeed = Omit<EcosystemModule, 'left' | 'top' | 'angleDeg'>
+
+const MODULE_SEEDS: ModuleSeed[] = [
+  {
+    key: 'kitchen',
+    label: 'Nhà bếp',
+    description: 'Đơn xuống bếp tức thì, điều phối món theo tiến độ chế biến.',
+    Icon: ChefHat,
+    floatDelay: 0,
+    flowDuration: 2.7,
+    flowDelay: -0.4,
+  },
+  {
+    key: 'payment',
+    label: 'Thanh toán & sổ',
+    description: 'Thu tiền mặt, VNPay, ghi sổ kép và đối soát cuối ngày.',
+    Icon: CreditCard,
+    floatDelay: 0.6,
+    flowDuration: 3.1,
+    flowDelay: -1.5,
+  },
+  {
+    key: 'staff',
+    label: 'Nhân viên & ca két',
+    description: 'Phân quyền theo chi nhánh, mở và chốt ca két minh bạch.',
+    Icon: Users,
+    floatDelay: 1.2,
+    flowDuration: 2.8,
+    flowDelay: -0.9,
+  },
+  {
+    key: 'loyalty',
+    label: 'Khách hàng & ưu đãi',
+    description: 'Hồ sơ khách hàng, tích điểm, voucher và chiến dịch CSKH.',
+    Icon: Gift,
+    floatDelay: 1.8,
+    flowDuration: 3.3,
+    flowDelay: -2.1,
+  },
+  {
+    key: 'analytics',
+    label: 'Báo cáo',
+    description: 'Doanh thu, giá vốn, hao hụt và hiệu suất bán hàng theo kỳ.',
+    Icon: BarChart3,
+    floatDelay: 2.4,
+    flowDuration: 2.6,
+    flowDelay: -1.1,
+  },
+  {
+    key: 'inventory',
+    label: 'Kho & nguyên liệu',
+    description: 'Định lượng theo món, tồn kho, kiểm kê và nhập nhà cung cấp.',
+    Icon: Package,
+    floatDelay: 3.0,
+    flowDuration: 3.0,
+    flowDelay: -2.4,
+  },
+  {
+    key: 'reservation',
+    label: 'Đặt bàn & cọc',
+    description: 'Sơ đồ bàn trực quan, giữ chỗ trước và quản lý tiền cọc.',
+    Icon: CalendarCheck2,
+    floatDelay: 3.6,
+    flowDuration: 2.9,
+    flowDelay: -0.7,
+  },
+  {
+    key: 'ordering',
+    label: 'Gọi món QR',
+    description: 'Khách quét mã tại bàn, gọi món và theo dõi trạng thái trực tiếp.',
+    Icon: QrCode,
+    floatDelay: 4.2,
+    flowDuration: 2.5,
+    flowDelay: -1.8,
+  },
+]
+
+export const ECOSYSTEM_MODULES: EcosystemModule[] = MODULE_SEEDS.map((seed, index) => {
+  const angleDeg = -90 + index * (360 / MODULE_SEEDS.length)
+  const rad = (angleDeg * Math.PI) / 180
+  return {
+    ...seed,
+    angleDeg,
+    left: Number((50 + ECOSYSTEM_RING_RADIUS_PERCENT * Math.cos(rad)).toFixed(2)),
+    top: Number((50 + ECOSYSTEM_RING_RADIUS_PERCENT * Math.sin(rad)).toFixed(2)),
+  }
+})
+
+/** Chuỗi spotlight luân phiên theo chiều vận hành thực tế của nhà hàng. */
+export const WORKFLOW: EcosystemModuleKey[] = [
+  'reservation',
+  'ordering',
+  'kitchen',
+  'inventory',
+  'payment',
+  'loyalty',
+  'staff',
+  'analytics',
+]
+
+export const WORKFLOW_DURATION = 11.2
+export const WORKFLOW_GAP = 2.4

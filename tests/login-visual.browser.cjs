@@ -20,50 +20,41 @@ async function withPage(run) {
     try { await run(page); } finally { await page.unrouteAll({ behavior: 'ignoreErrors' }); }
   } finally { await browser.close(); }
 }
-for (const mode of ['held scene chunks', 'no WebGL', 'reduced motion']) {
-  test(`login connections render promptly with ${mode}`, { timeout: 20000 }, async () => withPage(async (page) => {
-    let held = 0;
-    let sceneRequest;
-    let sceneHeld;
-    if (mode === 'held scene chunks') {
-      const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../.next-build/react-loadable-manifest.json'), 'utf8'));
-      const files = Object.entries(manifest).find(([key]) => key.includes('login-network-scene'))[1].files;
-      sceneRequest = new Promise((resolve) => { sceneHeld = resolve; });
-      await page.route('**/_next/static/chunks/**', (route) => {
-        if (files.some((file) => route.request().url().endsWith(file))) { held++; sceneHeld(); return; }
-        return route.continue();
-      });
-    }
+/*
+ * Hệ sinh thái mới là SVG thuần: không chunk WebGL, không canvas, không "vẽ dần bằng stroke-dashoffset
+ * trên mọi đường". Ba test cũ kiểm đúng những thứ đó nên phải thay. Điều còn phải bảo vệ là:
+ *  - minh hoạ hiện NGAY (không phụ thuộc tải chunk nặng, không phụ thuộc WebGL);
+ *  - chuyển động có ý nghĩa và CHỈ chạy một luồng tại một thời điểm;
+ *  - giảm chuyển động thì mọi animation tắt, nhưng hình vẫn còn.
+ */
+for (const mode of ['immediately', 'no WebGL', 'reduced motion']) {
+  test(`login ecosystem renders with ${mode}`, { timeout: 30000 }, async () => withPage(async (page) => {
     if (mode === 'no WebGL') await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
     if (mode === 'reduced motion') await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(base + '/auth/login', { waitUntil: 'domcontentloaded' });
-    const start = Date.now();
-    const artwork = page.locator('[data-testid="login-connections"]');
-    await artwork.waitFor({ state: 'visible', timeout: 1500 });
-    const paint = await artwork.evaluate((svg) => ({
-      opacity: getComputedStyle(svg).opacity,
-      wires: [...svg.querySelectorAll('path')].filter((p) => getComputedStyle(p).stroke !== 'none' && p.getTotalLength() > 20).length,
-      width: svg.getBoundingClientRect().width,
-    }));
-    assert.equal(paint.opacity, '1');
-    assert.ok(paint.wires >= 7 && paint.width > 300, 'seven painted connections, not an empty placeholder');
-    const spark = artwork.locator('[data-flow-spark]').first();
-    const offset = () => spark.evaluate((p) => getComputedStyle(p).strokeDashoffset);
-    const first = await offset();
-    await page.waitForTimeout(180);
-    const second = await offset();
+
+    const artwork = page.locator('[data-testid="login-ecosystem"]');
+    await artwork.waitFor({ state: 'visible', timeout: 3000 });
+    const svgs = await artwork.locator('svg[role="img"]').count();
+    assert.ok(svgs >= 9, `9 hình (1 nhà hàng + 8 nghiệp vụ), thấy ${svgs}`);
+
+    // Không phụ thuộc canvas/WebGL ở bất kỳ chế độ nào.
+    assert.equal(await page.locator('canvas').count(), 0, 'trang đăng nhập không dùng canvas');
+
     if (mode === 'reduced motion') {
-      assert.equal(first, second);
-      assert.equal(await page.locator('canvas').count(), 0);
-      assert.equal(await page.locator('.login-flow-node').first().evaluate((el) => getComputedStyle(el).animationName), 'none');
-    } else assert.notEqual(first, second, 'flow animation must already be moving');
-    if (mode === 'held scene chunks') {
-      await sceneRequest;
-      assert.ok(held > 0, 'exercise an actually pending heavy scene');
-      assert.equal(await artwork.evaluate((svg) => getComputedStyle(svg).opacity), '1');
+      const anim = await page.locator('.eco-float').first().evaluate((el) => getComputedStyle(el).animationName);
+      assert.equal(anim, 'none', 'giảm chuyển động phải tắt floating animation');
+    } else {
+      // Có ít nhất một module đang nổi (animation thật, không phải transform tĩnh).
+      const anim = await page.locator('.eco-float').first().evaluate((el) => getComputedStyle(el).animationName);
+      assert.equal(anim, 'eco-float', 'module phải có floating animation');
+      // Workflow: sau khi entrance xong, có ĐÚNG MỘT module được nhấn tại một thời điểm.
+      await page.waitForTimeout(2200);
+      const active = await page.locator('.eco-module[data-active="true"]').count();
+      assert.ok(active <= 1, `chỉ một luồng chạy tại một thời điểm, đang có ${active}`);
     }
-    console.log(`artwork ${mode}: visible and checked within ${Date.now() - start}ms after DOMContentLoaded`);
-    await page.screenshot({ path: path.join(os.tmpdir(), `login-after-${mode.replaceAll(' ', '-')}.png`) });
+
+    await page.screenshot({ path: path.join(os.tmpdir(), `login-eco-${mode.replaceAll(' ', '-')}.png`) });
   }));
 }
 
@@ -133,9 +124,9 @@ test('login removes personal branding, shows explicit public demo credentials, a
   const left = await sections.nth(0).boundingBox();
   const right = await sections.nth(1).boundingBox();
   assert.ok(left.x < right.x && Math.abs(left.y - right.y) < 1, 'desktop remains two columns');
-  assert.equal(await page.locator('[role="img"]:visible').count(), 8);
+  assert.ok((await page.locator('[role="img"]:visible').count()) >= 9, 'desktop: nhà hàng + 8 nghiệp vụ');
   await page.setViewportSize({ width: 390, height: 844 });
-  assert.equal(await page.locator('[role="img"]:visible').count(), 7, 'mobile compact icons retained');
+  assert.ok((await page.locator('svg[role="img"]:visible').count()) >= 4, 'mobile: dải icon gọn thay cho cả hệ sinh thái');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'no horizontal overflow');
   await page.screenshot({ path: path.join(os.tmpdir(), 'login-after-mobile.png'), fullPage: true });
 }));

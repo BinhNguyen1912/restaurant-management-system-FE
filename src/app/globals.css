@@ -555,3 +555,47 @@ body {
     animation: none;
   }
 }
+
+/* ───────────────────────── Trang đăng nhập: panel thương hiệu ───────────── */
+
+/*
+ * Nền của cột giới thiệu.
+ *
+ * Ba lớp, cố ý: một radial nhẹ dồn ánh nhìn về hệ sinh thái (dưới-giữa), một gradient dọc giữ chiều
+ * sâu, và grain 3% để mặt phẳng không "phẳng như gradient CSS". Không có gradient nhiều màu, không
+ * glow mạnh — spec cấm cả hai, và chúng cũng là thứ làm giao diện đọc ra là "AI generate".
+ */
+.login-brand-panel {
+  background-color: #103d2d;
+  background-image:
+    radial-gradient(ellipse 72% 64% at 50% 50%, #1b503c 0%, rgba(27, 80, 60, 0.35) 48%, transparent 78%),
+    linear-gradient(168deg, #12462f 0%, #103d2d 52%, #0c3325 100%);
+}
+
+/* Lưới nền kiến trúc nhẹ phủ toàn khung trái, mờ dần ra các góc */
+.login-brand-grid {
+  background-image:
+    linear-gradient(to right, rgba(159, 208, 174, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(159, 208, 174, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: center center;
+  -webkit-mask-image: radial-gradient(ellipse 76% 72% at 50% 50%, #000 30%, transparent 92%);
+  mask-image: radial-gradient(ellipse 76% 72% at 50% 50%, #000 30%, transparent 92%);
+}
+
+/* Vignette: tối bốn góc, giữ trung tâm sáng — tạo khung cho minh hoạ ở giữa */
+.login-brand-vignette {
+  background:
+    radial-gradient(ellipse 115% 95% at 50% 50%, transparent 52%, rgba(6, 30, 22, 0.56) 100%);
+}
+
+/*
+ * Grain: một lớp nhiễu rất nhẹ bằng SVG inline (không tốn request, không cần ảnh).
+ * `opacity: 0.035` là mức đủ để phá "mặt phẳng", dưới ngưỡng gây nhiễu khi đọc chữ.
+ */
+.login-brand-grain {
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='0.5'/></svg>");
+  background-repeat: repeat;
+  mix-blend-mode: soft-light;
+}

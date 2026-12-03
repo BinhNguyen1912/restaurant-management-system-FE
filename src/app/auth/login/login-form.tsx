@@ -32,9 +32,18 @@ import { Role } from '@/app/constants/type';
 import { useI18n } from '@/i18n/locale-provider';
 import { T } from '@/components/t';
 import styles from '@/components/login/login-visual.module.css';
-import LoginNetwork, {
-  LoginNetworkCompact,
-} from '@/components/login/login-network';
+import { RestaurantEcosystem } from '@/components/login/ecosystem/restaurant-ecosystem';
+import { ECOSYSTEM_MODULES } from '@/components/login/ecosystem/ecosystem-config';
+
+/**
+ * Bốn nghiệp vụ đại diện cho bản mobile.
+ *
+ * Vì sao không phải cả 8: trên 390px, một hệ sinh thái 8 hình + đường nối sẽ đẩy form xuống dưới màn
+ * hình đầu — spec nói rõ form là ưu tiên trên mobile. Một dải chữ gọn đủ nói "đây là hệ all-in-one"
+ * mà không bắt người dùng cuộn qua phần giới thiệu.
+ */
+/** Bốn nghiệp vụ đại diện hiện trên mobile, cùng bộ asset với desktop. */
+const MOBILE_MODULE_KEYS = ['ordering', 'reservation', 'payment', 'analytics'] as const;
 
 /**
  * Ô nhập có icon bên trái và (với mật khẩu) nút hiện/ẩn bên phải.
@@ -62,6 +71,31 @@ function FieldShell({
       </span>
       {children}
       {trailing}
+    </div>
+  );
+}
+
+/**
+ * Dải icon cho mobile.
+ *
+ * Vì sao không dùng cả hệ sinh thái: trên 390px, khung 900×620 co lại còn ~230px cao, hình và nhãn
+ * chồng nhau và đẩy form xuống dưới màn hình đầu. Một hàng icon cùng bộ asset giữ đúng nhận diện mà
+ * không cướp chỗ của form.
+ */
+function MobileEcosystemStrip() {
+  const modules = ECOSYSTEM_MODULES.filter((module) =>
+    (MOBILE_MODULE_KEYS as readonly string[]).includes(module.key),
+  );
+  return (
+    <div className="flex items-start justify-center gap-3.5 py-1">
+      {modules.map(({ key, Icon, label }) => (
+        <div key={key} className="flex flex-col items-center" aria-hidden>
+          <div className="grid h-10 w-10 place-items-center rounded-xl border border-[#9FD0AE]/25 bg-[#123f2e]/90 text-[#EAF3EC] shadow-md">
+            <Icon className="h-[18px] w-[18px] stroke-[1.85]" />
+          </div>
+          <span className="mt-1.5 text-center text-[10px] font-medium text-[#CBE0D2]">{label}</span>
+        </div>
+      ))}
     </div>
   );
 }
@@ -116,66 +150,23 @@ function Login() {
 
   return (
     <div className="grid min-h-[100svh] w-full grid-cols-1 font-primary lg:grid-cols-[54fr_46fr]">
-      {/* ── Trái (54%): thương hiệu + mạng lưới ─────────────────────────── */}
+      {/* ── Trái (54%): khối trung tâm + lưới đồ thị chức năng ───────────── */}
       <section
-        className="relative flex flex-col overflow-hidden bg-[#164b35] px-6 pb-6 pt-8 text-white lg:px-12 lg:pb-8 lg:pt-10"
-        style={{
-          backgroundImage:
-            'radial-gradient(circle at 68% 74%, #236749 0, transparent 36%), linear-gradient(145deg, #1c5b3d 0%, #12452f 100%)',
-        }}
+        className="login-brand-panel relative flex flex-col justify-center overflow-hidden px-6 py-6 text-[#F8F8F4] lg:px-10 lg:py-8"
       >
-        {/* Vòng trang trí: thuần CSS, không tốn thêm request */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -left-28 -top-36 h-[420px] w-[420px] rounded-full ring-1 ring-[#d0efcc]/10 [box-shadow:0_0_0_120px_rgba(215,244,207,.035)]"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -bottom-40 -right-32 h-[480px] w-[480px] rounded-full ring-1 ring-[#d0efcc]/10 [box-shadow:0_0_0_100px_rgba(215,244,207,.025)]"
-        />
+        <div aria-hidden className="login-brand-grid pointer-events-none absolute inset-0" />
+        <div aria-hidden className="login-brand-grain pointer-events-none absolute inset-0" />
+        <div aria-hidden className="login-brand-vignette pointer-events-none absolute inset-0" />
 
-        <div className="relative z-10">
-          <div className="flex items-center gap-3">
-            <span className="grid h-11 w-11 place-items-center rounded-[13px] border border-white/20 bg-[#f4cb91] text-[#174a32]">
-              <svg
-                viewBox="0 0 30 30"
-                fill="none"
-                className="h-7 w-7"
-                aria-hidden
-              >
-                <path
-                  d="M4 20h22M6 20c.5-6.5 3.8-10 9-10s8.5 3.5 9 10M15 10V7M11 6h8M6 24h18"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </span>
+        <div className="relative z-10 flex min-h-0 w-full flex-1 items-center justify-center">
+          <div className="hidden w-full items-center justify-center md:flex">
+            <RestaurantEcosystem className="eco-enter-soft" />
           </div>
 
-          <div className="mt-9 max-w-[680px] lg:mt-12">
-            <h1 className="mt-4 text-[clamp(2rem,3.4vw,3.9rem)] font-extrabold leading-[1.07] tracking-[-0.05em]">
-              <T>Mọi vận hành.</T>{' '}
-              <span className="text-[#f3c382]">
-                <T>Một trung tâm.</T>
-              </span>
-            </h1>
-            <p className="mt-4 max-w-[615px] text-sm leading-relaxed text-[#d5e5d5] lg:text-base">
-              <T>Dữ liệu từ bàn ăn đến sổ sách cùng chảy về một nơi.</T>
-            </p>
+          {/* Mobile: giữ thanh icon gọn để ưu tiên form đăng nhập */}
+          <div className="w-full md:hidden">
+            <MobileEcosystemStrip />
           </div>
-        </div>
-
-        {/*
-          Desktop/tablet: mạng lưới 3D. `mt-auto` đẩy minh hoạ xuống đáy cột: không có nó thì khung
-          760px cao để lại một khoảng trống lớn dưới mạng lưới, và mắt đọc ra là bố cục bị lỗi.
-          Cột phải có `justify-between` tương tự để hai bên cân nhau.
-        */}
-        <div className="relative z-10 mt-auto hidden md:block">
-          <LoginNetwork />
-        </div>
-        <div className="relative z-10 md:hidden">
-          <LoginNetworkCompact />
         </div>
       </section>
 

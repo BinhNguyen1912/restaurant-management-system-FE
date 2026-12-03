@@ -104,46 +104,43 @@ for (const roleName of ['ADMIN', 'STAFF']) {
   });
 }
 
-for (const scenario of ['WebGL1 only', 'renderer fails after WebGL2 probe']) {
-  test(`login stays usable with ${scenario}`, { timeout: 180000 }, async () => {
-    await browserPage(async (page) => {
-      await page.addInitScript((scenario) => {
-        window.__glCalls = [];
-        HTMLCanvasElement.prototype.getContext = function (kind, attributes) {
-          if (!['webgl2', 'webgl', 'experimental-webgl'].includes(kind)) return null;
-          window.__glCalls.push(kind);
-          if (scenario === 'WebGL1 only') return kind === 'webgl' ? {} : null;
-          if (attributes === undefined) return {}; // capability probes succeed, including StrictMode's retry
-          window.__rendererFailed = true;
-          throw new Error('Regression: decorative WebGL2 renderer failed');
-        };
-      }, scenario);
-      await hydrated(page, '/auth/login');
-      await page.waitForFunction(() => window.__glCalls?.length > 0);
-      await page.waitForLoadState('networkidle');
-      if (scenario === 'WebGL1 only') {
-        assert.deepEqual(await page.evaluate(() => [...new Set(window.__glCalls)]), ['webgl2'], 'Three r180 must not accept WebGL1');
-      } else {
-        await page.waitForFunction(() => window.__rendererFailed === true);
-        await page.waitForFunction(() => !document.querySelector('canvas'));
-      }
-      assert.equal(await page.locator('[role="img"]').count() >= 8, true, 'DOM illustration must survive');
-      await page.locator('input[name="email"]').fill('still-usable@example.com');
-      await page.locator('input[name="password"]').fill('usable-password');
-      await page.getByRole('button', { name: 'Hiện mật khẩu', exact: true }).click();
-      assert.equal(await page.locator('input[name="password"]').getAttribute('type'), 'text');
-      let submitted = false;
-      await page.route('**/api/auth/login', (route) => {
-        submitted = true;
-        return route.fulfill({ status: 400, json: { message: 'Regression mock: login reached' } });
-      });
-      const response = page.waitForResponse('**/api/auth/login');
-      await page.locator('button[type="submit"]').click();
-      await response;
-      assert.equal(submitted, true, 'form must still submit after decorative failure');
+/*
+ * Không còn cảnh WebGL ở trang đăng nhập.
+ *
+ * Hệ sinh thái mới là SVG thuần (isometric), nên câu hỏi "máy không có WebGL2 thì sao" không còn tồn
+ * tại — nhưng điều quan trọng mà test cũ bảo vệ thì vẫn phải giữ: minh hoạ không được làm hỏng form.
+ * Test dưới kiểm đúng điều đó: chặn tạo canvas/WebGL, xác nhận trang vẫn dựng, minh hoạ vẫn có, và
+ * form vẫn gửi được.
+ */
+test('login is fully usable with WebGL blocked entirely', { timeout: 180000 }, async () => {
+  await browserPage(async (page) => {
+    await page.addInitScript(() => {
+      HTMLCanvasElement.prototype.getContext = () => null;
     });
+    await hydrated(page, '/auth/login');
+
+    assert.ok(
+      (await page.locator('svg[role="img"]').count()) >= 8,
+      'hệ sinh thái phải hiện dù WebGL bị chặn hoàn toàn',
+    );
+    assert.equal(await page.locator('canvas').count(), 0, 'trang đăng nhập không được phụ thuộc canvas');
+
+    await page.locator('input[name="email"]').fill('still-usable@example.com');
+    await page.locator('input[name="password"]').fill('usable-password');
+    await page.getByRole('button', { name: 'Hiện mật khẩu', exact: true }).click();
+    assert.equal(await page.locator('input[name="password"]').getAttribute('type'), 'text');
+
+    let submitted = false;
+    await page.route('**/api/auth/login', (route) => {
+      submitted = true;
+      return route.fulfill({ status: 400, json: { message: 'Regression mock: login reached' } });
+    });
+    const response = page.waitForResponse('**/api/auth/login');
+    await page.locator('button[type="submit"]').click();
+    await response;
+    assert.equal(submitted, true, 'form vẫn phải gửi được khi không có WebGL');
   });
-}
+});
 
 test('login input labels focus their inputs and validation messages remain associated', { timeout: 180000 }, async () => {
   await browserPage(async (page) => {
