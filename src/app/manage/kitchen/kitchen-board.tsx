@@ -167,6 +167,16 @@ export default function KitchenBoard({
       setItems((previous) => previous.map((row) => (row.id === item.id ? item : row)));
     };
 
+    /**
+     * Đơn vừa được thu tiền: snapshot loại PAID/COMPLETED/CANCELLED khỏi bảng bếp, nên thẻ phải
+     * biến mất ngay. Không xoá cục bộ theo `itemId`: một đơn có nhiều dòng món và bảng bếp nhóm theo
+     * đơn — tải lại snapshot là cách duy nhất không để sót dòng nào.
+     */
+    const onSettled = (payload: { orderIds?: number[] }) => {
+      if (!Array.isArray(payload?.orderIds) || payload.orderIds.length === 0) return;
+      void refetchRef.current();
+    };
+
     const onVoided = (payload: { itemId?: number }) => {
       if (!payload?.itemId) return;
       setItems((previous) => previous.filter((row) => row.id !== payload.itemId));
@@ -177,6 +187,7 @@ export default function KitchenBoard({
     socket.on('kitchen-items-sent', onSent);
     socket.on('kitchen-item-status', onStatus);
     socket.on('kitchen-item-voided', onVoided);
+    socket.on('order-status-updated', onSettled);
 
     setConnected(socket.connected);
     if (socket.connected) join();
@@ -187,6 +198,7 @@ export default function KitchenBoard({
       socket.off('kitchen-items-sent', onSent);
       socket.off('kitchen-item-status', onStatus);
       socket.off('kitchen-item-voided', onVoided);
+      socket.off('order-status-updated', onSettled);
     };
   }, [socket, roomId]);
 

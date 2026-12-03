@@ -24,6 +24,12 @@ export const OrderSchema = z.object({
     OrderStatus.CONFIRMED,
     OrderStatus.PREPARING,
     OrderStatus.READY,
+    /**
+     * `PAID` là trạng thái THẬT sau khi thu tiền mặt (BE ghi đúng giá trị này). Thiếu ở đây thì
+     * schema không khớp dữ liệu thật, và mọi chỗ rẽ nhánh theo `PAID` (tổng đã trả, ẩn nút thanh
+     * toán) trở thành mã chết.
+     */
+    OrderStatus.PAID,
   ]),
   voucherSnapshotId: z.number().nullable(),
   // Tiền trên đơn (Decimal ở DB, API trả number) — dùng để hiện breakdown
@@ -67,6 +73,7 @@ export const OrderQuerySchema = z.object({
       OrderStatus.COMPLETED,
       OrderStatus.CANCELLED,
       OrderStatus.READY,
+      OrderStatus.PAID,
     ])
     .optional(),
   type: z

@@ -55,7 +55,7 @@ export default function DropdownAvatar() {
               alt={account?.name}
             />
             <AvatarFallback>
-              {account?.name.slice(0, 2).toUpperCase()}
+              {account?.name?.slice(0, 2).toUpperCase() ?? '?'}
             </AvatarFallback>
           </Avatar>
         </Button>

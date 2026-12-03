@@ -104,7 +104,14 @@ export default function OrderList() {
             },
           };
         }
-        if (order.status === OrderStatus.COMPLETED) {
+        /**
+         * `PAID` phải tính là đã trả.
+         *
+         * Thu tiền mặt ghi `Order.status = PAID` (chỉ `COMPLETED` xuất hiện khi đơn được đóng
+         * nghiệp vụ sau đó), nên trước đây khách vừa trả tiền vẫn thấy số tiền nằm ở "chờ trả" và
+         * hoang mang bấm trả lần nữa.
+         */
+        if (order.status === OrderStatus.PAID || order.status === OrderStatus.COMPLETED) {
           return {
             ...result,
             paid: {
@@ -134,76 +141,44 @@ export default function OrderList() {
   console.log('paid:', paid);
 
   useEffect(() => {
-    if (!socket) {
-      console.log('🔌 Guest socket not available');
-      return;
-    }
+    if (!socket) return;
 
-    function onConnect() {
-      console.log(
-        '🎧 Guest socket connected, setting up order-status-updated listener...',
-      );
-
-      function onOrderStatusUpdated(data: any) {
-        console.log(' Guest received order status update:', data);
-
-        // Check if this is a payment success event
-        if (data?.message?.toLowerCase().includes('thanh toán')) {
-          toast.success(
-            data.message || 'Đơn hàng của bạn đã được thanh toán thành công!',
-            {
-              hideProgressBar: true,
-              autoClose: 3000,
-            },
-          );
-        } else if (data?.kitchenStatus) {
-          // Bếp vừa đổi trạng thái MỘT MÓN — thông điệp đã dựng sẵn ở BE, nói đúng món nào.
-          toast.info(data.message || t('Bếp vừa cập nhật món của bạn'), {
-            hideProgressBar: true,
-            autoClose: 3000,
-          });
-        } else {
-          toast.success(
-            `Đơn hàng của bạn đã được cập nhật sang "trạng thái ${getVietnameseOrderStatus(data?.order?.status) || 'Chờ xử lý'}"`,
-            {
-              hideProgressBar: true,
-              autoClose: 3000,
-            },
-          );
-        }
-
-        refetch();
+    /**
+     * Đăng ký listener MỘT LẦN, không phải trong `onConnect`.
+     *
+     * Bản cũ đăng ký trong `onConnect` rồi trả cleanup từ đó; khi `connect` phát sau khi effect đã
+     * chạy, giá trị cleanup đó bị bỏ, nên mỗi lần nối lại lại có thêm một listener — toast hiện 2,
+     * 3 lần cho cùng một sự kiện. Socket.IO giữ listener qua các lần nối lại, nên gắn ở đây là đủ.
+     */
+    function onOrderStatusUpdated(data: any) {
+      if (data?.kitchenStatus) {
+        // Bếp vừa đổi trạng thái MỘT MÓN — thông điệp đã dựng sẵn ở BE, nói đúng món nào.
+        toast.info(data.message || t('Bếp vừa cập nhật món của bạn'), {
+          hideProgressBar: true,
+          autoClose: 3000,
+        });
+      } else if (data?.message?.toLowerCase().includes('thanh toán')) {
+        toast.success(
+          data.message || 'Đơn hàng của bạn đã được thanh toán thành công!',
+          { hideProgressBar: true, autoClose: 3000 },
+        );
+      } else {
+        toast.success(
+          `Đơn hàng của bạn đã được cập nhật sang "trạng thái ${getVietnameseOrderStatus(data?.order?.status) || 'Chờ xử lý'}"`,
+          { hideProgressBar: true, autoClose: 3000 },
+        );
       }
-
-      socket?.on('order-status-updated', onOrderStatusUpdated);
-      socket?.on('update-order', onOrderStatusUpdated);
-
-      // Cleanup function
-      return () => {
-        socket?.off('order-status-updated', onOrderStatusUpdated);
-        socket?.off('update-order', onOrderStatusUpdated);
-      };
+      refetch();
     }
 
-    function onDisconnect() {
-      console.log('🔌 Guest socket disconnected');
-    }
-
-    // Nếu socket đã kết nối, setup listener ngay
-    if (socket.connected) {
-      const cleanup = onConnect();
-      return cleanup;
-    }
-
-    // Nếu chưa kết nối, đợi sự kiện connect
-    socket.on('connect', onConnect);
-    socket.on('disconnect', onDisconnect);
+    socket.on('order-status-updated', onOrderStatusUpdated);
+    socket.on('update-order', onOrderStatusUpdated);
 
     return () => {
-      socket.off('connect', onConnect);
-      socket.off('disconnect', onDisconnect);
+      socket.off('order-status-updated', onOrderStatusUpdated);
+      socket.off('update-order', onOrderStatusUpdated);
     };
-  }, [socket, refetch]);
+  }, [socket, refetch, t]);
 
   const handleCallStaff = async () => {
     if (!mounted || !guestInfo?.tableNodeId || !guestInfo?.tableName) {

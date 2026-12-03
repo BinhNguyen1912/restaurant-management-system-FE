@@ -161,7 +161,14 @@ export default function OrderTable() {
 
   // Socket effects for new orders
   useEffect(() => {
-    if (!socket?.connected) return;
+    /**
+     * KHÔNG chặn theo `socket.connected` ở đây.
+     *
+     * Đăng nhập mới/ mất mạng rồi nối lại thì socket đã có nhưng chưa `connected`; kiểm tra rồi
+     * `return` là đăng ký listener không bao giờ được gắn, và trang đơn đứng im cho tới khi tải lại.
+     * `socket.on` gắn được cả khi chưa nối — sự kiện đến sau khi nối lại vẫn tới đúng handler.
+     */
+    if (!socket) return;
 
     function onNewOrder(data: any) {
       // Kiểm tra data có tồn tại không
@@ -231,12 +238,7 @@ export default function OrderTable() {
 
   // Listen for order status updates
   useEffect(() => {
-    if (!socket?.connected) {
-      console.log(
-        '🔌 Socket not connected, skipping order-status-updated listener',
-      );
-      return;
-    }
+    if (!socket) return;
 
     console.log('🎧 Setting up order-status-updated listener...');
 
@@ -265,6 +267,15 @@ export default function OrderTable() {
         );
       }
 
+      /**
+       * Thu tiền xong, BE phát `{ branchId, orderIds, status: 'PAID' }` cho room chi nhánh (không
+       * kèm nội dung đơn). Tải lại danh sách là cách duy nhất đúng: số tiền, trạng thái và các
+       * cột khác đến từ một nguồn, không phải đồng bộ từng trường bằng tay rồi lệch.
+       */
+      if (Array.isArray(data?.orderIds) && data.orderIds.length > 0) {
+        void fetchOrderList();
+      }
+
       // Refetch tableNode để cập nhật số người
       console.log('🔄 Refetching tableNode...');
       tableListQuery.refetch();
@@ -281,10 +292,7 @@ export default function OrderTable() {
 
   // Listen for payment success
   useEffect(() => {
-    if (!socket?.connected) {
-      console.log('🔌 Socket not connected, skipping payment-success listener');
-      return;
-    }
+    if (!socket) return;
 
     function onPaymentSuccess(data: any) {
       const orderCount = Array.isArray(data)

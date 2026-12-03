@@ -87,6 +87,8 @@ export const guestOrderSchema = z.object({
     OrderStatus.READY,
     OrderStatus.COMPLETED,
     OrderStatus.CANCELLED,
+    /** Đơn đã thu tiền mặt — thiếu giá trị này thì schema không khớp dữ liệu thật của khách. */
+    OrderStatus.PAID,
   ]),
   voucherSnapshotId: z.number().nullable(),
   // Tiền trên đơn — dùng để hiện breakdown (Tạm tính/Phí/VAT/Tổng)

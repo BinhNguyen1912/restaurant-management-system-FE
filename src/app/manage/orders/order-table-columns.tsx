@@ -48,6 +48,24 @@ import { tr } from '@/i18n/tr';
 type OrderItem = OrdersListResType['data'][0];
 const orderTableColumns: ColumnDef<OrderItem>[] = [
   {
+    /**
+     * Mã đơn — cột nhận diện để đọc/nói chuyện với nhau ("đơn #123"), và là chỗ bám mắt khi cuộn
+     * ngang bảng trên màn hẹp. Dùng `id` thật của bản ghi, không sinh mã trang trí.
+     */
+    accessorKey: 'id',
+    header: 'Mã đơn',
+    cell: ({ row }) => (
+      <span className="font-mono text-xs font-semibold tabular-nums">
+        #{row.original.id}
+      </span>
+    ),
+    filterFn: (row, columnId, filterValue: string) => {
+      if (!filterValue) return true;
+      return String(row.getValue(columnId)).includes(String(filterValue).replace('#', ''));
+    },
+    enableHiding: false,
+  },
+  {
     accessorKey: 'tableNodeId',
     header: 'Bàn',
     cell: ({ row }) => <div>{row.getValue('tableNodeId')}</div>,
@@ -245,7 +263,15 @@ const orderTableColumns: ColumnDef<OrderItem>[] = [
             <SelectValue placeholder="Theme" />
           </SelectTrigger>
           <SelectContent>
-            {OrderStatusValues.map((status) => (
+            {/*
+             * Không mời người dùng chọn `PAID`/`COMPLETED`: BE từ chối cả hai
+             * (`Error.OrderStatusChangedOnlyByPayment`, shared-orders.repo.ts) vì chúng chỉ được đặt
+             * qua luồng thanh toán. Liệt kê ở đây chỉ tạo ra một lựa chọn bấm vào là lỗi.
+             */}
+            {OrderStatusValues.filter(
+              (status) =>
+                status !== OrderStatus.PAID && status !== OrderStatus.COMPLETED,
+            ).map((status) => (
               <SelectItem key={status} value={status}>
                 {getVietnameseOrderStatus(status)}
               </SelectItem>
