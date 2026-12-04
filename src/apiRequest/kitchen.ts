@@ -67,4 +67,17 @@ export const kitchenApiRequest = {
         body,
       ),
     ),
+  /**
+   * "Đã lên món": phục vụ bưng món ra bàn → đơn `COMPLETED`.
+   *
+   * Tách khỏi `updateStatus('READY')`: bếp báo món xong, phục vụ báo món đã tới bàn. Trả về
+   * `orderStatus` để màn hình biết đơn có thật sự chốt được hay còn món chưa xong.
+   */
+  serve: async (orderId: number) =>
+    unwrapData(
+      await http.post<{
+        message: string;
+        data: { orderId: number; orderStatus: string | null; items: KitchenItemType[] };
+      }>(`${prefix}/orders/${orderId}/serve`, {}),
+    ),
 };

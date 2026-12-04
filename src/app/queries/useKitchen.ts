@@ -57,3 +57,20 @@ export const useSendToKitchen = () => {
     },
   });
 };
+
+/**
+ * "Đã lên món" → đơn `COMPLETED`.
+ *
+ * Invalidate cả `orders` và chi tiết đơn: panel Orders đang mở phải thấy đơn hoàn tất ngay, không
+ * chờ lần tải lại sau. Bảng bếp cũng vậy — thẻ rời cột "Xong" vì đơn đã đóng.
+ */
+export const useServeOrder = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (orderId: number) => kitchenApiRequest.serve(orderId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: KITCHEN_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: ['orders'] });
+    },
+  });
+};

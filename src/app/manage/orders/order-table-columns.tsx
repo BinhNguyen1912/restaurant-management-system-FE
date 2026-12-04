@@ -5,13 +5,6 @@ import { DotsHorizontalIcon } from '@radix-ui/react-icons';
 import { ColumnDef } from '@tanstack/react-table';
 import { Button } from '@/components/ui/button';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -35,6 +28,22 @@ import {
 } from '@/components/ui/popover';
 import { OrderTableContext } from '@/app/manage/orders/order-table';
 import OrderGuestDetail from '@/app/manage/orders/order-guest-detail';
+
+/**
+ * Nhãn + màu cho trạng thái đơn.
+ *
+ * `READY` đọc ra "Sẵn sàng lên món" chứ không phải "Sẵn sàng": đây là thứ người phục vụ phải nhìn
+ * để biết có món đang chờ bưng, và nó chỉ xuất hiện khi MỌI món của đơn đã nấu xong.
+ */
+const ORDER_STATUS_BADGE: Record<string, { label: string; className: string }> = {
+  PENDING: { label: 'Chờ xác nhận', className: 'border-amber-300 bg-amber-50 text-amber-800' },
+  CONFIRMED: { label: 'Đã xác nhận', className: 'border-sky-300 bg-sky-50 text-sky-800' },
+  PREPARING: { label: 'Đang chuẩn bị', className: 'border-orange-300 bg-orange-50 text-orange-800' },
+  READY: { label: 'Sẵn sàng lên món', className: 'border-emerald-300 bg-emerald-50 text-emerald-800' },
+  COMPLETED: { label: 'Hoàn tất', className: 'border-slate-300 bg-slate-50 text-slate-700' },
+  PAID: { label: 'Đã thanh toán', className: 'border-emerald-400 bg-emerald-100 text-emerald-900' },
+  CANCELLED: { label: 'Đã huỷ', className: 'border-rose-300 bg-rose-50 text-rose-800' },
+};
 import {
   OrderStatus,
   OrderStatusValues,
@@ -236,48 +245,27 @@ const orderTableColumns: ColumnDef<OrderItem>[] = [
     accessorKey: 'status',
     header: 'Trạng thái',
     cell: function Cell({ row }) {
-      const { changeStatus } = useContext(OrderTableContext);
-      const firstItem = row.original.items?.[0];
-      const changeOrderStatus = async (
-        status: (typeof OrderStatusValues)[number],
-      ) => {
-        // Đơn không còn dòng món (món đã bị xoá hết) thì không có gì để đổi trạng thái; trước
-        // đây đọc thẳng `items[0]` nên bấm vào là ném lỗi.
-        if (!firstItem) return;
-        changeStatus({
-          orderId: row.original.id,
-          dishId: firstItem.skuId,
-          status: status,
-          quantity: firstItem.quantity,
-        });
-      };
+      /*
+       * Trạng thái đơn KHÔNG còn là ô chọn tự do.
+       *
+       * Trước đây đây là một `<Select>` liệt kê PENDING/CONFIRMED/PREPARING/READY, và chọn một
+       * bước bị nhảy cóc (ví dụ đơn PENDING → READY, hoặc đơn đã COMPLETED → PREPARING) làm BE trả
+       * `Error.InvalidStatusTransition` — đúng lỗi người dùng gặp. Bảng chuyển trạng thái không cho
+       * nhảy cóc vì lý do thật: `READY` nghĩa là "mọi món đã nấu xong", không phải một nhãn ai đó
+       * dán lên đơn.
+       *
+       * Giờ trạng thái do MÓN quyết định (bếp bấm đang làm / xong), và bước cuối do nút "Đã lên
+       * món" trong màn hình bếp chốt thành `COMPLETED`. Ở đây chỉ đọc trạng thái ra.
+       *
+       * Ngoại lệ duy nhất còn lại là HUỶ ĐƠN — thao tác có lý do bắt buộc và có hoàn tiền, nằm ở
+       * menu hành động của dòng, không phải trong ô này.
+       */
+      const current = String(row.getValue('status')) as keyof typeof ORDER_STATUS_BADGE;
+      const badge = ORDER_STATUS_BADGE[current] ?? { label: current, className: 'border-slate-300 text-slate-700' };
       return (
-        <Select
-          onValueChange={(value: (typeof OrderStatusValues)[number]) => {
-            changeOrderStatus(value);
-          }}
-          defaultValue={OrderStatus.PENDING}
-          value={row.getValue('status')}
-        >
-          <SelectTrigger className="w-[140px]">
-            <SelectValue placeholder="Theme" />
-          </SelectTrigger>
-          <SelectContent>
-            {/*
-             * Không mời người dùng chọn `PAID`/`COMPLETED`: BE từ chối cả hai
-             * (`Error.OrderStatusChangedOnlyByPayment`, shared-orders.repo.ts) vì chúng chỉ được đặt
-             * qua luồng thanh toán. Liệt kê ở đây chỉ tạo ra một lựa chọn bấm vào là lỗi.
-             */}
-            {OrderStatusValues.filter(
-              (status) =>
-                status !== OrderStatus.PAID && status !== OrderStatus.COMPLETED,
-            ).map((status) => (
-              <SelectItem key={status} value={status}>
-                {getVietnameseOrderStatus(status)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <Badge variant="outline" className={badge.className} data-testid={`order-status-${row.original.id}`}>
+          {badge.label}
+        </Badge>
       );
     },
   },

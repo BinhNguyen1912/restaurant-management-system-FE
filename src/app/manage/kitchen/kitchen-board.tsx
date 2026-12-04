@@ -20,7 +20,7 @@ import { Button } from '@/components/ui/button';
 import { Loading, Skeleton } from '@/components/ui/skeleton';
 import { useI18n } from '@/i18n/locale-provider';
 import { getApiErrorMessage } from '@/lib/api-error';
-import { useGetKitchenSnapshot, useUpdateKitchenItemStatus } from '@/app/queries/useKitchen';
+import { useGetKitchenSnapshot, useServeOrder, useUpdateKitchenItemStatus } from '@/app/queries/useKitchen';
 import { printKitchenCard } from '@/app/manage/orders/kitchen-ticket';
 
 type ColumnKey = 'PENDING' | 'COOKING' | 'READY';
@@ -104,6 +104,7 @@ export default function KitchenBoard({
   const socket = useAppStore((state) => state.socket);
   const snapshot = useGetKitchenSnapshot(branchId);
   const updateStatus = useUpdateKitchenItemStatus();
+  const serveMutation = useServeOrder();
 
   const data = snapshot.data;
   const [items, setItems] = useState<KitchenItemType[]>([]);
@@ -228,6 +229,28 @@ export default function KitchenBoard({
     try {
       for (const item of targets) {
         await updateStatus.mutateAsync({ itemId: item.id, status });
+      }
+    } catch (error) {
+      toast.error(getApiErrorMessage(error));
+    } finally {
+      setBusyOrderId(null);
+    }
+  };
+
+  /**
+   * "Đã lên món": phục vụ bưng ra bàn → đơn `COMPLETED`.
+   *
+   * BE chỉ chốt khi MỌI món của đơn đã `READY`; nếu còn món đang làm thì trả `orderStatus: null` và
+   * ở đây báo cho người dùng biết chứ không nói "đã hoàn tất".
+   */
+  const serve = async (card: KitchenCard) => {
+    setBusyOrderId(card.orderId);
+    try {
+      const result = await serveMutation.mutateAsync(card.orderId);
+      if (result.orderStatus) {
+        toast.success(t('Đã lên món, đơn hoàn tất'));
+      } else {
+        toast.warning(t('Còn món chưa xong — chưa chốt được đơn'));
       }
     } catch (error) {
       toast.error(getApiErrorMessage(error));
@@ -429,7 +452,16 @@ export default function KitchenBoard({
                           </Button>
                         )}
                         {card.column === 'READY' && (
-                          <span className="flex-1 text-xs text-muted-foreground">{t('Chờ phục vụ bưng ra')}</span>
+                          <Button
+                            size="sm"
+                            className="flex-1"
+                            data-testid={`kitchen-order-served-${card.orderId}`}
+                            disabled={busy || serveMutation.isPending}
+                            onClick={() => void serve(card)}
+                          >
+                            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+                            <span className="ml-1">{t('Đã lên món')}</span>
+                          </Button>
                         )}
                         <Button
                           size="sm"
