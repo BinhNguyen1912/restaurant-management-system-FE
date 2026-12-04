@@ -162,7 +162,15 @@ export default function DashboardMain() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-2">
+      {/*
+        Thanh lọc ngày: canh ĐÁY (`items-end`) và mọi điều khiển cao đúng 40px.
+
+        Trước đây thanh này là `flex-wrap gap-2` không canh gì, nên mỗi điều khiển tự quyết chiều
+        cao: "Khoảng nhanh" có nhãn phía trên (cao 60px), các ô ngày có nhãn ngang, còn Reset chỉ cao
+        40px. Kết quả là Reset trôi lên ngang hàng với nhãn, ba độ cao khác nhau — đúng kiểu "cái
+        trên cái thấp".
+      */}
+      <div className="flex flex-wrap items-end gap-2">
         <DateRangePresetSelect
           value={preset}
           onChange={(range, next) => {
@@ -172,13 +180,13 @@ export default function DashboardMain() {
             setPreset(next);
           }}
         />
-        <div className="flex items-center">
+        <div className="flex items-center gap-2">
           <NewOrderSound hasNewOrder={hasNewOrder} />
-          <span className="mr-2">{t("Từ")}</span>
+          <span className="text-sm">{t("Từ")}</span>
           <Input
             type="datetime-local"
             placeholder={t("Từ ngày")}
-            className="text-sm"
+            className="h-10 text-sm"
             value={format(fromDate, 'yyyy-MM-dd HH:mm').replace(' ', 'T')}
             onChange={(event) => {
               setFromDate(new Date(event.target.value));
@@ -186,11 +194,12 @@ export default function DashboardMain() {
             }}
           />
         </div>
-        <div className="flex items-center">
-          <span className="mr-2">{t("Đến")}</span>
+        <div className="flex items-center gap-2">
+          <span className="text-sm">{t("Đến")}</span>
           <Input
             type="datetime-local"
             placeholder={t("Đến ngày")}
+            className="h-10 text-sm"
             value={format(toDate, 'yyyy-MM-dd HH:mm').replace(' ', 'T')}
             onChange={(event) => {
               setToDate(new Date(event.target.value));
@@ -198,7 +207,7 @@ export default function DashboardMain() {
             }}
           />
         </div>
-        <Button className="" variant={'outline'} onClick={resetDateFilter}>
+        <Button className="h-10" variant={'outline'} onClick={resetDateFilter}>
           Reset
         </Button>
       </div>

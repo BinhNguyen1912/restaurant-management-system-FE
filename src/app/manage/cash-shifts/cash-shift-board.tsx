@@ -309,7 +309,7 @@ export default function CashShiftBoard() {
                     <Label htmlFor="movement-type">{t("Loại")}</Label>
                     <select
                       id="movement-type"
-                      className="h-9 rounded-md border bg-background px-2 text-sm"
+                      className="h-10 rounded-md border border-input bg-background px-2 text-sm"
                       value={movementType}
                       onChange={(event) =>
                         setMovementType(event.target.value as 'IN' | 'OUT')

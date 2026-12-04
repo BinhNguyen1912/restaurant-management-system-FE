@@ -26,6 +26,11 @@ import { useI18n } from '@/i18n/locale-provider'
  *
  * Component chỉ **báo** khoảng ngày đã chọn — người gọi tự giữ `fromDate`/`toDate`. Nhờ vậy sửa tay
  * một trong hai ngày vẫn được (ô chọn trở về trạng thái "tuỳ chọn" thay vì ghi đè lên).
+ *
+ * Bọc trong `flex flex-col justify-end` thay vì `grid gap-1`: nhãn nằm TRÊN ô chọn, nên khối này cao
+ * hơn một hàng điều khiển. Canh đáy thì ô chọn luôn thẳng hàng với các ô ngày bên cạnh, bất kể nhãn
+ * của chúng có hay không — trước đây khối này và nút Reset lệch nhau 20px, đúng kiểu "cái trên cái
+ * thấp".
  */
 export default function DateRangePresetSelect({
   value,
@@ -40,8 +45,8 @@ export default function DateRangePresetSelect({
   const { t } = useI18n()
 
   return (
-    <div className={`grid gap-1 ${className ?? ''}`}>
-      <span className="text-xs font-medium text-muted-foreground">
+    <div className={`flex flex-col justify-end ${className ?? ''}`} data-testid="date-preset-select">
+      <span className="mb-1 block text-xs font-medium leading-4 text-muted-foreground">
         {t('Khoảng nhanh')}
       </span>
       <Select
@@ -51,7 +56,7 @@ export default function DateRangePresetSelect({
           onChange({ from: toIsoDay(range.from), to: toIsoDay(range.to) }, preset as DatePreset)
         }}
       >
-        <SelectTrigger className="w-[210px]" aria-label={t('Chọn khoảng thời gian nhanh')}>
+        <SelectTrigger className="h-10 w-[210px]" aria-label={t('Chọn khoảng thời gian nhanh')}>
           <CalendarDays className="mr-1 size-4 shrink-0" aria-hidden />
           <SelectValue placeholder={t('Chọn khoảng')} />
         </SelectTrigger>

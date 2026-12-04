@@ -331,7 +331,7 @@ export default function LedgerJournal() {
               <Label htmlFor="refType">{t("Loại nghiệp vụ")}</Label>
               <select
                 id="refType"
-                className="h-9 rounded-md border bg-background px-2 text-sm"
+                className="h-10 rounded-md border border-input bg-background px-2 text-sm"
                 value={refType}
                 onChange={(event) => {
                   setRefType(event.target.value as '' | LedgerRefTypeValue);

@@ -58,7 +58,12 @@ export default function CashBookPanel() {
 
   return (
     <div className="grid gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      {/*
+        `items-end` chứ không `items-center`: hàng này có cả khối "Khoảng nhanh" (nhãn phía trên)
+        và các nút tab cao 32px. Canh giữa thì ô chọn trôi xuống 10px so với tab — đúng bằng lệch tâm
+        đo được. Canh đáy thì mép dưới của mọi thứ thẳng nhau.
+      */}
+      <div className="flex flex-wrap items-end justify-between gap-2">
         <DateRangePresetSelect
           value={preset}
           onChange={(range, next) => {
@@ -78,7 +83,8 @@ export default function CashBookPanel() {
                 aria-pressed={active}
                 onClick={() => setTab(item.key)}
                 className={cn(
-                  'flex items-center gap-2 rounded-md px-3 py-1.5 text-sm transition-colors',
+                  /* `h-8` để khối tab cao đúng 40px (= 2×4px đệm + 32px), bằng ô chọn bên cạnh. */
+                  'flex h-8 items-center gap-2 rounded-md px-3 text-sm transition-colors',
                   active ? 'bg-background font-medium shadow-sm' : 'text-muted-foreground hover:text-foreground',
                 )}
               >
@@ -91,7 +97,7 @@ export default function CashBookPanel() {
 
         {branches.length > 1 && (
           <select
-            className="h-9 rounded-md border bg-background px-2 text-sm"
+            className="h-10 rounded-md border border-input bg-background px-2 text-sm"
             value={branchId ?? ''}
             onChange={(event) => setBranchId(event.target.value ? Number(event.target.value) : undefined)}
           >
