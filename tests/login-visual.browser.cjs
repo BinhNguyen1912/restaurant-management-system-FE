@@ -47,12 +47,15 @@ for (const mode of ['immediately', 'no WebGL', 'reduced motion']) {
      * Chuyển động đặc trưng của sơ đồ là VÀNH QUAY (`[data-testid="login-ring"]`), không phải lớp
      * `.eco-float` cũ (lớp này đã bị xoá cùng bản thiết kế trước, nên các test cũ đỏ oan).
      */
-    // `transitionProperty` vẫn là 'transform' ở mọi chế độ; cái phải bằng 0 khi giảm chuyển động là
-    // THỜI GIAN. Kiểm đúng đại lượng đó thay vì tên thuộc tính.
+    // `transitionProperty` vẫn là 'transform' ở mọi chế độ; cái cần kiểm là THỜI GIAN.
     const ringDuration = () => artwork.locator('[data-testid="login-ring"]').evaluate((el) => getComputedStyle(el).transitionDuration);
 
     if (mode === 'reduced motion') {
-      assert.equal(await ringDuration(), '0s', 'giảm chuyển động phải tắt chuyển động của vành');
+      /*
+       * Giảm chuyển động VẪN giữ vòng quay: đó là chuyển động một trục, đều, không lặp-ngắt, và là thứ
+       * duy nhất giải thích việc banner lần lượt đổi theo từng icon. Cái phải tắt là rung/phóng to/hạt.
+       */
+      assert.notEqual(await ringDuration(), '0s', 'giảm chuyển động vẫn phải giữ vòng quay');
       const activeAnim = await page.locator('.eco-module[data-active="true"]').first()
         .evaluate((el) => getComputedStyle(el).animationName)
         .catch(() => 'none');

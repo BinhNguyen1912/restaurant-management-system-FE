@@ -125,9 +125,17 @@ function Login() {
   return (
     <div className="grid min-h-[100svh] w-full grid-cols-1 font-primary lg:h-[100svh] lg:grid-cols-[54fr_46fr] lg:overflow-hidden">
       {/* ── Trái (54%): khối trung tâm + lưới đồ thị chức năng ───────────── */}
+      {/*
+        Ngưỡng là `lg` (1024px), KHÔNG phải `md` (768px).
+
+        Lưới 2 cột chỉ bật từ `lg`, nên nếu panel này hiện từ `md` thì trong khoảng 768–1023px nó vẫn
+        chiếm chỗ nhưng nằm CHỒNG lên form trong một cột duy nhất: sơ đồ 660px đẩy form xuống y=684 và
+        trang cao 1502px, phải cuộn. Đúng lỗi "deploy bị lệch tùm lum" trên laptop hẹp / khi zoom.
+        Panel và lưới phải đổi bố cục cùng một ngưỡng.
+      */}
       <section
         data-testid="login-brand-panel"
-        className="login-brand-panel relative hidden flex-col justify-center overflow-hidden px-3 py-3 text-[#F8F8F4] md:flex lg:px-4 lg:py-4"
+        className="login-brand-panel relative hidden flex-col justify-center overflow-hidden px-3 py-3 text-[#F8F8F4] lg:flex lg:px-4 lg:py-4"
       >
         <div aria-hidden className="login-brand-grid pointer-events-none absolute inset-0" />
         <div aria-hidden className="login-brand-grain pointer-events-none absolute inset-0" />
@@ -149,16 +157,23 @@ function Login() {
 
       {/* ── Phải (46%): form ────────────────────────────────────────────── */}
       {/*
-        Padding TRÊN = DƯỚI, nhưng cả hai đủ lớn để chứa hàng ngôn ngữ.
+        Padding TRÊN = DƯỚI để canh giữa vẫn đúng. 24px ở mobile, 48px từ `lg`.
+
+        Con số này bị chặn từ hai phía và đều đã kiểm:
+        - Mobile phải 24px: cột cao ~700px, 2×48px đệm đẩy trang lên 856px trong màn 844px (phải cuộn).
+        - `lg` phải 48px, không phải 56px: cột hai bên cao đúng `100svh` và `overflow-hidden`, nên nội dung
+          form cao 813px trong panel 768px bị CẮT ở đáy. 48px + các khoảng cách gọn hơn (mô tả/demo/chân
+          trang) đưa tổng về 761px, vừa khít laptop 768px và 720p.
+        - Không nhỏ hơn 48px được: hàng ngôn ngữ `absolute` ở `top-6` (24px) cao 16px, kết thúc ở y=40,
+          nên nội dung phải bắt đầu từ 48px mới có khe rõ ràng.
 
         Hàng ngôn ngữ là `absolute` nên không chiếm chỗ trong luồng — nhưng nó VẪN chiếm chỗ trên màn
-        hình. Đệm 24px (py-6) không đủ: nội dung form (cao hơn sau khi phóng to) bắt đầu ở y=32 và hàng
-        ngôn ngữ kết thúc ở y=40, tức là chồng lên nhau. Đệm 56px chừa đủ cho hàng 16px + khe, và vì
-        trên = dưới nên canh giữa vẫn đúng.
+        hình. Đệm 24px không đủ cho cột hai bên: hàng ngôn ngữ kết thúc ở y=40, nên nội dung phải bắt
+        đầu từ 44px trở xuống mới không chồng lên nhau.
       */}
       <section
         data-testid="login-form-panel"
-        className="relative flex flex-col bg-[#fcf8f0] px-6 py-12 lg:px-10 lg:py-14"
+        className="relative flex flex-col bg-[#fcf8f0] px-6 py-6 lg:px-10 lg:py-12"
       >
         {/*
           Hàng ngôn ngữ neo ở góc trên-phải, KHÔNG nằm trong luồng canh giữa.
@@ -204,7 +219,7 @@ function Login() {
             <T>Chào mừng trở lại</T>
           </h2>
           <p
-            className="login-enter login-lede mb-9 mt-2 text-[16px] leading-relaxed text-[#718073]"
+            className="login-enter login-lede mb-6 mt-2 text-[16px] leading-relaxed text-[#718073] lg:mb-5"
             style={{ ['--enter-delay' as string]: '220ms' }}
           >
             <T>Đăng nhập để tiếp tục công việc của bạn.</T>
@@ -329,7 +344,7 @@ function Login() {
           </Form>
 
           <aside
-            className="login-enter login-demo mt-6 rounded-xl border border-[#d9e0d7] bg-white p-4 text-[15px] text-[#264a34]"
+            className="login-enter login-demo mt-4 rounded-xl border border-[#d9e0d7] bg-white p-4 text-[15px] text-[#264a34]"
             style={{ ['--enter-delay' as string]: '570ms' }}
             aria-label="Tài khoản demo"
           >
@@ -345,7 +360,7 @@ function Login() {
             Trước đây cột phải kết thúc bằng khung "Tài khoản demo" rồi bỏ trống đến hết màn hình —
             đọc ra là "form chưa làm xong". Một dòng cam kết + năm bản quyền nhỏ đủ để cột có đáy.
           */}
-          <footer className="login-enter login-footer mt-8 flex flex-col items-center gap-1.5 text-center text-[11.5px] leading-relaxed" style={{ ['--enter-delay' as string]: '640ms' }}>
+          <footer className="login-enter login-footer mt-4 flex flex-col items-center gap-1.5 text-center text-[11.5px] leading-relaxed" style={{ ['--enter-delay' as string]: '640ms' }}>
             <p className="flex items-center gap-1.5 text-[#637568]">
               <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 text-[#3f8f5e]" aria-hidden>
                 <path

@@ -320,16 +320,14 @@
 
   /*
    * Vành xoay bằng `transform` INLINE (góc quay là state, xem `useEcosystemWorkflow`), nên không nằm
-   * trong danh sách `animation: none` ở trên. Giảm chuyển động phải tắt luôn transition của nó — nếu
-   * không, máy bật "giảm chuyển động" vẫn thấy vành trượt 720ms mỗi cung.
+   * trong danh sách `animation: none` ở trên.
+   *
+   * Giảm chuyển động KHÔNG tắt vòng quay: đây là chuyển động MỘT trục, đều, không lặp-ngắt, và nó là
+   * thứ duy nhất giải thích tại sao banner lần lượt đổi theo từng icon. Tắt nó thì sơ đồ đứng im bí ẩn
+   * — đúng phản ánh "không có animation xoay tròn" khi máy bật giảm chuyển động. Cái được tắt là
+   * rung, phóng to, thở, hạt, parallax (xem danh sách `animation: none` ở trên).
    */
-  [data-testid='login-ring'],
-  [data-testid='login-ring'] > div,
-  [data-testid='login-connections-rotor'],
-  [data-testid='login-connections-particles'],
-  .eco-banner {
-    transition: none !important;
-  }
+  /* Giữ nguyên transition của vành; chỉ chắc chắn nó không kéo dài bất thường. */
 
   .eco-float,
   .eco-breathe,
