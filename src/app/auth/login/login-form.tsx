@@ -33,17 +33,6 @@ import { useI18n } from '@/i18n/locale-provider';
 import { T } from '@/components/t';
 import styles from '@/components/login/login-visual.module.css';
 import { RestaurantEcosystem } from '@/components/login/ecosystem/restaurant-ecosystem';
-import { ECOSYSTEM_MODULES } from '@/components/login/ecosystem/ecosystem-config';
-
-/**
- * Bốn nghiệp vụ đại diện cho bản mobile.
- *
- * Vì sao không phải cả 8: trên 390px, một hệ sinh thái 8 hình + đường nối sẽ đẩy form xuống dưới màn
- * hình đầu — spec nói rõ form là ưu tiên trên mobile. Một dải chữ gọn đủ nói "đây là hệ all-in-one"
- * mà không bắt người dùng cuộn qua phần giới thiệu.
- */
-/** Bốn nghiệp vụ đại diện hiện trên mobile, cùng bộ asset với desktop. */
-const MOBILE_MODULE_KEYS = ['ordering', 'reservation', 'payment', 'analytics'] as const;
 
 /**
  * Ô nhập có icon bên trái và (với mật khẩu) nút hiện/ẩn bên phải.
@@ -62,7 +51,12 @@ function FieldShell({
   trailing?: React.ReactNode;
 }) {
   return (
-    <div className="flex h-14 items-center rounded-xl border border-[#d9e0d7] bg-white transition-[border-color,box-shadow] focus-within:border-[#468a5b] focus-within:shadow-[0_0_0_4px_rgba(70,138,91,.14)]">
+    /*
+     * `h-[70px]` chứ không `h-14` (56px): ô nhập là thứ khách chạm nhiều nhất trên trang này, và ở
+     * 56px nó đọc ra là "form của một trang phụ". 70px vẫn dưới ngưỡng phình to, và đi kèm cỡ chữ 16px
+     * để tỉ lệ không bị "ô to chữ bé".
+     */
+    <div className="flex h-[70px] items-center rounded-xl border border-[#d9e0d7] bg-white transition-[border-color,box-shadow] focus-within:border-[#468a5b] focus-within:shadow-[0_0_0_4px_rgba(70,138,91,.14)]">
       <span
         className="ml-4 flex shrink-0 items-center text-[#829887]"
         aria-hidden
@@ -76,29 +70,9 @@ function FieldShell({
 }
 
 /**
- * Dải icon cho mobile.
- *
- * Vì sao không dùng cả hệ sinh thái: trên 390px, khung 900×620 co lại còn ~230px cao, hình và nhãn
- * chồng nhau và đẩy form xuống dưới màn hình đầu. Một hàng icon cùng bộ asset giữ đúng nhận diện mà
- * không cướp chỗ của form.
+ * Dải icon cho mobile đã bị gỡ: dưới `md` cả panel minh hoạ đều ẩn để form đăng nhập là thứ duy nhất
+ * trên màn hình. Giữ lại một hàng icon nằm trong panel ẩn sẽ là code chết.
  */
-function MobileEcosystemStrip() {
-  const modules = ECOSYSTEM_MODULES.filter((module) =>
-    (MOBILE_MODULE_KEYS as readonly string[]).includes(module.key),
-  );
-  return (
-    <div className="flex items-start justify-center gap-3.5 py-1">
-      {modules.map(({ key, Icon, label }) => (
-        <div key={key} className="flex flex-col items-center" aria-hidden>
-          <div className="grid h-10 w-10 place-items-center rounded-xl border border-[#9FD0AE]/25 bg-[#123f2e]/90 text-[#EAF3EC] shadow-md">
-            <Icon className="h-[18px] w-[18px] stroke-[1.85]" />
-          </div>
-          <span className="mt-1.5 text-center text-[10px] font-medium text-[#CBE0D2]">{label}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 function Login() {
   const { t } = useI18n();
@@ -149,30 +123,54 @@ function Login() {
   }
 
   return (
-    <div className="grid min-h-[100svh] w-full grid-cols-1 font-primary lg:grid-cols-[54fr_46fr]">
+    <div className="grid min-h-[100svh] w-full grid-cols-1 font-primary lg:h-[100svh] lg:grid-cols-[54fr_46fr] lg:overflow-hidden">
       {/* ── Trái (54%): khối trung tâm + lưới đồ thị chức năng ───────────── */}
       <section
-        className="login-brand-panel relative flex flex-col justify-center overflow-hidden px-6 py-6 text-[#F8F8F4] lg:px-10 lg:py-8"
+        data-testid="login-brand-panel"
+        className="login-brand-panel relative hidden flex-col justify-center overflow-hidden px-3 py-3 text-[#F8F8F4] md:flex lg:px-4 lg:py-4"
       >
         <div aria-hidden className="login-brand-grid pointer-events-none absolute inset-0" />
         <div aria-hidden className="login-brand-grain pointer-events-none absolute inset-0" />
         <div aria-hidden className="login-brand-vignette pointer-events-none absolute inset-0" />
 
-        <div className="relative z-10 flex min-h-0 w-full flex-1 items-center justify-center">
-          <div className="hidden w-full items-center justify-center md:flex">
-            <RestaurantEcosystem className="eco-enter-soft" />
-          </div>
+        {/*
+          Chỉ còn sơ đồ.
 
-          {/* Mobile: giữ thanh icon gọn để ưu tiên form đăng nhập */}
-          <div className="w-full md:hidden">
-            <MobileEcosystemStrip />
+          Khối giới thiệu bằng chữ (nhãn mắt + tiêu đề + câu mở đầu) đã được gỡ theo yêu cầu: cột trái
+          là phần "cho thấy", không phải phần "đọc". Chú thích nghiệp vụ vẫn còn nhưng gắn tại icon
+          đang sáng — xem `WorkflowBanner` trong `restaurant-ecosystem.tsx`.
+        */}
+        <div className="relative z-10 flex min-h-0 w-full flex-1 items-center justify-center">
+          <div className="flex w-full items-center justify-center">
+            <RestaurantEcosystem className="eco-enter-soft" />
           </div>
         </div>
       </section>
 
       {/* ── Phải (46%): form ────────────────────────────────────────────── */}
-      <section className="flex flex-col bg-[#fcf8f0] px-6 pb-6 pt-7 lg:px-14 lg:pt-9">
-        <div className="flex justify-end">
+      {/*
+        Padding TRÊN = DƯỚI, nhưng cả hai đủ lớn để chứa hàng ngôn ngữ.
+
+        Hàng ngôn ngữ là `absolute` nên không chiếm chỗ trong luồng — nhưng nó VẪN chiếm chỗ trên màn
+        hình. Đệm 24px (py-6) không đủ: nội dung form (cao hơn sau khi phóng to) bắt đầu ở y=32 và hàng
+        ngôn ngữ kết thúc ở y=40, tức là chồng lên nhau. Đệm 56px chừa đủ cho hàng 16px + khe, và vì
+        trên = dưới nên canh giữa vẫn đúng.
+      */}
+      <section
+        data-testid="login-form-panel"
+        className="relative flex flex-col bg-[#fcf8f0] px-6 py-12 lg:px-10 lg:py-14"
+      >
+        {/*
+          Hàng ngôn ngữ neo ở góc trên-phải, KHÔNG nằm trong luồng canh giữa.
+
+          Trước đây nó là phần tử đầu của cột và nằm trong flex canh giữa, nên `justify-center` canh
+          giữa CẢ CỤM (hàng ngôn ngữ + form): form bị đẩy xuống đúng bằng chiều cao hàng đó (12px) ở
+          mọi độ phân giải. Đưa ra khỏi luồng thì form là thứ duy nhất được canh giữa.
+        */}
+        <div
+          data-testid="login-language"
+          className="absolute right-6 top-5 z-20 flex justify-end lg:right-14 lg:top-6"
+        >
           <span className="flex items-center gap-2 text-xs font-bold text-[#637568]">
             <svg
               viewBox="0 0 30 20"
@@ -189,14 +187,26 @@ function Login() {
           </span>
         </div>
 
-        <div className="mx-auto w-full max-w-[440px] flex-1 py-8 sm:py-10">
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#528361]">
+        <div
+          data-testid="login-form-shell"
+          className="login-form-shell mx-auto flex w-full max-w-[640px] flex-1 flex-col justify-center"
+        >
+          <p
+            className="login-enter text-[12px] font-extrabold uppercase tracking-[0.16em] text-[#528361]"
+            style={{ ['--enter-delay' as string]: '80ms' }}
+          >
             <T>Cổng quản trị nhà hàng</T>
           </p>
-          <h2 className="mt-3 text-[clamp(2rem,3vw,2.9rem)] font-extrabold leading-[1.12] tracking-[-0.05em] text-[#143b29]">
+          <h2
+            className="login-enter mt-3 text-[clamp(2rem,3vw,2.9rem)] font-extrabold leading-[1.12] tracking-[-0.05em] text-[#143b29]"
+            style={{ ['--enter-delay' as string]: '150ms' }}
+          >
             <T>Chào mừng trở lại</T>
           </h2>
-          <p className="mb-9 mt-2 text-[15px] leading-relaxed text-[#718073]">
+          <p
+            className="login-enter login-lede mb-9 mt-2 text-[16px] leading-relaxed text-[#718073]"
+            style={{ ['--enter-delay' as string]: '220ms' }}
+          >
             <T>Đăng nhập để tiếp tục công việc của bạn.</T>
           </p>
 
@@ -205,15 +215,18 @@ function Login() {
               onSubmit={loginform.handleSubmit(onSubmit, () => {
                 toast.error(t('Đăng nhập thất bại'));
               })}
-              className="space-y-5"
+              className="flex flex-col gap-5"
               noValidate
             >
               <FormField
                 control={loginform.control}
                 name="email"
                 render={({ field }) => (
-                  <FormItem className="space-y-2">
-                    <FormLabel className="text-sm font-bold text-[#264a34]">
+                  <FormItem
+                    className="login-enter space-y-2"
+                    style={{ ['--enter-delay' as string]: '290ms' }}
+                  >
+                    <FormLabel className="text-[15px] font-bold text-[#264a34]">
                       <T>Tên đăng nhập</T>
                     </FormLabel>
                     <FieldShell
@@ -224,7 +237,7 @@ function Login() {
                           {...field}
                           autoComplete="username"
                           placeholder={t('Nhập tên đăng nhập')}
-                          className={`${styles.field} h-full flex-1 border-0 bg-white px-3 text-[15px] text-[#193b2b] shadow-none placeholder:text-[#9aa99e] focus-visible:ring-0 focus-visible:ring-offset-0`}
+                          className={`${styles.field} h-full flex-1 border-0 bg-white px-4 text-[16px] text-[#193b2b] shadow-none placeholder:text-[#9aa99e] focus-visible:ring-0 focus-visible:ring-offset-0`}
                         />
                       </FormControl>
                     </FieldShell>
@@ -237,8 +250,11 @@ function Login() {
                 control={loginform.control}
                 name="password"
                 render={({ field }) => (
-                  <FormItem className="space-y-2">
-                    <FormLabel className="text-sm font-bold text-[#264a34]">
+                  <FormItem
+                    className="login-enter space-y-2"
+                    style={{ ['--enter-delay' as string]: '360ms' }}
+                  >
+                    <FormLabel className="text-[15px] font-bold text-[#264a34]">
                       <T>Mật khẩu</T>
                     </FormLabel>
                     <FieldShell
@@ -269,7 +285,7 @@ function Login() {
                           type={showPassword ? 'text' : 'password'}
                           autoComplete="current-password"
                           placeholder={t('Nhập mật khẩu')}
-                          className={`${styles.field} h-full flex-1 border-0 bg-white px-3 text-[15px] text-[#193b2b] shadow-none placeholder:text-[#9aa99e] focus-visible:ring-0 focus-visible:ring-offset-0`}
+                          className={`${styles.field} h-full flex-1 border-0 bg-white px-4 text-[16px] text-[#193b2b] shadow-none placeholder:text-[#9aa99e] focus-visible:ring-0 focus-visible:ring-offset-0`}
                         />
                       </FormControl>
                     </FieldShell>
@@ -278,7 +294,10 @@ function Login() {
                 )}
               />
 
-              <div className="flex justify-end">
+              <div
+                className="login-enter flex justify-end"
+                style={{ ['--enter-delay' as string]: '430ms' }}
+              >
                 {/*
                   Dự án CHƯA có luồng đặt lại mật khẩu tự phục vụ (không có route quên mật khẩu ở
                   BE), nên link này báo đúng việc phải làm thay vì mở một trang không tồn tại.
@@ -290,7 +309,7 @@ function Login() {
                       t('Vui lòng liên hệ quản trị viên để đặt lại mật khẩu'),
                     )
                   }
-                  className="rounded text-[13px] font-extrabold text-[#28754a] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e2a05d]"
+                  className="rounded text-[14px] font-extrabold text-[#28754a] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e2a05d]"
                 >
                   <T>Quên mật khẩu?</T>
                 </button>
@@ -299,7 +318,8 @@ function Login() {
               <Button
                 type="submit"
                 disabled={loginMutation.isPending}
-                className="h-14 w-full rounded-xl bg-[#1d7547] text-[15px] font-extrabold text-white shadow-[0_10px_24px_rgba(29,117,71,.2)] transition-[background,transform,box-shadow] hover:bg-[#17623b] hover:shadow-[0_14px_26px_rgba(29,117,71,.26)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e2a05d] active:translate-y-0 motion-safe:hover:-translate-y-0.5"
+                className="login-cta login-enter h-16 w-full rounded-xl bg-[#1d7547] text-[16px] font-extrabold text-white shadow-[0_10px_24px_rgba(29,117,71,.2)] transition-[background,transform,box-shadow] hover:bg-[#17623b] hover:shadow-[0_14px_26px_rgba(29,117,71,.26)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e2a05d] active:translate-y-0 motion-safe:hover:-translate-y-0.5"
+                style={{ ['--enter-delay' as string]: '500ms' }}
               >
                 {loginMutation.isPending
                   ? t('Đang đăng nhập...')
@@ -308,12 +328,37 @@ function Login() {
             </form>
           </Form>
 
-          <aside className="mt-6 rounded-xl border border-[#d9e0d7] bg-white p-4 text-sm text-[#264a34]" aria-label="Tài khoản demo">
+          <aside
+            className="login-enter login-demo mt-6 rounded-xl border border-[#d9e0d7] bg-white p-4 text-[15px] text-[#264a34]"
+            style={{ ['--enter-delay' as string]: '570ms' }}
+            aria-label="Tài khoản demo"
+          >
             <p className="font-bold">Tài khoản demo</p>
             <p className="mt-2">Email: <span className="select-all">admin@order.com</span></p>
             <p>Mật khẩu: <span className="select-all">123456</span></p>
-            <p className="mt-2 text-xs leading-relaxed text-[#637568]">Tài khoản công khai để trải nghiệm. Không nhập dữ liệu nhạy cảm.</p>
+            <p className="login-demo-note mt-2 text-xs leading-relaxed text-[#637568]">Tài khoản công khai để trải nghiệm. Không nhập dữ liệu nhạy cảm.</p>
           </aside>
+
+          {/*
+            Chân trang.
+
+            Trước đây cột phải kết thúc bằng khung "Tài khoản demo" rồi bỏ trống đến hết màn hình —
+            đọc ra là "form chưa làm xong". Một dòng cam kết + năm bản quyền nhỏ đủ để cột có đáy.
+          */}
+          <footer className="login-enter login-footer mt-8 flex flex-col items-center gap-1.5 text-center text-[11.5px] leading-relaxed" style={{ ['--enter-delay' as string]: '640ms' }}>
+            <p className="flex items-center gap-1.5 text-[#637568]">
+              <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 text-[#3f8f5e]" aria-hidden>
+                <path
+                  fill="currentColor"
+                  d="M10 1.8 3.5 4.4v5.1c0 4 2.7 7.4 6.5 8.7 3.8-1.3 6.5-4.7 6.5-8.7V4.4L10 1.8Zm3.4 6.3-4 4a1 1 0 0 1-1.4 0L6 10.1l1.1-1.1 1.6 1.6 3.5-3.5 1.2 1Z"
+                />
+              </svg>
+              <T>Dữ liệu được mã hoá khi truyền, phiên đăng nhập tự động hết hạn.</T>
+            </p>
+            <p className="text-[#9aa99e]">
+              <T>Qrder</T>
+            </p>
+          </footer>
         </div>
       </section>
     </div>

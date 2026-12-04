@@ -120,7 +120,7 @@ test('login is fully usable with WebGL blocked entirely', { timeout: 180000 }, a
     await hydrated(page, '/auth/login');
 
     assert.ok(
-      (await page.locator('svg[role="img"]').count()) >= 8,
+      (await page.locator('[role="img"]').count()) >= 8,
       'hệ sinh thái phải hiện dù WebGL bị chặn hoàn toàn',
     );
     assert.equal(await page.locator('canvas').count(), 0, 'trang đăng nhập không được phụ thuộc canvas');

@@ -32,6 +32,16 @@ export type EcosystemModule = {
   /** Toạ độ tâm node tính theo % khung vuông (50, 50 là trung tâm) */
   left: number
   top: number
+  /**
+   * Hướng đặt banner chú thích so với icon.
+   *
+   * Luôn ra phía NGOÀI vòng tròn (icon nửa trên → banner phía trên, nửa dưới → phía dưới): phía trong là
+   * khối trung tâm, đặt vào đó thì banner đè lên tâm và che mất chính thứ nó đang nói tới.
+   *
+   * `left`/`right` giữ lại trong kiểu dữ liệu cho trường hợp khung hẹp, nhưng với bán kính 32% thì
+   * trên/dưới luôn đủ chỗ nên cấu hình hiện tại chỉ dùng hai hướng đó.
+   */
+  banner: { placement: 'left' | 'right' | 'top' | 'bottom' }
   /** Độ trễ floating (giây) để nhịp chuyển động tự nhiên, không đồng loạt */
   floatDelay: number
   /** Chu kỳ dòng chảy dữ liệu hướng vào trung tâm (giây) */
@@ -40,10 +50,16 @@ export type EcosystemModule = {
   flowDelay: number
 }
 
-/** Bán kính vòng tròn đặt 8 node chức năng (% trên khung vuông 1:1). */
-export const ECOSYSTEM_RING_RADIUS_PERCENT = 35
+/** Bán kính vòng tròn đặt 8 node chức năng (% trên khung vuông 1:1).
+ *
+ * 30% chứ không phải 35% (bản cũ): banner chú thích đặt phía ngoài icon cần khoảng trống theo chiều
+ * dọc. Ở bán kính 35%, icon 6 giờ chỉ còn 71px tới mép khung — thiếu cho banner hai dòng. 30% cho
+ * ~130px, đủ cho banner kể cả ở khung 619px (màn 1280×720), mà vòng tròn vẫn rộng hơn bản cũ vì khung
+ * đã tăng từ 460/560px lên 660px.
+ */
+export const ECOSYSTEM_RING_RADIUS_PERCENT = 30
 
-type ModuleSeed = Omit<EcosystemModule, 'left' | 'top' | 'angleDeg'>
+type ModuleSeed = Omit<EcosystemModule, 'left' | 'top' | 'angleDeg' | 'banner'>
 
 const MODULE_SEEDS: ModuleSeed[] = [
   {
@@ -123,11 +139,22 @@ const MODULE_SEEDS: ModuleSeed[] = [
 export const ECOSYSTEM_MODULES: EcosystemModule[] = MODULE_SEEDS.map((seed, index) => {
   const angleDeg = -90 + index * (360 / MODULE_SEEDS.length)
   const rad = (angleDeg * Math.PI) / 180
+  const left = 50 + ECOSYSTEM_RING_RADIUS_PERCENT * Math.cos(rad)
+  const top = 50 + ECOSYSTEM_RING_RADIUS_PERCENT * Math.sin(rad)
+  /**
+   * Banner đặt ngược hướng tâm: icon ở nửa trên → banner phía trên, nửa dưới → phía dưới.
+   *
+   * Nhờ vậy banner không bao giờ đè khối trung tâm; khoảng trống phía ngoài (91px ở bán kính 32%) đủ
+   * cho một banner hai dòng.
+   */
+  const placement: EcosystemModule['banner']['placement'] = Math.sin(rad) < 0 ? 'top' : 'bottom'
+
   return {
     ...seed,
     angleDeg,
-    left: Number((50 + ECOSYSTEM_RING_RADIUS_PERCENT * Math.cos(rad)).toFixed(2)),
-    top: Number((50 + ECOSYSTEM_RING_RADIUS_PERCENT * Math.sin(rad)).toFixed(2)),
+    left: Number(left.toFixed(2)),
+    top: Number(top.toFixed(2)),
+    banner: { placement },
   }
 })
 
@@ -145,3 +172,14 @@ export const WORKFLOW: EcosystemModuleKey[] = [
 
 export const WORKFLOW_DURATION = 11.2
 export const WORKFLOW_GAP = 2.4
+
+/**
+ * Nhịp quay của vành icon.
+ *
+ * `WORKFLOW_SPIN_MS` là thời gian vành đi hết MỘT cung (một icon). Cả vòng vành = SPIN × 8. Con số 720ms
+ * cộng với 2200ms dừng cho nhịp ~2,9s mỗi icon: đủ lâu để đọc banner, đủ nhanh để vẫn thấy hệ đang chạy.
+ */
+export const WORKFLOW_SPIN_MS = 720
+
+/** Thời gian vành DỪNG ở mỗi icon (2–3s theo yêu cầu). */
+export const WORKFLOW_DWELL_MS = 2200

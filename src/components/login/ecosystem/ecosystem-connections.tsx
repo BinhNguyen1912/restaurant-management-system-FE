@@ -17,9 +17,13 @@ const SCALE = SIZE / 100
 export function EcosystemConnections({
   active,
   visited,
+  rotation = 0,
+  transitionMs = 0,
 }: {
   active: string | null
   visited: string[]
+  rotation?: number
+  transitionMs?: number
 }) {
   const { spokes, ringChords } = useMemo(() => {
     const nodePoints = ECOSYSTEM_MODULES.map((module) => ({
@@ -138,35 +142,52 @@ export function EcosystemConnections({
         />
       </g>
 
-      {/* Lớp 2: Cung nối vòng ngoài tạo cấu trúc Graph khép kín */}
-      <g>
-        {ringChords.map((chord) => (
-          <path
-            key={chord.key}
-            d={chord.d}
-            fill="none"
-            stroke="#9FD0AE"
-            strokeWidth="1"
-            strokeOpacity="0.16"
-          />
-        ))}
-      </g>
+      {/*
+        Lớp 2 và 3 quay CÙNG một góc với vành icon.
 
-      {/* Lớp 3: 8 luồng dữ liệu từ các chức năng chảy về trung tâm */}
-      <g>
-        {spokes.map((spoke) => {
-          const isActive = active === spoke.key
-          const isVisited = visited.includes(spoke.key)
-          return (
-            <g key={spoke.key}>
-              <path
-                d={spoke.d}
-                fill="none"
-                stroke={isActive ? '#F4C98E' : '#9FD0AE'}
-                strokeWidth={isActive ? 2 : 1.35}
-                strokeOpacity={isActive ? 0.58 : isVisited ? 0.34 : 0.22}
-                style={{ transition: 'stroke 320ms ease, stroke-opacity 320ms ease, stroke-width 320ms ease' }}
-              />
+        Nhánh nối vẽ theo toạ độ tĩnh trong `ECOSYSTEM_MODULES`, còn icon quay theo `rotation`. Hai thứ
+        chỉ khớp nhau khi cùng quay một góc — trước đây nhánh đứng yên nên lệch khỏi icon cả trăm pixel,
+        mắt đọc ra "icon và nhánh không đồng bộ".
+      */}
+      <g
+        data-testid="login-connections-rotor"
+        style={{
+          transform: `rotate(${rotation}deg)`,
+          transformOrigin: `${CENTER}px ${CENTER}px`,
+          transformBox: 'view-box',
+          transition: transitionMs > 0 ? `transform ${transitionMs}ms cubic-bezier(0.33, 0, 0.2, 1)` : 'none',
+        }}
+      >
+        {/* Lớp 2: Cung nối vòng ngoài tạo cấu trúc Graph khép kín */}
+        <g>
+          {ringChords.map((chord) => (
+            <path
+              key={chord.key}
+              d={chord.d}
+              fill="none"
+              stroke="#9FD0AE"
+              strokeWidth="1"
+              strokeOpacity="0.16"
+            />
+          ))}
+        </g>
+
+        {/* Lớp 3: 8 luồng dữ liệu từ các chức năng chảy về trung tâm */}
+        <g>
+          {spokes.map((spoke) => {
+            const isActive = active === spoke.key
+            const isVisited = visited.includes(spoke.key)
+            return (
+              <g key={spoke.key}>
+                <path
+                  data-spoke-key={spoke.key}
+                  d={spoke.d}
+                  fill="none"
+                  stroke={isActive ? '#F4C98E' : '#9FD0AE'}
+                  strokeWidth={isActive ? 2 : 1.35}
+                  strokeOpacity={isActive ? 0.58 : isVisited ? 0.34 : 0.22}
+                  style={{ transition: 'stroke 320ms ease, stroke-opacity 320ms ease, stroke-width 320ms ease' }}
+                />
 
               <path
                 d={spoke.d}
@@ -198,8 +219,53 @@ export function EcosystemConnections({
                   ['--flow-delay' as string]: `${spoke.flowDelay}s`,
                 }}
               />
-            </g>
-          )
+              </g>
+            )
+          })}
+        </g>
+      </g>
+
+      {/*
+        Lớp 4: hạt sáng chảy dọc đường nối vào tâm.
+
+        Vì sao dùng `offset-path` trên HTML thay vì tiếp tục dựa vào `stroke-dashoffset` của SVG: nét
+        đứt chạy chỉ đổi TIẾT DIỆN của đường, mắt đọc ra "nét nhấp nháy". Một hạt tròn bám theo đúng
+        đường cong thì đọc ra "có cái gì đó đang di chuyển từ nghiệp vụ vào trung tâm" — đúng ẩn dụ cần.
+
+        `offset-path` + `offset-distance` chạy trên compositor (không re-layout), nên 8 hạt vẫn rẻ. Mỗi
+        module có 2 hạt lệch pha để dòng chảy liền mạch thay vì nhấp nhô theo chu kỳ.
+
+        Hạt nằm trong rotor cùng góc quay với vành: chúng phải chảy trên đúng đường đang quay, không
+        phải đường cũ đứng yên.
+      */}
+      <g
+        aria-hidden
+        data-testid="login-connections-particles"
+        style={{
+          transform: `rotate(${rotation}deg)`,
+          transformOrigin: `${CENTER}px ${CENTER}px`,
+          transformBox: 'view-box',
+          transition: transitionMs > 0 ? `transform ${transitionMs}ms cubic-bezier(0.33, 0, 0.2, 1)` : 'none',
+        }}
+      >
+        {spokes.map((spoke) => {
+          const isActive = active === spoke.key
+          return [0, 0.5].map((phase) => (
+            <circle
+              key={`${spoke.key}-particle-${phase}`}
+              data-testid="login-flow-particle"
+              r={isActive ? 4.2 : 2.9}
+              fill={isActive ? '#FFF6E3' : '#F4C98E'}
+              opacity={isActive ? 0.95 : 0.6}
+              filter="url(#eco-spark-glow)"
+              style={{
+                ['--flow-path' as string]: `path('${spoke.d}')`,
+                ['--flow-duration' as string]: `${isActive ? spoke.flowDuration * 0.55 : spoke.flowDuration * 0.8}s`,
+                ['--flow-delay' as string]: `${spoke.flowDelay - phase * spoke.flowDuration}s`,
+              }}
+              className="eco-particle"
+            />
+          ))
         })}
       </g>
     </svg>
