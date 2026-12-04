@@ -14,6 +14,10 @@ jobs:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
+          # 10 phút mặc định đã cắt ngang một deploy: `next build` một mình ~9 phút khi cache
+          # Docker nguội (caniuse-lite cũ càng chậm). Cắt giữa build không làm hỏng image đang
+          # chạy, nhưng để lại trạng thái "đã push mà prod chưa lên" mà không ai được báo.
+          command_timeout: 30m
           script: |
             set -eu
             cd /opt/restaurant/frontend
