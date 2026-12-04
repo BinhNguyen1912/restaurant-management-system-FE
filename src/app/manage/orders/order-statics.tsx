@@ -90,10 +90,17 @@ export default function OrderStatics({
   const toatalRevenue = useMemo(() => {
     return (
       dataOrder?.reduce((acc, order) => {
-        if (
-          order.status === OrderStatus.COMPLETED ||
-          order.status === OrderStatus.PAID
-        ) {
+        /*
+         * CHỈ `PAID` là doanh thu đã thu.
+         *
+         * Trước đây cộng cả `COMPLETED`, mà `COMPLETED` chỉ có nghĩa "đã phục vụ xong" — đơn vẫn
+         * chờ thu tiền. Cộng vào đây làm con số "doanh thu" trên trang Orders cao hơn tiền thực
+         * nhận, và khớp với lỗi thu ngân không thu được tiền của đơn đã lên món: cùng một gốc hiểu
+         * nhầm "phục vụ xong = đã thu".
+         *
+         * Báo cáo tài chính thật đọc từ sổ cái, không từ trang này — nên chỗ này chỉ cần đúng nghĩa.
+         */
+        if (order.status === OrderStatus.PAID) {
           // Món đã huỷ không phải doanh thu: tiền của nó đã bị trừ khỏi hoá đơn.
           const orderTotal = order.items
             .filter((item) => !item.voidedAt)

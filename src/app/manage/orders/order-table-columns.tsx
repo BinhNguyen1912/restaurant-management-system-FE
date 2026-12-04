@@ -32,15 +32,18 @@ import OrderGuestDetail from '@/app/manage/orders/order-guest-detail';
 /**
  * Nhãn + màu cho trạng thái đơn.
  *
- * `READY` đọc ra "Sẵn sàng lên món" chứ không phải "Sẵn sàng": đây là thứ người phục vụ phải nhìn
- * để biết có món đang chờ bưng, và nó chỉ xuất hiện khi MỌI món của đơn đã nấu xong.
+ * `READY` đọc ra "Sẵn sàng lên món" vì đây là thứ người phục vụ nhìn để biết có món đang chờ bưng.
+ *
+ * `COMPLETED` là "Đã phục vụ", KHÔNG phải "Hoàn tất": trong bảng chuyển trạng thái `COMPLETED` đứng
+ * TRƯỚC `PAID`, nên đơn đã phục vụ xong vẫn CHƯA thu tiền. Gọi nó là "hoàn tất" khiến thu ngân tin
+ * đơn đã chốt sổ và bỏ qua bước thu tiền — đúng câu hỏi "sao chưa thu tiền lại hoàn tất?"
  */
 const ORDER_STATUS_BADGE: Record<string, { label: string; className: string }> = {
   PENDING: { label: 'Chờ xác nhận', className: 'border-amber-300 bg-amber-50 text-amber-800' },
   CONFIRMED: { label: 'Đã xác nhận', className: 'border-sky-300 bg-sky-50 text-sky-800' },
   PREPARING: { label: 'Đang chuẩn bị', className: 'border-orange-300 bg-orange-50 text-orange-800' },
   READY: { label: 'Sẵn sàng lên món', className: 'border-emerald-300 bg-emerald-50 text-emerald-800' },
-  COMPLETED: { label: 'Hoàn tất', className: 'border-slate-300 bg-slate-50 text-slate-700' },
+  COMPLETED: { label: 'Đã phục vụ — chưa thu tiền', className: 'border-violet-300 bg-violet-50 text-violet-800' },
   PAID: { label: 'Đã thanh toán', className: 'border-emerald-400 bg-emerald-100 text-emerald-900' },
   CANCELLED: { label: 'Đã huỷ', className: 'border-rose-300 bg-rose-50 text-rose-800' },
 };

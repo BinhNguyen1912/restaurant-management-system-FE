@@ -248,7 +248,12 @@ export default function KitchenBoard({
     try {
       const result = await serveMutation.mutateAsync(card.orderId);
       if (result.orderStatus) {
-        toast.success(t('Đã lên món, đơn hoàn tất'));
+        /*
+         * KHÔNG nói "hoàn tất": đơn chuyển sang `COMPLETED`, mà `COMPLETED` vẫn CHƯA thu tiền
+         * (`COMPLETED → PAID` mới là thanh toán). Báo "hoàn tất" ở đây chính là thứ khiến người
+         * dùng hỏi "sao chưa thu tiền đã hoàn tất?".
+         */
+        toast.success(t('Đã lên món — đơn đang chờ thu tiền'));
       } else {
         toast.warning(t('Còn món chưa xong — chưa chốt được đơn'));
       }
