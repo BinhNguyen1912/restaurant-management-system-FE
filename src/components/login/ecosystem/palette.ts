@@ -6,31 +6,34 @@
  * được vẽ bởi cùng một người. Token của app phục vụ bề mặt điều khiển và đổi theo theme; minh hoạ thì
  * không, nếu không nó và form đăng nhập sẽ "nói" hai ngôn ngữ khác nhau.
  *
- * Giá trị dưới đây là bảng nhận diện Qrder: xanh rừng + kem + vàng champagne.
+ * Bảng màu là **thang xám trung tính**, khớp với giao diện đen/trắng của trang đăng nhập. Bản trước
+ * dùng xanh rừng + kem + vàng champagne; trên nền đen, khối minh hoạ xanh đọc ra là "còn sót palette
+ * cũ" chứ không phải điểm nhấn. Độ chênh sáng giữa các bậc vẫn như cũ, nên hình khối vẫn tách được
+ * mặt trên / trái / phải mà không cần đổi hình học.
  */
 export const ECOPALETTE = {
   /** nền sâu nhất — mặt khuất, bóng */
-  deep: '#092B20',
+  deep: '#0f0f0f',
   /** nền chính */
-  base: '#103D2D',
+  base: '#1a1a1a',
   /** mặt phẳng nổi (sàn, mặt bàn) */
-  surface: '#1B503C',
+  surface: '#262626',
   /** mặt sáng của khối isometric */
-  top: '#2A6A4E',
+  top: '#404040',
   /** mặt trái (khuất sáng) */
-  left: '#164734',
+  left: '#1f1f1f',
   /** mặt phải (hứng sáng) */
-  right: '#20583F',
-  /** vàng champagne — điểm nhấn thương hiệu, dùng TIẾT CHẾ */
-  accent: '#F4C98E',
+  right: '#2e2e2e',
+  /** điểm nhấn sáng — dùng TIẾT CHẾ, thay cho vàng champagne */
+  accent: '#d4d4d4',
   /** accent đậm hơn cho chi tiết nhỏ cần tương phản */
-  accentDeep: '#D9A768',
-  /** kem — giấy, hoá đơn, thẻ */
-  cream: '#FBF1E2',
+  accentDeep: '#a3a3a3',
+  /** giấy, hoá đơn, thẻ */
+  cream: '#fafafa',
   /** chữ chính */
-  text: '#F8F8F4',
+  text: '#fafafa',
   /** chữ phụ */
-  muted: '#B7CBBE',
+  muted: '#a3a3a3',
 } as const
 
 /**
@@ -39,6 +42,9 @@ export const ECOPALETTE = {
  * Vì sao là hằng số chứ không tuỳ từng hình: spec yêu cầu "cùng hướng ánh sáng". Nếu mỗi hình tự chọn
  * mặt sáng thì mắt đọc ra ngay là các mảnh ghép rời — đúng thứ làm giao diện trông như dán từ nhiều
  * bộ icon khác nhau.
+ *
+ * Hệ số nhân giữ nguyên như bản palette màu: trên thang xám, nhân kênh vẫn làm mặt sáng sáng hơn và
+ * mặt khuất tối đi, nên cùng một khối vẫn đọc ra là khối ba mặt.
  */
 export const LIGHT = {
   /** hệ số nhân màu cho mặt trên */
@@ -47,6 +53,6 @@ export const LIGHT = {
   right: 1,
   /** mặt trái khuất sáng */
   left: 0.78,
-  /** bóng đổ dưới vật thể */
-  shadow: 'rgba(4,26,19,0.32)',
+  /** bóng đổ dưới vật thể — trung tính, không còn ánh xanh */
+  shadow: 'rgba(0,0,0,0.42)',
 } as const

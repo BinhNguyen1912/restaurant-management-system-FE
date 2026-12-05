@@ -730,24 +730,27 @@ body {
 /* ───────────────────────── Trang đăng nhập: panel thương hiệu ───────────── */
 
 /*
- * Nền của cột giới thiệu.
+ * Nền của cột giới thiệu: một mặt phẳng đen.
  *
- * Ba lớp, cố ý: một radial nhẹ dồn ánh nhìn về hệ sinh thái (dưới-giữa), một gradient dọc giữ chiều
- * sâu, và grain 3% để mặt phẳng không "phẳng như gradient CSS". Không có gradient nhiều màu, không
- * glow mạnh — spec cấm cả hai, và chúng cũng là thứ làm giao diện đọc ra là "AI generate".
+ * Đây là cột "cho thấy" — hệ sinh thái isometric là thứ duy nhất được nói. Mọi lớp nền thêm vào
+ * (radial dồn sáng, gradient dọc, vignette) đều làm nền không còn đồng nhất, và artwork mất tương
+ * phản vì phía sau nó không còn là một mặt phẳng. Giữ đúng một màu, trùng với nền trang để cột trái
+ * và cột phải liền một khối.
  */
 .login-brand-panel {
-  background-color: #103d2d;
-  background-image:
-    radial-gradient(ellipse 72% 64% at 50% 50%, #1b503c 0%, rgba(27, 80, 60, 0.35) 48%, transparent 78%),
-    linear-gradient(168deg, #12462f 0%, #103d2d 52%, #0c3325 100%);
+  background-color: #0d0d0d;
 }
 
-/* Lưới nền kiến trúc nhẹ phủ toàn khung trái, mờ dần ra các góc */
+/*
+ * Lưới nền kiến trúc nhẹ phủ toàn khung trái, mờ dần ra các góc.
+ *
+ * Màu lưới là trung tính, không phải mint như bản palette xanh: trên nền đen, một lưới ánh xanh lục
+ * đọc ra là "còn sót màu cũ" chứ không phải chi tiết nền.
+ */
 .login-brand-grid {
   background-image:
-    linear-gradient(to right, rgba(159, 208, 174, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(159, 208, 174, 0.06) 1px, transparent 1px);
+    linear-gradient(to right, rgba(212, 212, 212, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(212, 212, 212, 0.06) 1px, transparent 1px);
   background-size: 48px 48px;
   background-position: center center;
   -webkit-mask-image: radial-gradient(ellipse 76% 72% at 50% 50%, #000 30%, transparent 92%);

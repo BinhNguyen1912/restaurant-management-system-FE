@@ -171,8 +171,15 @@ function Login() {
         đầu từ 44px trở xuống mới không chồng lên nhau.
       */}
       <section
+        /*
+         * Panel phủ KÍN cột phải: không margin, không bo góc.
+         *
+         * Bản trước đặt `lg:my-3` + `lg:rounded-[2.25rem]` để panel "nổi" như một tấm thẻ, nhưng nền
+         * trang là đen nên phần đệm và bốn góc bo lộ ra thành dải đen trên/dưới và hai bên — đúng
+         * "dư khúc đen". Trắng liền một khối với cạnh màn hình thì không còn mảng đen thừa nào.
+         */
         data-testid="login-form-panel"
-        className="relative flex flex-col bg-white px-6 py-6 lg:my-3 lg:mx-0 lg:rounded-[2.25rem] lg:px-10 lg:py-8 xl:my-4 xl:rounded-[2.75rem]"
+        className="relative flex flex-col bg-white px-6 py-6 lg:px-10 lg:py-8"
       >
         {/*
           Hàng ngôn ngữ neo ở góc trên-phải, KHÔNG nằm trong luồng canh giữa.

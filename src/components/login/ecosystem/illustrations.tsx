@@ -20,7 +20,8 @@ import { IsoBox } from '@/components/login/ecosystem/iso'
  * báo cáo. Không có chấm công/bảng lương nên không có hình cho chúng.
  */
 
-const GLASS = 'rgba(248,248,244,0.28)'
+/* Kính phản chiếu: trắng trung tính, không còn ánh kem của palette cũ. */
+const GLASS = 'rgba(255,255,255,0.28)'
 
 type FrameProps = {
   label: string
@@ -77,7 +78,7 @@ function Frame({ label, size = 96, className, children, compact = false }: Frame
           cy="46"
           rx="17"
           ry="4.6"
-          fill="rgba(4,26,19,0.22)"
+          fill="rgba(0,0,0,0.34)"
           filter="url(#eco-shadow)"
         />
         {children}
