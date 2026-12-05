@@ -24,6 +24,10 @@ const buttonVariants = cva(
         sm: "h-9 rounded-md px-3",
         lg: "h-11 rounded-md px-8",
         icon: "h-10 w-10",
+        // REUI blocks (gantt, calendar) request these two names; map them onto
+        // the sizes above so vendored source needs no edits.
+        "icon-sm": "h-8 w-8",
+        "icon-xs": "h-6 w-6",
       },
     },
     defaultVariants: {
@@ -37,17 +41,29 @@ export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
   asChild?: boolean
+  /**
+   * Base UI spelling of `asChild`, used by the vendored REUI components
+   * (`render={<Link/>}`). Mapped onto `asChild` so both APIs work; the element
+   * passed in becomes the button, and its children stay with it.
+   */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  render?: React.ReactElement | ((...args: any[]) => any)
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
-    const Comp = asChild ? Slot : "button"
+  ({ className, variant, size, asChild = false, render, children, ...props }, ref) => {
+    const merged = Boolean(render) || asChild
+    const Comp = merged ? Slot : "button"
     return (
       <Comp
         className={cn(buttonVariants({ variant, size, className }))}
         ref={ref}
         {...props}
-      />
+      >
+        {render && typeof render !== "function"
+          ? React.cloneElement(render, undefined, children)
+          : children}
+      </Comp>
     )
   }
 )

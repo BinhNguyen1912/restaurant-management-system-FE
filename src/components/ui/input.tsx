@@ -1,9 +1,16 @@
+'use client'
+
 import * as React from "react"
+import { DateTimeInput } from '@/components/ui/date-time-input'
 
 import { cn } from "@/lib/utils"
 
 const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
   ({ className, type, ...props }, ref) => {
+    // All date fields (including page filters) share the REUI calendar picker.
+    if (type === 'date' || type === 'datetime-local') {
+      return <DateTimeInput ref={ref} type={type} className={className} {...props} />
+    }
     return (
       <input
         type={type}
