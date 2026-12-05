@@ -1,7 +1,7 @@
 /* Login owns its field paint, including Chromium's autofill inset paint in either app theme. */
 .field {
   background-color: #fff;
-  color: #193b2b;
+  color: #171717;
   color-scheme: light;
 }
 
@@ -9,8 +9,8 @@
 .field:-webkit-autofill,
 .field:-webkit-autofill:hover,
 .field:-webkit-autofill:focus {
-  -webkit-text-fill-color: #193b2b;
-  caret-color: #193b2b;
+  -webkit-text-fill-color: #171717;
+  caret-color: #171717;
   -webkit-box-shadow: 0 0 0 1000px #fff inset;
   box-shadow: 0 0 0 1000px #fff inset;
 }

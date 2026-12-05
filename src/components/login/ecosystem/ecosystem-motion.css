@@ -288,8 +288,8 @@
   animation: eco-fade 1000ms ease both;
   background: radial-gradient(
     circle,
-    rgba(244, 201, 142, 0.18) 0%,
-    rgba(70, 138, 91, 0.14) 38%,
+    rgba(255, 255, 255, 0.18) 0%,
+    rgba(163, 163, 163, 0.14) 38%,
     transparent 72%
   );
 }
@@ -344,7 +344,7 @@
    * Nhịp chú thích là nội dung, không phải trang trí.
    */
   .eco-module[data-active='true'] [data-module-box] {
-    border-color: rgba(244, 201, 142, 0.95);
-    box-shadow: 0 0 0 2px rgba(244, 201, 142, 0.5);
+    border-color: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5);
   }
 }

@@ -1525,5 +1525,7 @@
  "Món đã xong": "Dish is ready",
  "Đang chế biến": "Being prepared",
  "Bếp đã nhận": "Kitchen received",
- "Bếp vừa cập nhật món của bạn": "The kitchen just updated your dish"
+ "Bếp vừa cập nhật món của bạn": "The kitchen just updated your dish",
+  "Dữ liệu được mã hoá khi truyền, phiên đăng nhập tự động hết hạn.": "Data is encrypted in transit and sessions expire automatically.",
+  "Qrder": "Qrder"
 }

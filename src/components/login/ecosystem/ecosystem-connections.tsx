@@ -84,16 +84,16 @@ export function EcosystemConnections({
           <path
             d="M 40 0 L 0 0 0 40"
             fill="none"
-            stroke="#9FD0AE"
+            stroke="#d4d4d4"
             strokeWidth="0.7"
             strokeOpacity="0.16"
           />
-          <circle cx="0" cy="0" r="1.1" fill="#F4C98E" fillOpacity="0.24" />
+          <circle cx="0" cy="0" r="1.1" fill="#fafafa" fillOpacity="0.24" />
         </pattern>
 
         <linearGradient id="eco-stream-glow" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#9FD0AE" stopOpacity="0.35" />
-          <stop offset="100%" stopColor="#F4C98E" stopOpacity="0.88" />
+          <stop offset="0%" stopColor="#d4d4d4" stopOpacity="0.35" />
+          <stop offset="100%" stopColor="#fafafa" stopOpacity="0.88" />
         </linearGradient>
 
         <filter id="eco-spark-glow" x="-30%" y="-30%" width="160%" height="160%">
@@ -114,7 +114,7 @@ export function EcosystemConnections({
           cy={CENTER}
           r="94"
           fill="none"
-          stroke="#F4C98E"
+          stroke="#fafafa"
           strokeWidth="1"
           strokeOpacity="0.22"
           strokeDasharray="4 6"
@@ -125,7 +125,7 @@ export function EcosystemConnections({
           cy={CENTER}
           r="152"
           fill="none"
-          stroke="#9FD0AE"
+          stroke="#d4d4d4"
           strokeWidth="0.9"
           strokeOpacity="0.15"
         />
@@ -134,7 +134,7 @@ export function EcosystemConnections({
           cy={CENTER}
           r="210"
           fill="none"
-          stroke="#9FD0AE"
+          stroke="#d4d4d4"
           strokeWidth="1"
           strokeOpacity="0.22"
           strokeDasharray="3 8"
@@ -165,7 +165,7 @@ export function EcosystemConnections({
               key={chord.key}
               d={chord.d}
               fill="none"
-              stroke="#9FD0AE"
+              stroke="#d4d4d4"
               strokeWidth="1"
               strokeOpacity="0.16"
             />
@@ -183,7 +183,7 @@ export function EcosystemConnections({
                   data-spoke-key={spoke.key}
                   d={spoke.d}
                   fill="none"
-                  stroke={isActive ? '#F4C98E' : '#9FD0AE'}
+                  stroke={isActive ? '#fafafa' : '#d4d4d4'}
                   strokeWidth={isActive ? 2 : 1.35}
                   strokeOpacity={isActive ? 0.58 : isVisited ? 0.34 : 0.22}
                   style={{ transition: 'stroke 320ms ease, stroke-opacity 320ms ease, stroke-width 320ms ease' }}
@@ -208,7 +208,7 @@ export function EcosystemConnections({
                 d={spoke.d}
                 pathLength={1}
                 fill="none"
-                stroke={isActive ? '#FFF6E3' : '#F4C98E'}
+                stroke={isActive ? '#ffffff' : '#fafafa'}
                 strokeWidth={isActive ? 2.8 : 2.1}
                 strokeLinecap="round"
                 filter="url(#eco-spark-glow)"
@@ -255,7 +255,7 @@ export function EcosystemConnections({
               key={`${spoke.key}-particle-${phase}`}
               data-testid="login-flow-particle"
               r={isActive ? 4.2 : 2.9}
-              fill={isActive ? '#FFF6E3' : '#F4C98E'}
+              fill={isActive ? '#ffffff' : '#fafafa'}
               opacity={isActive ? 0.95 : 0.6}
               filter="url(#eco-spark-glow)"
               style={{

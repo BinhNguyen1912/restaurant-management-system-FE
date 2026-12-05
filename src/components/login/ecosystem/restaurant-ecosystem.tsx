@@ -69,19 +69,19 @@ function WorkflowBanner({
     <span
       data-testid="login-workflow-banner"
       data-module-key={module.key}
-      className="eco-banner pointer-events-none absolute z-50 rounded-xl border border-[#F4C98E]/35 bg-[#0a2a1e]/95 px-3 py-2 text-left leading-snug text-[#E4EFE8] shadow-[0_14px_32px_rgba(3,20,14,0.7)] backdrop-blur-md text-[clamp(10.5px,1.05vw,13px)]"
+      className="eco-banner pointer-events-none absolute z-50 rounded-xl border border-[#e5e5e5]/35 bg-[#171717]/95 px-3 py-2 text-left leading-snug text-[#e5e5e5] shadow-[0_14px_32px_rgba(0,0,0,0.7)] backdrop-blur-md text-[clamp(10.5px,1.05vw,13px)]"
       style={{ width, left, marginLeft: `calc(${width} / -2)`, ...vertical, ...motion }}
       role="status"
       aria-live="polite"
     >
       <span className="mb-1 flex items-center gap-1.5">
         <Icon
-          className="h-[clamp(12px,1.15vw,15px)] w-[clamp(12px,1.15vw,15px)] shrink-0 stroke-[2.1] text-[#F4C98E]"
+          className="h-[clamp(12px,1.15vw,15px)] w-[clamp(12px,1.15vw,15px)] shrink-0 stroke-[2.1] text-[#fafafa]"
           aria-hidden
         />
-        <span className="font-bold tracking-wide text-[#F4C98E]">{module.label}</span>
+        <span className="font-bold tracking-wide text-[#fafafa]">{module.label}</span>
       </span>
-      <span className="block text-[#CBE0D2]">{module.description}</span>
+      <span className="block text-[#d4d4d4]">{module.description}</span>
     </span>
   )
 }
@@ -92,7 +92,7 @@ function WorkflowBanner({
 function CenterHubGlyph() {
   return (
     <House
-      className="h-[clamp(30px,4.4vw,48px)] w-[clamp(30px,4.4vw,48px)] stroke-[1.85] text-[#F4C98E]"
+      className="h-[clamp(30px,4.4vw,48px)] w-[clamp(30px,4.4vw,48px)] stroke-[1.85] text-[#fafafa]"
       aria-hidden
     />
   )
@@ -161,11 +161,6 @@ export function RestaurantEcosystem({ className }: { className?: string }) {
         data-testid="login-ecosystem"
         className="relative aspect-square w-[min(100%,86svh,660px)] lg:w-[min(100%,92svh,1320px)]"
       >
-        <div
-          aria-hidden
-          className="eco-aura pointer-events-none absolute left-1/2 top-1/2 h-[72%] w-[72%] -translate-x-1/2 -translate-y-1/2 rounded-full"
-        />
-
         {/* Đường nối vẽ theo toạ độ TĨNH của vành và QUAY cùng một góc với icon — xem chú thích trong
             `EcosystemConnections`. Nhánh đứng yên trong khi icon quay là lỗi "lệch nhau". */}
         <EcosystemConnections
@@ -228,10 +223,10 @@ export function RestaurantEcosystem({ className }: { className?: string }) {
                         className={[
                           'grid place-items-center rounded-2xl border backdrop-blur-md transition-[background-color,border-color,color,box-shadow] duration-300',
                           'h-[clamp(46px,6.4vw,68px)] w-[clamp(46px,6.4vw,68px)]',
-                          'group-focus-visible:ring-2 group-focus-visible:ring-[#F4C98E]',
+                          'group-focus-visible:ring-2 group-focus-visible:ring-[#fafafa]',
                           isActive
-                            ? 'border-[#F4C98E]/90 bg-[#1d5b44] text-[#F4C98E] shadow-[0_16px_36px_rgba(3,20,14,0.55),0_0_26px_rgba(244,201,142,0.3)]'
-                            : 'border-[#9FD0AE]/25 bg-[#123f2e]/90 text-[#EAF3EC] shadow-[0_10px_24px_rgba(3,20,14,0.42)] hover:border-[#F4C98E]/55',
+                            ? 'border-[#fafafa]/90 bg-[#404040] text-[#fafafa] shadow-[0_16px_36px_rgba(0,0,0,0.55),0_0_26px_rgba(255,255,255,0.3)]'
+                            : 'border-[#d4d4d4]/25 bg-[#262626]/90 text-[#f5f5f5] shadow-[0_10px_24px_rgba(0,0,0,0.42)] hover:border-[#fafafa]/55',
                         ].join(' ')}
                       >
                         <Icon
@@ -244,8 +239,8 @@ export function RestaurantEcosystem({ className }: { className?: string }) {
                         className={[
                           'eco-label pointer-events-none absolute top-full mt-2 whitespace-nowrap rounded-full border px-2.5 py-0.5 font-medium tracking-[0.01em] backdrop-blur-sm text-[clamp(10.5px,1.15vw,14px)]',
                           isActive
-                            ? 'border-[#F4C98E]/40 bg-[#0c2e21]/95 text-[#FFF6E3]'
-                            : 'border-white/10 bg-[#0b2a1e]/85 text-[#CBE0D2]',
+                            ? 'border-[#fafafa]/40 bg-[#1c1c1c]/95 text-[#ffffff]'
+                            : 'border-white/10 bg-[#171717]/85 text-[#d4d4d4]',
                         ].join(' ')}
                       >
                         {module.label}
@@ -270,16 +265,16 @@ export function RestaurantEcosystem({ className }: { className?: string }) {
             <div className="eco-enter relative flex items-center justify-center">
               <span
                 aria-hidden
-                className="eco-hub-ripple pointer-events-none absolute h-[clamp(120px,16vw,184px)] w-[clamp(120px,16vw,184px)] rounded-[clamp(26px,3.4vw,40px)] border border-[#F4C98E]/35"
+                className="eco-hub-ripple pointer-events-none absolute h-[clamp(120px,16vw,184px)] w-[clamp(120px,16vw,184px)] rounded-[clamp(26px,3.4vw,40px)] border border-[#fafafa]/35"
               />
               <span
                 aria-hidden
-                className="eco-hub-ripple-delayed pointer-events-none absolute h-[clamp(120px,16vw,184px)] w-[clamp(120px,16vw,184px)] rounded-[clamp(26px,3.4vw,40px)] border border-[#9FD0AE]/25"
+                className="eco-hub-ripple-delayed pointer-events-none absolute h-[clamp(120px,16vw,184px)] w-[clamp(120px,16vw,184px)] rounded-[clamp(26px,3.4vw,40px)] border border-[#d4d4d4]/25"
               />
 
-              <div className="eco-breathe relative flex flex-col items-center justify-center gap-1.5 border border-[#F4C98E]/55 bg-gradient-to-br from-[#1d5b44] via-[#134230] to-[#0b2b1f] shadow-[0_22px_52px_rgba(3,20,14,0.62),0_0_38px_rgba(244,201,142,0.16)] ring-1 ring-inset ring-white/15 h-[clamp(102px,14vw,160px)] w-[clamp(102px,14vw,160px)] rounded-[clamp(24px,3.2vw,36px)]">
+              <div className="eco-breathe relative flex flex-col items-center justify-center gap-1.5 border border-[#fafafa]/55 bg-gradient-to-br from-[#404040] via-[#262626] to-[#171717] shadow-[0_22px_52px_rgba(0,0,0,0.62),0_0_38px_rgba(255,255,255,0.16)] ring-1 ring-inset ring-white/15 h-[clamp(102px,14vw,160px)] w-[clamp(102px,14vw,160px)] rounded-[clamp(24px,3.2vw,36px)]">
                 <CenterHubGlyph />
-                <span className="inline-flex items-center rounded-full bg-[#09241a]/80 px-2.5 py-0.5 font-semibold tracking-wide text-[#FBF1E2] ring-1 ring-[#F4C98E]/30 text-[clamp(10px,1.05vw,13px)]">
+                <span className="inline-flex items-center rounded-full bg-[#141414]/80 px-2.5 py-0.5 font-semibold tracking-wide text-[#fafafa] ring-1 ring-[#fafafa]/30 text-[clamp(10px,1.05vw,13px)]">
                   <T>Trung tâm</T>
                 </span>
               </div>

@@ -543,7 +543,7 @@ for (const theme of ['light', 'dark']) {
         const filled = await paint();
         assert.equal(filled.autofill, true, 'exercise Chromium native autofill pseudo-state');
         assert.match(filled.shadow, /rgb\(255, 255, 255\).*1000px.*inset/, `${name}: white inset must cover UA autofill paint`);
-        assert.equal(filled.color, 'rgb(25, 59, 43)', 'autofill text remains readable');
+        assert.equal(filled.color, 'rgb(23, 23, 23)', 'autofill text remains readable in the monochrome palette');
       }
       await cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [] });
     }

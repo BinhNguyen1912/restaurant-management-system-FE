@@ -56,9 +56,9 @@ function FieldShell({
      * 56px nó đọc ra là "form của một trang phụ". 70px vẫn dưới ngưỡng phình to, và đi kèm cỡ chữ 16px
      * để tỉ lệ không bị "ô to chữ bé".
      */
-    <div className="flex h-[70px] items-center rounded-xl border border-[#d9e0d7] bg-white transition-[border-color,box-shadow] focus-within:border-[#468a5b] focus-within:shadow-[0_0_0_4px_rgba(70,138,91,.14)]">
+    <div className="flex h-[70px] items-center rounded-xl border border-[#949494] bg-white transition-[border-color,box-shadow] focus-within:border-[#171717] focus-within:shadow-[0_0_0_4px_rgba(23,23,23,.14)]">
       <span
-        className="ml-4 flex shrink-0 items-center text-[#829887]"
+        className="ml-4 flex shrink-0 items-center text-[#737373]"
         aria-hidden
       >
         {icon}
@@ -123,7 +123,7 @@ function Login() {
   }
 
   return (
-    <div className="grid min-h-[100svh] w-full grid-cols-1 font-primary lg:h-[100svh] lg:grid-cols-[54fr_46fr] lg:overflow-hidden">
+    <div className="grid min-h-[100svh] w-full grid-cols-1 bg-[#0d0d0d] font-primary lg:h-[100svh] lg:grid-cols-[54fr_46fr] lg:overflow-hidden">
       {/* ── Trái (54%): khối trung tâm + lưới đồ thị chức năng ───────────── */}
       {/*
         Ngưỡng là `lg` (1024px), KHÔNG phải `md` (768px).
@@ -135,11 +135,10 @@ function Login() {
       */}
       <section
         data-testid="login-brand-panel"
-        className="login-brand-panel relative hidden flex-col justify-center overflow-hidden px-3 py-3 text-[#F8F8F4] lg:flex lg:px-4 lg:py-4"
+        className="login-brand-panel relative hidden flex-col justify-center overflow-hidden px-3 py-3 text-[#fafafa] lg:flex lg:px-4 lg:py-4"
       >
         <div aria-hidden className="login-brand-grid pointer-events-none absolute inset-0" />
         <div aria-hidden className="login-brand-grain pointer-events-none absolute inset-0" />
-        <div aria-hidden className="login-brand-vignette pointer-events-none absolute inset-0" />
 
         {/*
           Chỉ còn sơ đồ.
@@ -173,7 +172,7 @@ function Login() {
       */}
       <section
         data-testid="login-form-panel"
-        className="relative flex flex-col bg-[#fcf8f0] px-6 py-6 lg:px-10 lg:py-12"
+        className="relative flex flex-col bg-white px-6 py-6 lg:my-3 lg:mx-0 lg:rounded-[2.25rem] lg:px-10 lg:py-8 xl:my-4 xl:rounded-[2.75rem]"
       >
         {/*
           Hàng ngôn ngữ neo ở góc trên-phải, KHÔNG nằm trong luồng canh giữa.
@@ -186,7 +185,7 @@ function Login() {
           data-testid="login-language"
           className="absolute right-6 top-5 z-20 flex justify-end lg:right-14 lg:top-6"
         >
-          <span className="flex items-center gap-2 text-xs font-bold text-[#637568]">
+          <span className="flex items-center gap-2 text-xs font-bold text-[#737373]">
             <svg
               viewBox="0 0 30 20"
               className="h-4 w-6 rounded-[2px]"
@@ -207,19 +206,19 @@ function Login() {
           className="login-form-shell mx-auto flex w-full max-w-[640px] flex-1 flex-col justify-center"
         >
           <p
-            className="login-enter text-[12px] font-extrabold uppercase tracking-[0.16em] text-[#528361]"
+            className="login-enter text-[12px] font-extrabold uppercase tracking-[0.16em] text-[#737373]"
             style={{ ['--enter-delay' as string]: '80ms' }}
           >
             <T>Cổng quản trị nhà hàng</T>
           </p>
           <h2
-            className="login-enter mt-3 text-[clamp(2rem,3vw,2.9rem)] font-extrabold leading-[1.12] tracking-[-0.05em] text-[#143b29]"
+            className="login-enter mt-3 text-[clamp(2rem,3vw,2.9rem)] font-extrabold leading-[1.12] tracking-[-0.05em] text-[#171717]"
             style={{ ['--enter-delay' as string]: '150ms' }}
           >
             <T>Chào mừng trở lại</T>
           </h2>
           <p
-            className="login-enter login-lede mb-6 mt-2 text-[16px] leading-relaxed text-[#718073] lg:mb-5"
+            className="login-enter login-lede mb-6 mt-2 text-[16px] leading-relaxed text-[#737373] lg:mb-5"
             style={{ ['--enter-delay' as string]: '220ms' }}
           >
             <T>Đăng nhập để tiếp tục công việc của bạn.</T>
@@ -241,7 +240,7 @@ function Login() {
                     className="login-enter space-y-2"
                     style={{ ['--enter-delay' as string]: '290ms' }}
                   >
-                    <FormLabel className="text-[15px] font-bold text-[#264a34]">
+                    <FormLabel className="text-[15px] font-bold text-[#262626]">
                       <T>Tên đăng nhập</T>
                     </FormLabel>
                     <FieldShell
@@ -252,7 +251,7 @@ function Login() {
                           {...field}
                           autoComplete="username"
                           placeholder={t('Nhập tên đăng nhập')}
-                          className={`${styles.field} h-full flex-1 border-0 bg-white px-4 text-[16px] text-[#193b2b] shadow-none placeholder:text-[#9aa99e] focus-visible:ring-0 focus-visible:ring-offset-0`}
+                          className={`${styles.field} h-full flex-1 border-0 bg-white px-4 text-[16px] text-[#171717] shadow-none placeholder:text-[#767676] focus-visible:ring-0 focus-visible:ring-offset-0`}
                         />
                       </FormControl>
                     </FieldShell>
@@ -269,7 +268,7 @@ function Login() {
                     className="login-enter space-y-2"
                     style={{ ['--enter-delay' as string]: '360ms' }}
                   >
-                    <FormLabel className="text-[15px] font-bold text-[#264a34]">
+                    <FormLabel className="text-[15px] font-bold text-[#262626]">
                       <T>Mật khẩu</T>
                     </FormLabel>
                     <FieldShell
@@ -284,7 +283,7 @@ function Login() {
                             showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu',
                           )}
                           aria-pressed={showPassword}
-                          className="mr-2 flex shrink-0 items-center rounded-lg p-2.5 text-[#447957] transition-colors hover:bg-[#eef5ee] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e2a05d]"
+                          className="mr-2 flex shrink-0 items-center rounded-lg p-2.5 text-[#525252] transition-colors hover:bg-[#f5f5f5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171717]"
                         >
                           {showPassword ? (
                             <EyeOff className="h-[18px] w-[18px]" />
@@ -300,7 +299,7 @@ function Login() {
                           type={showPassword ? 'text' : 'password'}
                           autoComplete="current-password"
                           placeholder={t('Nhập mật khẩu')}
-                          className={`${styles.field} h-full flex-1 border-0 bg-white px-4 text-[16px] text-[#193b2b] shadow-none placeholder:text-[#9aa99e] focus-visible:ring-0 focus-visible:ring-offset-0`}
+                          className={`${styles.field} h-full flex-1 border-0 bg-white px-4 text-[16px] text-[#171717] shadow-none placeholder:text-[#767676] focus-visible:ring-0 focus-visible:ring-offset-0`}
                         />
                       </FormControl>
                     </FieldShell>
@@ -324,7 +323,7 @@ function Login() {
                       t('Vui lòng liên hệ quản trị viên để đặt lại mật khẩu'),
                     )
                   }
-                  className="rounded text-[14px] font-extrabold text-[#28754a] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e2a05d]"
+                  className="rounded text-[14px] font-extrabold text-[#262626] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171717]"
                 >
                   <T>Quên mật khẩu?</T>
                 </button>
@@ -333,7 +332,7 @@ function Login() {
               <Button
                 type="submit"
                 disabled={loginMutation.isPending}
-                className="login-cta login-enter h-16 w-full rounded-xl bg-[#1d7547] text-[16px] font-extrabold text-white shadow-[0_10px_24px_rgba(29,117,71,.2)] transition-[background,transform,box-shadow] hover:bg-[#17623b] hover:shadow-[0_14px_26px_rgba(29,117,71,.26)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e2a05d] active:translate-y-0 motion-safe:hover:-translate-y-0.5"
+                className="login-cta login-enter h-16 w-full rounded-xl bg-[#171717] text-[16px] font-extrabold text-white shadow-[0_10px_24px_rgba(0,0,0,.16)] transition-[background,transform,box-shadow] hover:bg-[#303030] hover:shadow-[0_14px_26px_rgba(0,0,0,.22)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171717] active:translate-y-0 motion-safe:hover:-translate-y-0.5"
                 style={{ ['--enter-delay' as string]: '500ms' }}
               >
                 {loginMutation.isPending
@@ -344,14 +343,14 @@ function Login() {
           </Form>
 
           <aside
-            className="login-enter login-demo mt-4 rounded-xl border border-[#d9e0d7] bg-white p-4 text-[15px] text-[#264a34]"
+            className="login-enter login-demo mt-4 rounded-xl border border-[#dedede] bg-[#fafafa] p-4 text-[15px] text-[#262626]"
             style={{ ['--enter-delay' as string]: '570ms' }}
             aria-label="Tài khoản demo"
           >
             <p className="font-bold">Tài khoản demo</p>
             <p className="mt-2">Email: <span className="select-all">admin@order.com</span></p>
             <p>Mật khẩu: <span className="select-all">123456</span></p>
-            <p className="login-demo-note mt-2 text-xs leading-relaxed text-[#637568]">Tài khoản công khai để trải nghiệm. Không nhập dữ liệu nhạy cảm.</p>
+            <p className="login-demo-note mt-2 text-xs leading-relaxed text-[#737373]">Tài khoản công khai để trải nghiệm. Không nhập dữ liệu nhạy cảm.</p>
           </aside>
 
           {/*
@@ -361,8 +360,8 @@ function Login() {
             đọc ra là "form chưa làm xong". Một dòng cam kết + năm bản quyền nhỏ đủ để cột có đáy.
           */}
           <footer className="login-enter login-footer mt-4 flex flex-col items-center gap-1.5 text-center text-[11.5px] leading-relaxed" style={{ ['--enter-delay' as string]: '640ms' }}>
-            <p className="flex items-center gap-1.5 text-[#637568]">
-              <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 text-[#3f8f5e]" aria-hidden>
+            <p className="flex items-center gap-1.5 text-[#737373]">
+              <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 text-[#525252]" aria-hidden>
                 <path
                   fill="currentColor"
                   d="M10 1.8 3.5 4.4v5.1c0 4 2.7 7.4 6.5 8.7 3.8-1.3 6.5-4.7 6.5-8.7V4.4L10 1.8Zm3.4 6.3-4 4a1 1 0 0 1-1.4 0L6 10.1l1.1-1.1 1.6 1.6 3.5-3.5 1.2 1Z"
@@ -370,7 +369,7 @@ function Login() {
               </svg>
               <T>Dữ liệu được mã hoá khi truyền, phiên đăng nhập tự động hết hạn.</T>
             </p>
-            <p className="text-[#9aa99e]">
+            <p className="text-[#767676]">
               <T>Qrder</T>
             </p>
           </footer>
