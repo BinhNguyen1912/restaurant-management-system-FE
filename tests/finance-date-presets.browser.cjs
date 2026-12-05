@@ -99,7 +99,8 @@ test('chọn "Hôm qua" trong Sổ quỹ đổi ô ngày và tham số gửi BE'
 
     // Mở ô chọn và bấm "Hôm qua".
     await trigger.click();
-    await page.getByRole('option', { name: 'Hôm qua' }).click();
+    await page.getByRole('button', { name: 'Hôm qua', exact: true }).click();
+    await page.getByRole('button', { name: 'Áp dụng', exact: true }).click();
 
     // Phải có ít nhất một lời gọi mới với fromDate/toDate, và hai ngày đó bằng nhau = hôm qua.
     const yesterday = new Date();
@@ -133,12 +134,13 @@ test('Báo cáo doanh thu: chọn mốc đồng bộ cả ô ngày, rồi sửa 
     await trigger.waitFor();
 
     // Màn Báo cáo CÓ ô ngày tự chọn — chọn mốc phải ghi đúng vào hai ô đó.
-    const from = page.locator('#report-from');
-    const to = page.locator('#report-to');
-    await from.waitFor();
+    const from = page.locator('input[type="date"]').nth(0);
+    const to = page.locator('input[type="date"]').nth(1);
+    await page.locator('#report-from').waitFor();
 
     await trigger.click();
-    await page.getByRole('option', { name: 'Tuần trước' }).click();
+    await page.getByRole('button', { name: 'Tuần trước', exact: true }).click();
+    await page.getByRole('button', { name: 'Áp dụng', exact: true }).click();
 
     const yesterday = new Date();
     yesterday.setDate(yesterday.getDate() - 7);
@@ -151,7 +153,8 @@ test('Báo cáo doanh thu: chọn mốc đồng bộ cả ô ngày, rồi sửa 
     assert.ok(fromValue <= toValue, 'khoảng phải hợp lệ');
 
     // Sửa tay ⇒ ô chọn không còn giữ mốc đó (không ghi đè lên người dùng).
-    await from.fill('2026-01-05');
+    await page.locator('#report-from').click();
+    await page.getByRole('button', { name: 'Hôm nay', exact: true }).click();
     await page.waitForTimeout(300);
     const placeholder = await page.getByLabel('Chọn khoảng thời gian nhanh').innerText();
     assert.ok(

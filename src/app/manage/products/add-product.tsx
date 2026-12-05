@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { PlusCircle, Upload, Plus, X } from 'lucide-react';
+import { PlusCircle, Plus, X } from 'lucide-react';
 import { toast } from 'react-toastify';
 
 import { Button } from '@/components/ui/button';
@@ -27,6 +27,7 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Switch } from '@/components/ui/switch';
+import { ImageUpload } from '@/components/ui/image-upload';
 
 import DialogCategory from './dialog-category';
 import {
@@ -58,7 +59,6 @@ export default function AddDish() {
   const [pendingImages, setPendingImages] = useState<PendingImage[]>([]);
   /** blob preview URL của ảnh tuỳ chọn biến thể -> File tương ứng (upload khi submit) */
   const [variantFiles, setVariantFiles] = useState<Record<string, File>>({});
-  const imageInputRef = useRef<HTMLInputElement>(null);
   const addProductMutation = useAddProductMutation();
 
   const form = useForm<CreateProductFormType>({
@@ -116,24 +116,6 @@ export default function AddDish() {
   };
 
   // ===== ẢNH SẢN PHẨM =====
-  const handleFilesChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selected = e.target.files;
-    if (!selected || selected.length === 0) return;
-
-    const incoming = Array.from(selected).map((file) => ({
-      id: `${file.name}-${file.size}-${file.lastModified}-${Math.random()
-        .toString(36)
-        .slice(2)}`,
-      file,
-      previewUrl: createPreviewUrl(file),
-    }));
-
-    // Cộng dồn ảnh thay vì ghi đè (trước đây chọn ảnh lần 2 là mất ảnh lần 1)
-    setPendingImages((prev) => [...prev, ...incoming]);
-    // Cho phép chọn lại đúng file vừa xoá
-    e.target.value = '';
-  };
-
   const removePendingImage = (index: number) => {
     const target = pendingImages[index];
     if (!target) return;
@@ -363,77 +345,35 @@ export default function AddDish() {
           >
             <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
               {/* Hình & Upload */}
-              <div className="md:col-span-1 flex flex-col items-center gap-4">
-                <div className="grid grid-cols-2 gap-2">
-                  {images.map((src, idx) => (
-                    <div
-                      key={`uploaded-${src}-${idx}`}
-                      className="relative w-32 h-32 rounded-lg overflow-hidden border"
-                    >
-                      <img
-                        src={src}
-                        alt={`Ảnh ${idx + 1}`}
-                        className="w-full h-full object-cover"
-                      />
-                      <Button
-                        type="button"
-                        size="icon"
-                        variant="ghost"
-                        className="absolute top-1 right-1 p-0"
-                        onClick={() => removeUploadedImage(idx)}
-                      >
-                        <X className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  ))}
-
-                  {pendingImages.map((item, idx) => (
-                    <div
-                      key={item.id}
-                      className="relative w-32 h-32 rounded-lg overflow-hidden border"
-                    >
-                      <img
-                        src={item.previewUrl}
-                        alt={`Ảnh chờ upload ${idx + 1}`}
-                        className="w-full h-full object-cover"
-                      />
-                      <Button
-                        type="button"
-                        size="icon"
-                        variant="ghost"
-                        className="absolute top-1 right-1 p-0"
-                        onClick={() => removePendingImage(idx)}
-                      >
-                        <X className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  ))}
-
-                  {images.length === 0 && pendingImages.length === 0 && (
-                    <div className="relative w-32 h-32 rounded-lg border-2 border-dashed border-gray-300 flex items-center justify-center">
-                      <Upload className="h-8 w-8 text-gray-400" />
-                    </div>
-                  )}
-                </div>
-
-                <input
-                  type="file"
-                  accept="image/*"
+              <div className="md:col-span-1 flex flex-col gap-4">
+                <ImageUpload
+                  id="dish-images"
                   multiple
-                  className="hidden"
-                  ref={imageInputRef}
-                  onChange={handleFilesChange}
+                  maxFiles={10}
+                  maxSizeMb={5}
+                  value={[
+                    ...images.map((url) => ({ url })),
+                    ...pendingImages.map((item) => ({ file: item.file })),
+                  ]}
+                  onFilesChange={(files) =>
+                    // Cộng dồn ảnh thay vì ghi đè: chọn lần 2 không mất ảnh lần 1
+                    setPendingImages((prev) => [
+                      ...prev,
+                      ...files.map((file) => ({
+                        id: `${file.name}-${file.size}-${file.lastModified}-${Math.random()
+                          .toString(36)
+                          .slice(2)}`,
+                        file,
+                        previewUrl: createPreviewUrl(file),
+                      })),
+                    ])
+                  }
+                  onRemove={(index) => {
+                    if (index < images.length) removeUploadedImage(index);
+                    else removePendingImage(index - images.length);
+                  }}
+                  hint={t('PNG, JPG, WEBP · tối đa 10 ảnh, mỗi ảnh dưới 5MB')}
                 />
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => imageInputRef.current?.click()}
-                >
-                  <Upload className="h-4 w-4 mr-1" /> Tải ảnh lên
-                </Button>
-                <p className="text-xs text-muted-foreground text-center">
-                  <T>Tối đa 10 ảnh, mỗi ảnh &lt; 5MB</T>
-                </p>
               </div>
 
               {/* Thông tin cơ bản */}

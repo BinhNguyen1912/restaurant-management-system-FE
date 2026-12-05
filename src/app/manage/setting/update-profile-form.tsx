@@ -3,13 +3,13 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Upload } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Form, FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { ImageUpload } from '@/components/ui/image-upload';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useMeProfile, useUpdateMeMutation } from '@/app/queries/useAccount';
 import { mediaApiRequest } from '@/apiRequest/media';
 import { toast } from 'react-toastify';
@@ -27,7 +27,6 @@ import { T } from '@/components/t';
 export default function UpdateProfileForm() {
   const { t } = useI18n();
   const [file, setFile] = useState<File | undefined>(undefined);
-  const avatarInputRef = useRef<HTMLInputElement>(null);
   const { data, refetch } = useMeProfile();
   const role = data?.payload?.role?.name ?? '...';
   const form = useForm<UpdateMeBodyType>({
@@ -121,33 +120,28 @@ export default function UpdateProfileForm() {
                 // eslint-disable-next-line @typescript-eslint/no-unused-vars
                 render={({ field }) => (
                   <FormItem>
-                    <div className="flex gap-2 items-start justify-start">
-                      <Avatar className="aspect-square w-[100px] h-[100px] rounded-md object-cover">
-                        <AvatarImage src={previewAvatar ?? undefined} />
+                    <div className="flex flex-wrap items-start gap-3">
+                      <Avatar className="aspect-square h-[100px] w-[100px] rounded-md object-cover">
+                        <AvatarImage src={previewAvatar ?? undefined} alt={name} />
                         <AvatarFallback className="rounded-none">
                           {name}
                         </AvatarFallback>
                       </Avatar>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        ref={avatarInputRef}
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          setFile(file);
-                          field.onChange('http://localhost:3000/' + field.name);
+                      <ImageUpload
+                        className="w-full max-w-xs"
+                        value={file ? [{ file }] : avatar ? [{ url: avatar }] : []}
+                        onFilesChange={(files) => {
+                          const picked = files[0];
+                          if (!picked) return;
+                          setFile(picked);
+                          field.onChange('http://localhost:3000/' + picked.name);
                         }}
+                        onRemove={() => {
+                          setFile(undefined);
+                          field.onChange('');
+                        }}
+                        hint="PNG, JPG · tối đa 5MB"
                       />
-                      <button
-                        className="flex aspect-square w-[100px] items-center justify-center rounded-md border border-dashed"
-                        type="button"
-                        onClick={() => avatarInputRef.current?.click()}
-                      >
-                        {/* ICON */}
-                        <Upload className="h-4 w-4 text-muted-foreground" />
-                        <span className="sr-only">Upload</span>
-                      </button>
                     </div>
                   </FormItem>
                 )}
