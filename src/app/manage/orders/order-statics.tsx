@@ -4,8 +4,11 @@ import {
   CookingPot,
   HandCoins,
   Loader,
+  PlusCircle,
   Users,
 } from 'lucide-react';
+import AddOrder from '@/app/manage/orders/add-order';
+import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import {
   OrderStatusIcon,
@@ -53,6 +56,8 @@ export default function OrderStatics({
   dataOrder?: OrdersListResType['data'];
 }) {
   const [selectedTableId, setSelectedTableId] = useState<number | null>(null);
+  /** Mở form tạo đơn ngay tại bàn trống (bàn đã biết, không cần chọn lại). */
+  const [creating, setCreating] = useState(false);
 
   // Query để lấy đơn hàng theo tableNodeId
   const { data: tableOrdersData, isLoading: isLoadingTableOrders } =
@@ -216,10 +221,33 @@ export default function OrderStatics({
                 );
               })()
             ) : (
-              <div className="flex justify-center items-center py-8">
-                <div className="text-sm text-muted-foreground">
+              /*
+               * Bàn trống: câu trả lời hữu ích không phải "không có đơn" mà là "tạo đơn cho bàn
+               * này". Trước đây chỉ có một dòng chữ, nên lễ tân phải đóng dialog, nhớ số bàn, bấm
+               * "Tạo đơn hàng" ở góc màn hình rồi chọn lại đúng bàn đó — ba bước cho một việc, và
+               * bước thứ ba là chỗ dễ chọn nhầm bàn nhất.
+               *
+               * Bàn đã biết (chính là bàn vừa bấm) nên truyền thẳng vào `initialTableNodeId`:
+               * form mở với bàn điền sẵn và khoá ô chọn bàn.
+               */
+              <div className="flex flex-col items-center gap-3 py-8 text-center">
+                <p className="text-sm text-muted-foreground">
                   <T>Không có đơn hàng nào tại bàn này</T>
-                </div>
+                </p>
+                {selectedTableId && (
+                  <AddOrder
+                    hideTrigger
+                    open={creating}
+                    onOpenChange={setCreating}
+                    initialTableNodeId={selectedTableId}
+                  />
+                )}
+                {selectedTableId && (
+                  <Button size="sm" className="gap-1" onClick={() => setCreating(true)}>
+                    <PlusCircle className="h-3.5 w-3.5" />
+                    <T>Tạo đơn hàng cho bàn này</T>
+                  </Button>
+                )}
               </div>
             )}
           </div>

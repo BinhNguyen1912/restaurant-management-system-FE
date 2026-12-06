@@ -44,9 +44,31 @@ interface SkuSelection {
   productId: number;
 }
 
-export default function AddOrder() {
+export default function AddOrder({
+  /**
+   * Bàn đã chọn sẵn (mở form từ một bàn cụ thể, ví dụ bàn trống trên trang Đơn hàng).
+   * Có giá trị thì form mở luôn và ô "Chọn bàn" bị khoá: người dùng đã nói rõ bàn nào rồi, bắt
+   * chọn lại là thêm một bước để gây nhầm.
+   */
+  initialTableNodeId,
+  /** Ẩn nút trigger — component được điều khiển từ bên ngoài qua `open`/`onOpenChange`. */
+  hideTrigger = false,
+  open: openProp,
+  onOpenChange,
+}: {
+  initialTableNodeId?: number;
+  hideTrigger?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+} = {}) {
   const { t } = useI18n();
-  const [open, setOpen] = useState(false);
+  const [openState, setOpenState] = useState(false);
+  const isControlled = openProp !== undefined;
+  const open = isControlled ? openProp : openState;
+  const setOpen = (next: boolean) => {
+    if (!isControlled) setOpenState(next);
+    onOpenChange?.(next);
+  };
   const [selectedGuest, setSelectedGuest] = useState<
     GuestListType['data'][0] | null
   >(null);
@@ -87,7 +109,7 @@ export default function AddOrder() {
     resolver: zodResolver(CreateGuestSchema),
     defaultValues: {
       name: '',
-      tableNodeId: 0,
+      tableNodeId: initialTableNodeId ?? 0,
     },
   });
   const name = form.watch('name');
@@ -217,14 +239,16 @@ export default function AddOrder() {
       }}
       open={open}
     >
-      <DialogTrigger asChild>
-        <Button size="sm" className="h-7 gap-1">
-          <PlusCircle className="h-3.5 w-3.5" />
-          <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-            <T>Tạo đơn hàng</T>
-          </span>
-        </Button>
-      </DialogTrigger>
+      {!hideTrigger && (
+        <DialogTrigger asChild>
+          <Button size="sm" className="h-7 gap-1">
+            <PlusCircle className="h-3.5 w-3.5" />
+            <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+              <T>Tạo đơn hàng</T>
+            </span>
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent className="sm:max-w-[1200px] max-h-[90vh] overflow-auto">
         <DialogHeader>
           <DialogTitle>{t("Tạo đơn hàng")}</DialogTitle>
@@ -296,11 +320,18 @@ export default function AddOrder() {
                             ? `Bàn #${field.value}`
                             : 'Chưa chọn bàn'}
                         </div>
-                        <TablesDialog
-                          onChoose={(table) => {
-                            field.onChange(table.id);
-                          }}
-                        />
+                        {/*
+                          Bàn đã được chọn từ nơi mở form (bàn trống trên trang Đơn hàng) thì không
+                          hiện nút đổi bàn: người dùng vừa bấm đúng bàn đó, cho đổi ở đây chỉ tạo ra
+                          đường tạo đơn nhầm bàn mà không ai ngờ.
+                        */}
+                        {initialTableNodeId === undefined && (
+                          <TablesDialog
+                            onChoose={(table) => {
+                              field.onChange(table.id);
+                            }}
+                          />
+                        )}
                       </div>
                       <FormMessage />
                     </FormItem>

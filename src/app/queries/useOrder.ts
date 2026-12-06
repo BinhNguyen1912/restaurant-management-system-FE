@@ -73,7 +73,16 @@ export const useCreateGuestOrderMutation = () => {
   });
 };
 
+/**
+ * Tạo đơn cho khách.
+ *
+ * `onSuccess` bắt buộc phải có: trang Đơn hàng mở dialog một bàn và đọc danh sách đơn theo
+ * `tableNodeId`. Thiếu bước làm mới thì tạo đơn xong dialog vẫn hiện "không có đơn hàng nào" —
+ * người dùng bấm tạo lần hai và sinh đơn trùng. Làm mới cùng bộ nguồn như chuyển bàn/gộp đơn, và
+ * thêm `tableNodes` vì bàn vừa có khách nên trạng thái sơ đồ đổi.
+ */
 export const useCreateOrderForGuestMutation = () => {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({
       guestId,
@@ -84,6 +93,11 @@ export const useCreateOrderForGuestMutation = () => {
       orders: GuestCreateNewOrderType;
       voucherCode?: string;
     }) => orderApiRequest.createOrderForGuest(guestId, orders, voucherCode),
+    onSuccess: () => {
+      for (const queryKey of [['orders'], ['order-detail'], ['tableNodes'], ['invoices']]) {
+        queryClient.invalidateQueries({ queryKey });
+      }
+    },
   });
 };
 
