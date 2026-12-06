@@ -3,11 +3,22 @@ import type { Metadata } from 'next';
 import { chapters, chapterHref, certaintyLabels } from '@/content/museum/chapters';
 import { getLocaleFromCookies } from '@/i18n/server';
 
-export const metadata: Metadata = {
-  title: 'Bảo tàng ẩm thực Việt Nam | B’Restaurant',
-  description:
-    'Tám phòng kể chuyện ẩm thực Việt qua hiện vật có nguồn, kèm nhãn mức độ chắc chắn của từng nhận định.',
-};
+/**
+ * Tiêu đề phải theo ngôn ngữ người đọc, giống trang từng phòng. Trước đây là hằng
+ * số tiếng Việt nên tab trình duyệt và kết quả tìm kiếm vẫn ra tiếng Việt khi người
+ * dùng chọn EN.
+ */
+export function generateMetadata(): Metadata {
+  const english = getLocaleFromCookies() === 'en';
+  return {
+    title: english
+      ? 'Vietnamese food museum | B’Restaurant'
+      : 'Bảo tàng ẩm thực Việt Nam | B’Restaurant',
+    description: english
+      ? 'Eight rooms telling Vietnamese food history through sourced objects, each labelled with the certainty of its claims.'
+      : 'Tám phòng kể chuyện ẩm thực Việt qua hiện vật có nguồn, kèm nhãn mức độ chắc chắn của từng nhận định.',
+  };
+}
 
 export default function MuseumIndexPage() {
   const locale = getLocaleFromCookies();
