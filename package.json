@@ -8,7 +8,7 @@
     "build": "node scripts/next-build.mjs",
     "start": "next start",
     "lint": "next lint",
-    "check:content": "node scripts/check-museum-content.mjs && node scripts/check-i18n-parity.mjs",
+    "check:content": "node scripts/check-museum-content.mjs && node scripts/check-i18n-parity.mjs && node --test tests/hidden-museum-nav.test.cjs",
     "test:browser": "node --test tests/museum.browser.cjs"
   },
   "dependencies": {

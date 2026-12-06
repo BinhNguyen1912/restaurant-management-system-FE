@@ -33,11 +33,18 @@ const menuItems: {
     href: '/',
   },
 
-  {
-    // Bảo tàng là trang công khai, không cần đăng nhập — khác /guest/menu.
-    title: 'Bảo tàng ẩm thực',
-    href: '/museum',
-  },
+  /*
+   * Mục "Bảo tàng ẩm thực" TẠM ẨN khỏi thanh điều hướng theo yêu cầu của chủ quán.
+   *
+   * Cố ý chỉ comment mục menu, KHÔNG xoá route: `/museum` và `/museum/[slug]` vẫn
+   * render, vẫn qua cổng nội dung + test trình duyệt. Bật lại = bỏ comment khối này.
+   * Lưu ý: ai biết URL vẫn vào được trực tiếp; muốn chặn hẳn thì phải chặn ở route.
+   */
+  // {
+  //   // Bảo tàng là trang công khai, không cần đăng nhập — khác /guest/menu.
+  //   title: 'Bảo tàng ẩm thực',
+  //   href: '/museum',
+  // },
   {
     title: 'Thực đơn',
     href: '/guest/menu',
