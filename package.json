@@ -7,7 +7,9 @@
     "dev:turbo": "next dev --turbo",
     "build": "node scripts/next-build.mjs",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "check:content": "node scripts/check-museum-content.mjs && node scripts/check-i18n-parity.mjs",
+    "test:browser": "node --test tests/museum.browser.cjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

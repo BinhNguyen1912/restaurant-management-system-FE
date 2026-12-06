@@ -26,6 +26,11 @@ jobs:
       - name: Typecheck
         run: npx tsc --noEmit
 
+      # Cổng nội dung bảo tàng + parity i18n: hai lỗi đã lọt qua review một lần
+      # (ảnh sai hiện vật, chuỗi <T> chưa dịch) nên phải chạy trong CI, không chỉ local.
+      - name: Museum content + i18n gates
+        run: npm run check:content
+
       # `next build` cần các biến NEXT_PUBLIC_*; thiếu thì build lỗi hoặc tạo bundle sai.
       # Đây là giá trị giả, chỉ để build chạy được.
       - name: Build

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import SafeImage from '@/components/SafeImage';
 import { Card, CardContent } from '@/components/ui/card';
@@ -130,9 +131,17 @@ export default function HorizontalScrollDishes({ products }: { products?: Public
                 <span className="text-xl font-bold text-yellow-600">
                   {priceOf(dish).toLocaleString(locale === 'en' ? 'en-US' : 'vi-VN')}đ
                 </span>
-                <button className="rounded-lg bg-yellow-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-yellow-600">
-                  <T>Thêm vào giỏ</T>
-                </button>
+                {/*
+                  Nút "Thêm vào giỏ" cũ không có handler và cũng không phải giỏ hàng thật
+                  (giỏ hàng của khách nằm ở /guest/menu theo SKU). Thay bằng lối vào thực đơn
+                  để không hứa một hành động không tồn tại.
+                */}
+                <Link
+                  href="/guest/menu"
+                  className="rounded-lg bg-yellow-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-yellow-600"
+                >
+                  <T>Xem thực đơn</T>
+                </Link>
               </div>
             </CardContent>
           </Card>

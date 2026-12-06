@@ -34,6 +34,11 @@ const menuItems: {
   },
 
   {
+    // Bảo tàng là trang công khai, không cần đăng nhập — khác /guest/menu.
+    title: 'Bảo tàng ẩm thực',
+    href: '/museum',
+  },
+  {
     title: 'Thực đơn',
     href: '/guest/menu',
     role: [Role.GUEST],

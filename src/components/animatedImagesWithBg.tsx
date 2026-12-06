@@ -1,6 +1,7 @@
 // components/AnimatedImagesOnBg.jsx
 'use client';
 
+import Link from 'next/link';
 import { motion } from 'framer-motion';
 import SafeImage from '@/components/SafeImage';
 import { Button } from '@/components/ui/button';
@@ -140,11 +141,19 @@ const AnimatedImagesOnBg = () => {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.6 }}
           >
+            {/*
+              Trước đây nút này không có handler: người dùng bấm không xảy ra gì.
+              Đích thật là khu thực đơn của khách; middleware sẽ đưa sang /auth/login
+              nếu chưa đăng nhập, nên không cần tự kiểm tra quyền ở đây.
+            */}
             <Button
+              asChild
               size="lg"
               className="bg-amber-600 hover:bg-amber-700 text-white px-8 py-4 text-lg font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
             >
-              <T>Xem menu</T>
+              <Link href="/guest/menu">
+                <T>Xem menu</T>
+              </Link>
             </Button>
           </motion.div>
         </div>
