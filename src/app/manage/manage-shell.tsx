@@ -6,6 +6,7 @@ import MobileNavLinks from '@/app/manage/mobile-nav-links';
 import NavLinks from '@/app/manage/nav-links';
 import { ModeToggle } from '@/components/ToggleTheme';
 import AdminConversationDialog from '@/components/admin-conversation-dialog';
+import AssistantDialog from '@/components/assistant-dialog';
 import { QuickReminderDialog } from '@/components/reminderDialog';
 import { LocaleSwitcher } from '@/components/locale-switcher';
 import { ActiveBranchBadge } from '@/components/active-branch-badge';
@@ -23,7 +24,9 @@ const NAV_STORAGE_KEY = 'manage-nav-open';
  *
  * Mặc định MỞ để đọc được tên mục; ai cần rộng chỗ thì bấm nút thu lại, lựa chọn được nhớ.
  */
-export default function ManageShell({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function ManageShell({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   const [navOpen, setNavOpen] = useState(true);
 
   // Đọc sau khi mount: server không có localStorage. Mặc định mở nên chỉ người đã thu mới thấy nhảy.
@@ -56,6 +59,8 @@ export default function ManageShell({ children }: Readonly<{ children: React.Rea
           {/* BÊN PHẢI: cụm tiện ích, mọi nút cùng một cỡ (h-9 w-9) và cùng kiểu ghost */}
           <div className="ml-auto flex items-center gap-1">
             <QuickReminderDialog triggerVariant="icon" />
+            {/* Trợ lý tra cứu AI: component tự ẩn nếu tài khoản không có quyền POST /assistant/messages. */}
+            <AssistantDialog />
             <AdminConversationDialog />
             <LocaleSwitcher />
             <ModeToggle />
