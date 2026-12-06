@@ -1,6 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { endOfDay, format, startOfDay } from 'date-fns';
+import { endOfDay, startOfDay } from 'date-fns';
+import type { DatePreset } from '@/lib/date-presets';
+import DateRangePresetSelect from '@/components/date-range-preset-select';
 import {
   ColumnDef,
   ColumnFiltersState,
@@ -102,6 +104,8 @@ export default function GuestsDialog({
   const [open, setOpen] = useState(false);
   const [fromDate, setFromDate] = useState(initFromDate);
   const [toDate, setToDate] = useState(initToDate);
+  /** Mốc đang áp ở nút khoảng ngày; `undefined` = khoảng tuỳ chọn. */
+  const [preset, setPreset] = useState<DatePreset | undefined>('today');
 
   // API call
   const { data: dataGuests, isLoading } = useGetGuestListQuery({
@@ -162,6 +166,7 @@ export default function GuestsDialog({
   const resetDateFilter = () => {
     setFromDate(initFromDate);
     setToDate(initToDate);
+    setPreset('today');
   };
 
   return (
@@ -177,25 +182,15 @@ export default function GuestsDialog({
         <div className="w-full">
           {/* Date Filters */}
           <div className="flex flex-wrap gap-2">
-            <div className="flex items-center">
-              <span className="mr-2">{t("Từ")}</span>
-              <Input
-                type="datetime-local"
-                placeholder={t("Từ ngày")}
-                className="text-sm"
-                value={format(fromDate, 'yyyy-MM-dd HH:mm').replace(' ', 'T')}
-                onChange={(event) => setFromDate(new Date(event.target.value))}
-              />
-            </div>
-            <div className="flex items-center">
-              <span className="mr-2">{t("Đến")}</span>
-              <Input
-                type="datetime-local"
-                placeholder={t("Đến ngày")}
-                value={format(toDate, 'yyyy-MM-dd HH:mm').replace(' ', 'T')}
-                onChange={(event) => setToDate(new Date(event.target.value))}
-              />
-            </div>
+            {/* Một nút khoảng ngày — xem ghi chú ở `order-table.tsx`, cùng lý do. */}
+            <DateRangePresetSelect
+              value={preset}
+              onChange={(range) => {
+                setFromDate(startOfDay(new Date(`${range.from}T00:00:00`)));
+                setToDate(endOfDay(new Date(`${range.to}T00:00:00`)));
+                setPreset(undefined);
+              }}
+            />
             <Button variant="outline" onClick={resetDateFilter}>
               Reset
             </Button>

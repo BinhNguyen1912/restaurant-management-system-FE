@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { format, isSameDay, subDays } from 'date-fns'
 import { CalendarDays } from 'lucide-react'
 import { vi } from 'date-fns/locale'
 import type { DateRange } from 'react-day-picker'
@@ -78,6 +79,119 @@ export default function DateRangePresetSelect({
               onChange({ from: toIsoDay(date.from), to: toIsoDay(date.to) }, draftPreset)
               setOpen(false)
             }}>{t('Áp dụng')}</Button>
+          </div>
+        </PopoverContent>
+      </Popover>
+    </div>
+  )
+}
+
+/**
+ * Chọn MỘT ngày, cùng hình thức với `DateRangePresetSelect`.
+ *
+ * Màn Đặt bàn chỉ xem một ngày: timeline theo giờ của ngày đó, và BE nhận `fromDate`/`toDate` bằng
+ * đầu/cuối ngày. Dùng range picker ở đó là sai ngữ nghĩa — người dùng chọn hai ngày mà màn hình chỉ
+ * hiện được một.
+ *
+ * Vì sao vẫn là popover chứ không để `<input type="date">`: ô ngày native trông khác hẳn các bộ lọc
+ * còn lại (Sổ quỹ, Sổ cái, Đối soát, Báo cáo, Đơn hàng) và không có mốc nhanh. Ở đây giữ đúng một
+ * kiểu: bấm nút → chọn Hôm nay / Hôm qua / … hoặc bấm trên lịch → Áp dụng.
+ */
+export function DatePickerButton({
+  value,
+  onChange,
+  className,
+}: {
+  /** `yyyy-MM-dd` theo giờ máy. */
+  value: string
+  onChange: (day: string) => void
+  className?: string
+}) {
+  const { t } = useI18n()
+  const [open, setOpen] = useState(false)
+  const selected = value ? new Date(`${value}T00:00:00`) : undefined
+  const [month, setMonth] = useState(selected ?? new Date())
+  const [draft, setDraft] = useState<Date | undefined>(selected)
+
+  const quick: Array<[string, Date]> = [
+    [t('Hôm nay'), new Date()],
+    [t('Hôm qua'), subDays(new Date(), 1)],
+    [t('7 ngày trước'), subDays(new Date(), 7)],
+    [t('30 ngày trước'), subDays(new Date(), 30)],
+  ]
+
+  return (
+    <div className={`flex flex-col justify-end ${className ?? ''}`} data-testid="date-picker-button">
+      <span className="mb-1 block text-xs font-medium leading-4 text-muted-foreground">
+        {t('Ngày')}
+      </span>
+      <Popover
+        open={open}
+        onOpenChange={(next) => {
+          if (next) {
+            setDraft(selected)
+            setMonth(selected ?? new Date())
+          }
+          setOpen(next)
+        }}
+      >
+        <PopoverTrigger asChild>
+          <Button
+            type="button"
+            variant="outline"
+            className="h-10 w-[210px] justify-start font-normal"
+            aria-label={t('Chọn ngày')}
+          >
+            <CalendarDays className="mr-2 size-4 shrink-0" aria-hidden />
+            <span className="truncate">
+              {selected ? format(selected, 'dd/MM/yyyy') : t('Chọn ngày')}
+            </span>
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent align="start" className="w-auto max-w-[calc(100vw-2rem)] p-0">
+          <div className="flex max-sm:flex-col">
+            <div className="flex flex-col gap-0.5 border-b p-2 sm:w-40 sm:border-b-0 sm:border-r">
+              {quick.map(([label, day]) => (
+                <Button
+                  key={label}
+                  type="button"
+                  size="sm"
+                  variant={draft && isSameDay(draft, day) ? 'secondary' : 'ghost'}
+                  className="justify-start"
+                  onClick={() => {
+                    setDraft(day)
+                    setMonth(day)
+                  }}
+                >
+                  {label}
+                </Button>
+              ))}
+            </div>
+            <Calendar
+              locale={vi}
+              mode="single"
+              month={month}
+              onMonthChange={setMonth}
+              selected={draft}
+              onSelect={(day) => day && setDraft(day)}
+            />
+          </div>
+          <div className="flex justify-end gap-2 border-t p-2">
+            <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)}>
+              {t('Hủy')}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              disabled={!draft}
+              onClick={() => {
+                if (!draft) return
+                onChange(toIsoDay(draft))
+                setOpen(false)
+              }}
+            >
+              {t('Áp dụng')}
+            </Button>
           </div>
         </PopoverContent>
       </Popover>

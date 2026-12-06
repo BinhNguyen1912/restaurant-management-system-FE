@@ -15,6 +15,7 @@ import { toast } from 'react-toastify';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { DatePickerButton } from '@/components/date-range-preset-select';
 import {
   Select,
   SelectContent,
@@ -295,18 +296,12 @@ export default function ReservationBoard() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-3">
-        <div className="space-y-1">
-          <label className="text-sm font-medium" htmlFor="reservation-date">
-            {t('Ngày')}
-          </label>
-          <Input
-            id="reservation-date"
-            type="date"
-            value={date}
-            className="w-44"
-            onChange={(event) => setDate(event.target.value)}
-          />
-        </div>
+        {/*
+          Một nút ngày, không phải `<input type="date">`: mọi bộ lọc ngày khác trong app (Sổ quỹ,
+          Sổ cái, Đối soát, Báo cáo, Đơn hàng) đều là nút mở popover với mốc nhanh. Ô native ở đây
+          là chỗ duy nhất còn lệch kiểu.
+        */}
+        <DatePickerButton value={date} onChange={setDate} />
         <div className="space-y-1">
           <label className="text-sm font-medium" htmlFor="reservation-from">
             {t('Từ giờ')}
