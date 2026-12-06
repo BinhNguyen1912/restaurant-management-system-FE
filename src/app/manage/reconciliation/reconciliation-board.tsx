@@ -106,29 +106,18 @@ export default function ReconciliationBoard() {
                 setPreset(next);
               }}
             />
+            {/*
+              Hai ô "Từ ngày"/"Đến ngày" đã BỎ: trùng chức năng với nút "Khoảng nhanh" bên trái
+              và chính chúng làm hàng lọc lệch tâm (khối nhãn 58px so với nút 40px).
+            */}
             <div className="grid gap-1">
-              <Label htmlFor="from">{t("Từ ngày")}</Label>
-              <Input
-                id="from"
-                type="date"
-                value={fromDate}
-                onChange={(e) => {
-                  setFromDate(e.target.value);
-                  setPreset(undefined);
-                }}
-              />
-            </div>
-            <div className="grid gap-1">
-              <Label htmlFor="to">{t("Đến ngày")}</Label>
-              <Input
-                id="to"
-                type="date"
-                value={toDate}
-                onChange={(e) => {
-                  setToDate(e.target.value);
-                  setPreset(undefined);
-                }}
-              />
+              <Label>{t('Kỳ đang xem')}</Label>
+              <div
+                className="flex h-10 items-center rounded-md border border-input bg-muted/40 px-3 text-sm"
+                aria-live="polite"
+              >
+                {fromDate} → {toDate}
+              </div>
             </div>
             <Button variant="outline" onClick={() => refetch()} disabled={isFetching}>
               <RefreshCw className="mr-1 h-4 w-4" /> Kiểm lại

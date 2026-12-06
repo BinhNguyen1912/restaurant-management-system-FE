@@ -34,8 +34,16 @@ export default function DateRangePresetSelect({
   const [draftPreset, setDraftPreset] = useState<DatePreset | undefined>(value)
 
   return (
-    <div className={`flex flex-col justify-end ${className ?? ''}`} data-testid="date-preset-select">
-      <span className="mb-1 block text-xs font-medium leading-4 text-muted-foreground">
+    /*
+     * Nhãn nằm INLINE cạnh nút, không xếp trên.
+     *
+     * Bản trước dùng `flex-col` + nhãn phía trên nên cả khối cao 60px trong khi các điều khiển khác
+     * trong cùng thanh (ô ngày, nút Reset/Tải lại) chỉ 40px — dù cha có `items-end`, khối này vẫn
+     * cao hơn và đẩy lệch tâm 10px. Đo trên trình duyệt thấy rõ: 60px vs 40px.
+     * Nhãn inline giữ nguyên nghĩa, và mọi điều khiển trong thanh cùng cao 40px.
+     */
+    <div className={`flex items-center gap-2 ${className ?? ''}`} data-testid="date-preset-select">
+      <span className="hidden whitespace-nowrap text-xs font-medium text-muted-foreground sm:inline">
         {t('Khoảng nhanh')}
       </span>
       <Popover open={open} onOpenChange={(next) => {
@@ -48,7 +56,7 @@ export default function DateRangePresetSelect({
         setOpen(next)
       }}>
         <PopoverTrigger asChild>
-          <Button type="button" variant="outline" className="h-10 w-[210px] justify-start font-normal" aria-label={t('Chọn khoảng thời gian nhanh')}>
+          <Button type="button" variant="outline" className="h-10 w-[190px] justify-start font-normal" aria-label={t('Chọn khoảng thời gian nhanh')}>
             <CalendarDays className="mr-2 size-4 shrink-0" aria-hidden />
             <span className="truncate">{value ? t(DATE_PRESET_LABELS[value]) : t('Chọn khoảng')}</span>
           </Button>
@@ -121,8 +129,13 @@ export function DatePickerButton({
   ]
 
   return (
-    <div className={`flex flex-col justify-end ${className ?? ''}`} data-testid="date-picker-button">
-      <span className="mb-1 block text-xs font-medium leading-4 text-muted-foreground">
+    <div className={`flex items-center gap-2 ${className ?? ''}`} data-testid="date-picker-button">
+      {/*
+        Nhãn INLINE, không xếp trên — cùng lý do đã ghi ở `DateRangePresetSelect`: nhãn trên làm
+        khối cao 58px trong khi các nút cạnh nó cao 40px, nên hàng lọc lệch tâm (đo được 57px trên
+        màn Sổ cái). Muốn giữ chữ "Ngày" mà vẫn thẳng hàng thì nhãn phải nằm ngang.
+      */}
+      <span className="hidden whitespace-nowrap text-xs font-medium text-muted-foreground sm:inline">
         {t('Ngày')}
       </span>
       <Popover
@@ -139,7 +152,7 @@ export function DatePickerButton({
           <Button
             type="button"
             variant="outline"
-            className="h-10 w-[210px] justify-start font-normal"
+            className="h-10 w-[170px] justify-start font-normal"
             aria-label={t('Chọn ngày')}
           >
             <CalendarDays className="mr-2 size-4 shrink-0" aria-hidden />

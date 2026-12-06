@@ -1,8 +1,7 @@
 'use client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { endOfDay, format, startOfDay } from 'date-fns';
+import { endOfDay, startOfDay } from 'date-fns';
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useDashBoardIndicators } from '@/app/queries/useIndicator';
@@ -163,14 +162,17 @@ export default function DashboardMain() {
   return (
     <div className="space-y-4">
       {/*
-        Thanh lọc ngày: canh ĐÁY (`items-end`) và mọi điều khiển cao đúng 40px.
+        Thanh lọc ngày: MỘT nút "Khoảng nhanh" + Reset, không còn hai ô "Từ/Đến".
 
-        Trước đây thanh này là `flex-wrap gap-2` không canh gì, nên mỗi điều khiển tự quyết chiều
-        cao: "Khoảng nhanh" có nhãn phía trên (cao 60px), các ô ngày có nhãn ngang, còn Reset chỉ cao
-        40px. Kết quả là Reset trôi lên ngang hàng với nhãn, ba độ cao khác nhau — đúng kiểu "cái
-        trên cái thấp".
+        Hai ô `datetime-local` là thừa: nút "Khoảng nhanh" đã mở lịch chọn khoảng tuỳ ý (bấm ngày
+        đầu, bấm ngày cuối) nên người dùng làm được đúng việc đó mà không phải sửa hai lần, và hàng
+        lọc không bị đẩy "Đến" xuống dòng ở màn 1440px. Đây cũng là điều làm thanh lọc lệch hàng:
+        khối "Khoảng nhanh" cao 60px (nhãn trên) so với ô nhập 40px và Reset 40px.
+
+        Nếu sau này cần chọn giờ chính xác (không chỉ ngày), thêm lại ô giờ như một chế độ riêng —
+        đừng đặt cạnh nhau như trước.
       */}
-      <div className="flex flex-wrap items-end gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <DateRangePresetSelect
           value={preset}
           onChange={(range, next) => {
@@ -180,36 +182,12 @@ export default function DashboardMain() {
             setPreset(next);
           }}
         />
-        <div className="flex items-center gap-2">
-          <NewOrderSound hasNewOrder={hasNewOrder} />
-          <span className="text-sm">{t("Từ")}</span>
-          <Input
-            type="datetime-local"
-            placeholder={t("Từ ngày")}
-            className="h-10 text-sm"
-            value={format(fromDate, 'yyyy-MM-dd HH:mm').replace(' ', 'T')}
-            onChange={(event) => {
-              setFromDate(new Date(event.target.value));
-              setPreset(undefined);
-            }}
-          />
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="text-sm">{t("Đến")}</span>
-          <Input
-            type="datetime-local"
-            placeholder={t("Đến ngày")}
-            className="h-10 text-sm"
-            value={format(toDate, 'yyyy-MM-dd HH:mm').replace(' ', 'T')}
-            onChange={(event) => {
-              setToDate(new Date(event.target.value));
-              setPreset(undefined);
-            }}
-          />
-        </div>
         <Button className="h-10" variant={'outline'} onClick={resetDateFilter}>
           Reset
         </Button>
+        <div className="ml-auto flex items-center gap-2">
+          <NewOrderSound hasNewOrder={hasNewOrder} />
+        </div>
       </div>
       {/* Tổng quan: doanh thu / sau thuế / hoá đơn / trả hàng / thuần + % so kỳ trước và tháng trước */}
       <OverviewCards fromDate={toDayString(fromDate)} toDate={toDayString(toDate)} />

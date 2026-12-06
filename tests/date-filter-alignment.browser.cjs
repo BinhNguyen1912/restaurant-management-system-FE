@@ -96,7 +96,12 @@ for (const target of PAGES) {
 
       const m = await page.evaluate(MEASURE);
       assert.ok(!m.error, m.error);
-      assert.ok(m.boxes.length >= 3, `phải thấy đủ điều khiển của thanh lọc, thấy ${m.boxes.length}: ${JSON.stringify(m.boxes)}`);
+      /*
+       * Dashboard và Đơn hàng giờ chỉ còn MỘT nút "Khoảng nhanh" + Reset: hai ô "Từ/Đến" đã bỏ vì
+       * trùng chức năng với lịch chọn khoảng tuỳ ý (xem dashboard-main.tsx). Các màn còn lại vẫn có
+       * ba điều khiển trở lên. Ngưỡng vì vậy hạ xuống 2 — vẫn đủ để phát hiện thanh lọc rỗng.
+       */
+      assert.ok(m.boxes.length >= 2, `phải thấy đủ điều khiển của thanh lọc, thấy ${m.boxes.length}: ${JSON.stringify(m.boxes)}`);
 
       /*
        * So theo TỪNG HÀNG, không so cả thanh.

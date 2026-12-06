@@ -7,8 +7,6 @@ import { Badge } from '@/components/ui/badge';
 import DateRangePresetSelect from '@/components/date-range-preset-select';
 import type { DatePreset } from '@/lib/date-presets';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import {
   Card,
   CardContent,
@@ -137,31 +135,21 @@ export default function RevenueReportBoard() {
               setPreset(next);
             }}
           />
+          {/*
+            Hai ô "Từ ngày"/"Đến ngày" đã BỎ: trùng chức năng với nút "Khoảng nhanh" ngay bên trái
+            (nút đó mở lịch chọn khoảng tuỳ ý, bấm ngày đầu rồi ngày cuối). Giữ cả hai làm hàng lọc
+            dài, đẩy các nút Tải lại/Tính lại/Xuất CSV xuống dòng dưới ở màn 1440px.
+
+            Kỳ đang xem vẫn hiển thị rõ ngay dưới đây, không phải đoán từ ô nhập.
+          */}
           <div className="grid gap-1">
-            <Label htmlFor="report-from">{t("Từ ngày")}</Label>
-            <Input
-              id="report-from"
-              type="date"
-              className="w-40"
-              value={fromDate}
-              onChange={(event) => {
-                setFromDate(event.target.value);
-                setPreset(undefined);
-              }}
-            />
-          </div>
-          <div className="grid gap-1">
-            <Label htmlFor="report-to">{t("Đến ngày")}</Label>
-            <Input
-              id="report-to"
-              type="date"
-              className="w-40"
-              value={toDate}
-              onChange={(event) => {
-                setToDate(event.target.value);
-                setPreset(undefined);
-              }}
-            />
+            <span className="text-xs font-medium leading-4 text-muted-foreground">{t('Kỳ đang xem')}</span>
+            <div
+              className="flex h-10 items-center rounded-md border border-input bg-muted/40 px-3 text-sm"
+              aria-live="polite"
+            >
+              {fromDate} → {toDate}
+            </div>
           </div>
           <Button variant="outline" onClick={() => refetch()} disabled={isFetching}>
             <RefreshCw className={`size-4 ${isFetching ? 'animate-spin' : ''}`} /> Tải lại

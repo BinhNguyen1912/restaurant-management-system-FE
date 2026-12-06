@@ -301,31 +301,19 @@ export default function LedgerJournal() {
                 setPage(1);
               }}
             />
+            {/*
+              BỎ hai ô "Từ ngày"/"Đến ngày": trùng chức năng với nút "Khoảng nhanh" bên trái, và
+              chính chúng làm hàng lọc lệch tâm (khối có nhãn 58px so với nút 40px). Kỳ đang xem
+              vẫn hiển thị để không phải đoán đang xem khoảng nào.
+            */}
             <div className="grid gap-1">
-              <Label htmlFor="from">{t("Từ ngày")}</Label>
-              <Input
-                id="from"
-                type="date"
-                value={fromDate}
-                onChange={(event) => {
-                  setFromDate(event.target.value);
-                  setPreset(undefined);
-                  setPage(1);
-                }}
-              />
-            </div>
-            <div className="grid gap-1">
-              <Label htmlFor="to">{t("Đến ngày")}</Label>
-              <Input
-                id="to"
-                type="date"
-                value={toDate}
-                onChange={(event) => {
-                  setToDate(event.target.value);
-                  setPreset(undefined);
-                  setPage(1);
-                }}
-              />
+              <Label>{t('Kỳ đang xem')}</Label>
+              <div
+                className="flex h-10 items-center rounded-md border border-input bg-muted/40 px-3 text-sm"
+                aria-live="polite"
+              >
+                {fromDate} → {toDate}
+              </div>
             </div>
             <div className="grid gap-1">
               <Label htmlFor="refType">{t("Loại nghiệp vụ")}</Label>

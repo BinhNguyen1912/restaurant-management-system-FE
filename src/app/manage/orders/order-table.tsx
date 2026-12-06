@@ -660,8 +660,13 @@ export default function OrderTable() {
 
         {/* Order Statistics */}
 
-        <div className="flex items-center">
-          <div className="flex flex-wrap gap-2">
+        {/*
+          `items-end` + `flex-wrap` để "Khoảng nhanh" (cao 60px khi còn nhãn trên, 40px sau khi đổi
+          sang inline) không bị Reset 40px kéo lệch tâm. `ml-auto` đặt "Tạo đơn hàng" sang phải,
+          cùng một hàng khi đủ chỗ, tự xuống dòng khi hẹp.
+        */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {/*
               Một nút khoảng ngày, không phải hai ô "Từ"/"Đến".
 
@@ -681,7 +686,7 @@ export default function OrderTable() {
                 setPreset(undefined);
               }}
             />
-            <Button variant="outline" onClick={resetDateFilter}>
+            <Button className="h-10" variant="outline" onClick={resetDateFilter}>
               Reset
             </Button>
           </div>
@@ -689,8 +694,12 @@ export default function OrderTable() {
             <AddOrder />
           </div>
         </div>
-        {/* Table Filters */}
-        <div className="flex flex-wrap items-center gap-4 py-4">
+        {/*
+          Bộ lọc bảng: cùng một hàng, cùng chiều cao 40px. Trước đây là `flex-wrap gap-4` không canh
+          nên ô "Tên khách" (100px), "Số bàn" (80px) và combobox "Trạng thái" (150px) cao bằng nhau
+          nhưng lệch tâm vì ô nhập và button có `line-height`/padding khác nhau.
+        */}
+        <div className="flex flex-wrap items-center gap-3 py-4">
           <Input
             placeholder={t("Tên khách")}
             value={
@@ -699,7 +708,7 @@ export default function OrderTable() {
             onChange={(event) =>
               table.getColumn('guestName')?.setFilterValue(event.target.value)
             }
-            className="max-w-[100px]"
+            className="h-10 w-[140px]"
           />
           <Input
             placeholder={t("Số bàn")}
@@ -709,7 +718,7 @@ export default function OrderTable() {
             onChange={(event) =>
               table.getColumn('tableNodeId')?.setFilterValue(event.target.value)
             }
-            className="max-w-[80px]"
+            className="h-10 w-[110px]"
           />
           <Popover open={openStatusFilter} onOpenChange={setOpenStatusFilter}>
             <PopoverTrigger asChild>
@@ -717,7 +726,7 @@ export default function OrderTable() {
                 variant="outline"
                 role="combobox"
                 aria-expanded={openStatusFilter}
-                className="w-[150px] text-sm justify-between"
+                className="h-10 w-[170px] justify-between text-sm"
               >
                 {table.getColumn('status')?.getFilterValue()
                   ? getVietnameseOrderStatus(
