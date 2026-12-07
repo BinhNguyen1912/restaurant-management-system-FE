@@ -180,15 +180,26 @@ export default function AssistantBubble() {
     );
   };
 
-  // Panel mở về phía còn chỗ: bong bóng ở nửa phải thì panel sang trái, và ngược lại.
-  const panelLeft = pos.x + SIZE / 2 > window.innerWidth / 2 ? pos.x - PANEL_W + SIZE : pos.x;
-  const panelTop =
-    pos.y + SIZE / 2 > window.innerHeight / 2 ? pos.y - PANEL_H + SIZE : pos.y;
+  /*
+   * Panel KHÔNG được chồng lên bong bóng.
+   *
+   * Bản trước đặt panel cùng toạ độ bong bóng nên phần đầu panel (tiêu đề, tin nhắn đầu) bị chính
+   * bong bóng che — người dùng thấy chữ bị đè. Cách sửa: panel chiếm phần màn hình phía TRÊN bong
+   * bóng (nếu đủ chỗ), nếu không thì phía DƯỚI, và bề cao bị cắt đúng tại mép bong bóng.
+   */
+  const gap = 12;
+  const panelWidth = Math.min(PANEL_W, window.innerWidth - EDGE * 2);
+  const spaceAbove = pos.y - EDGE - gap;
+  const spaceBelow = window.innerHeight - (pos.y + SIZE) - EDGE - gap;
+  const placeAbove = spaceAbove >= 220 || spaceAbove >= spaceBelow;
+  const maxHeight = Math.max(200, placeAbove ? spaceAbove : spaceBelow);
+  const preferredHeight = Math.min(PANEL_H, maxHeight);
+  const panelTop = placeAbove ? pos.y - gap - preferredHeight : pos.y + SIZE + gap;
   const panelStyle = {
-    left: clamp(panelLeft, EDGE, window.innerWidth - PANEL_W - EDGE),
-    top: clamp(panelTop, EDGE, window.innerHeight - PANEL_H - EDGE),
-    width: Math.min(PANEL_W, window.innerWidth - EDGE * 2),
-    height: Math.min(PANEL_H, window.innerHeight - EDGE * 2),
+    left: clamp(pos.x + SIZE / 2 - panelWidth / 2, EDGE, window.innerWidth - panelWidth - EDGE),
+    top: clamp(panelTop, EDGE, window.innerHeight - preferredHeight - EDGE),
+    width: panelWidth,
+    height: preferredHeight,
   };
 
   return (
@@ -197,7 +208,7 @@ export default function AssistantBubble() {
         <div
           role="dialog"
           aria-label="Trợ lý cá nhân"
-          className="fixed z-[60] flex flex-col overflow-hidden rounded-xl border bg-background shadow-2xl"
+          className="fixed z-[70] flex flex-col overflow-hidden rounded-xl border bg-background shadow-2xl"
           style={panelStyle}
         >
           <header className="flex items-center gap-2 border-b bg-muted/40 px-3 py-2">
@@ -282,17 +293,9 @@ export default function AssistantBubble() {
                       {/* Text thuần: tên món từ DB không bao giờ được render thành HTML. */}
                       <p className="whitespace-pre-line">{entry.result.answer}</p>
                     </div>
-                    <p className="flex flex-wrap gap-x-2 text-[10px] text-muted-foreground">
-                      <span>{entry.result.scope.label}</span>
-                      <span aria-hidden>·</span>
-                      <span>{entry.result.model}</span>
-                      {entry.result.budgetSource ? (
-                        <>
-                          <span aria-hidden>·</span>
-                          <span>{entry.result.budgetSource}</span>
-                        </>
-                      ) : null}
-                    </p>
+                    {/* Chỉ hiện phạm vi chi nhánh. Model và nguồn budget là chi tiết kỹ thuật,
+                        người dùng quán không cần thấy. */}
+                    <p className="text-[10px] text-muted-foreground">{entry.result.scope.label}</p>
                   </div>
                 ),
               )
