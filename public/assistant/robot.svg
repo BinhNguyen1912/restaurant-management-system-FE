@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Trợ lý AI">
+  <defs>
+    <linearGradient id="body" x1="14" y1="12" x2="50" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dfe3ea"/>
+    </linearGradient>
+    <linearGradient id="visor" x1="18" y1="24" x2="46" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1f2937"/>
+      <stop offset="1" stop-color="#0b1220"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="24" y1="44" x2="40" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fbbf24"/>
+      <stop offset="1" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+
+  <!-- antenna -->
+  <line x1="32" y1="10" x2="32" y2="15" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="32" cy="8" r="3.2" fill="#f59e0b"/>
+
+  <!-- ears -->
+  <rect x="8" y="26" width="5" height="12" rx="2.5" fill="#c7ccd6"/>
+  <rect x="51" y="26" width="5" height="12" rx="2.5" fill="#c7ccd6"/>
+
+  <!-- head -->
+  <rect x="13" y="14" width="38" height="32" rx="12" fill="url(#body)" stroke="#c7ccd6" stroke-width="1.5"/>
+
+  <!-- visor -->
+  <rect x="19" y="22" width="26" height="16" rx="7" fill="url(#visor)"/>
+
+  <!-- eyes -->
+  <circle cx="27" cy="30" r="3" fill="#7dd3fc"/>
+  <circle cx="37" cy="30" r="3" fill="#7dd3fc"/>
+  <circle cx="27.8" cy="29.2" r="1" fill="#f0f9ff" opacity="0.9"/>
+  <circle cx="37.8" cy="29.2" r="1" fill="#f0f9ff" opacity="0.9"/>
+
+  <!-- neck -->
+  <rect x="27" y="46" width="10" height="4" rx="2" fill="#b9bfca"/>
+
+  <!-- body -->
+  <rect x="18" y="49" width="28" height="11" rx="5.5" fill="url(#body)" stroke="#c7ccd6" stroke-width="1.5"/>
+
+  <!-- chest light -->
+  <circle cx="32" cy="54.5" r="2.6" fill="url(#accent)"/>
+</svg>

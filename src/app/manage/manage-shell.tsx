@@ -6,7 +6,7 @@ import MobileNavLinks from '@/app/manage/mobile-nav-links';
 import NavLinks from '@/app/manage/nav-links';
 import { ModeToggle } from '@/components/ToggleTheme';
 import AdminConversationDialog from '@/components/admin-conversation-dialog';
-import AssistantDialog from '@/components/assistant-dialog';
+import AssistantBubble from '@/components/assistant-bubble';
 import { QuickReminderDialog } from '@/components/reminderDialog';
 import { LocaleSwitcher } from '@/components/locale-switcher';
 import { ActiveBranchBadge } from '@/components/active-branch-badge';
@@ -59,8 +59,6 @@ export default function ManageShell({
           {/* BÊN PHẢI: cụm tiện ích, mọi nút cùng một cỡ (h-9 w-9) và cùng kiểu ghost */}
           <div className="ml-auto flex items-center gap-1">
             <QuickReminderDialog triggerVariant="icon" />
-            {/* Trợ lý tra cứu AI: component tự ẩn nếu tài khoản không có quyền POST /assistant/messages. */}
-            <AssistantDialog />
             <AdminConversationDialog />
             <LocaleSwitcher />
             <ModeToggle />
@@ -70,6 +68,13 @@ export default function ManageShell({
         </header>
         {children}
       </div>
+
+      {/*
+        Bong bóng trợ lý nằm NGOÀI `#app-content` để `position: fixed` bám viewport thay vì bị
+        ảnh hưởng bởi padding của khung nội dung. Component tự ẩn nếu tài khoản không có quyền
+        `POST /assistant/messages`.
+      */}
+      <AssistantBubble />
     </div>
   );
 }
