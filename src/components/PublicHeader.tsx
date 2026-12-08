@@ -1,88 +1,64 @@
 'use client';
 
 import Link from 'next/link';
-import { Menu, Package2 } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import NavItems from '@/app/(public)/nav-items';
 import { ModeToggle } from '@/components/ToggleTheme';
 import { LocaleSwitcher } from '@/components/locale-switcher';
-import { useEffect, useState } from 'react';
-import { usePathname } from 'next/navigation';
 import GuestMessageDialog from '@/components/guest-message-dialog';
-import { QuickReminderDialog } from '@/components/reminderDialog';
 
+/**
+ * Header của khu công khai — dùng chung cho mọi trang công khai.
+ *
+ * Đây KHÔNG phải header của bản bàn giao (bản giao có `site-header` riêng nằm
+ * trong trang chủ, xem `_home/home.css`). Header này giữ phần điều hướng, đổi
+ * ngôn ngữ và đổi theme của app.
+ *
+ * Tên thương hiệu lấy từ sản phẩm: **Qrder**. Bản giao ghi "Big boy" — tên của
+ * site mẫu, không phải app này; footer từng ghi "BNguyen's Restaurant", cũng đã
+ * đổi theo.
+ *
+ * `sticky` + nền đục (không phải `fixed` + trong suốt): bản giao đặt header trong
+ * luồng tài liệu với nền trắng, nên hero bắt đầu ngay dưới header. Bản cũ cho hero
+ * trượt lên dưới header trong suốt; đổi theo bản giao đồng thời bỏ được đoạn theo
+ * dõi scroll chỉ để tô nền.
+ */
 export default function PublicHeader() {
-  const [scrolled, setScrolled] = useState(false);
-  const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
-
-  const hasSolidHeader = pathname !== '/' || (mounted && scrolled);
   const isGuestRoute = pathname?.includes('/guest/');
 
-  useEffect(() => {
-    setMounted(true);
-    const onScroll = () => {
-      setScrolled(window.scrollY > 80);
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
   return (
-    <header
-      className={
-        `fixed top-0 left-0 right-0 z-30 flex h-16 items-center gap-4 px-4 md:px-6 transition-colors duration-300 ` +
-        (hasSolidHeader
-          ? 'border-b border-border bg-background/90 backdrop-blur'
-          : 'border-b border-transparent bg-transparent')
-      }
-    >
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b border-border bg-background px-4 md:px-6">
+      <Link
+        href="/"
+        aria-label="Qrder, về trang chủ"
+        className="flex shrink-0 items-center gap-2 text-lg font-semibold"
+      >
+        <span className="qrder-mark" aria-hidden="true">
+          Q
+        </span>
+        <span className="qrder-wordmark">Qrder</span>
+      </Link>
       <nav className="hidden flex-col gap-6 text-lg font-medium md:flex md:flex-row md:items-center md:gap-5 md:text-sm lg:gap-6">
-        <Link
-          href="#"
-          className={
-            `flex items-center gap-2 text-lg font-semibold md:text-base ` +
-            (hasSolidHeader ? 'text-foreground' : 'text-white drop-shadow')
-          }
-        >
-          <Package2 className="h-6 w-6" />
-          <span className="sr-only">Big boy</span>
-        </Link>
-        <NavItems
-          className={
-            (hasSolidHeader
-              ? 'text-muted-foreground hover:text-foreground'
-              : 'text-white/90 hover:text-white drop-shadow') +
-            ' transition-colors flex-shrink-0'
-          }
-        />
+        <NavItems className="text-muted-foreground transition-colors hover:text-foreground" />
       </nav>
       <Sheet>
         <SheetTrigger asChild>
-          <Button
-            variant={hasSolidHeader ? 'outline' : 'ghost'}
-            size="icon"
-            className={
-              'shrink-0 md:hidden ' +
-              (hasSolidHeader
-                ? ''
-                : 'bg-white/10 text-white border-white/20 hover:bg-white/20')
-            }
-          >
+          <Button variant="outline" size="icon" className="shrink-0 md:hidden">
             <Menu className="h-5 w-5" />
-            <span className="sr-only">Toggle navigation menu</span>
+            <span className="sr-only">Mở menu</span>
           </Button>
         </SheetTrigger>
         <SheetContent side="left">
           <nav className="grid gap-6 text-lg font-medium">
-            <Link
-              href="/"
-              className="flex items-center gap-2 text-lg font-semibold"
-            >
-              <Package2 className="h-6 w-6" />
-              <span className="sr-only">Big boy</span>
+            <Link href="/" aria-label="Qrder, về trang chủ" className="flex items-center gap-2 text-lg font-semibold">
+              <span className="qrder-mark" aria-hidden="true">
+                Q
+              </span>
+              <span className="qrder-wordmark">Qrder</span>
             </Link>
             <NavItems className="text-muted-foreground transition-colors hover:text-foreground" />
           </nav>

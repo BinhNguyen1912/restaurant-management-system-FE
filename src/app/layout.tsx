@@ -4,6 +4,7 @@ import { Be_Vietnam_Pro } from 'next/font/google';
 // Turbopack (next dev --turbo) bắt lỗi "@import rules must precede all rules" khi @import nằm sau @tailwind.
 import 'react-toastify/dist/ReactToastify.css';
 import './globals.css';
+import './brand.css';
 import { ThemeProvider } from '@/components/theme-provider';
 import AppProvider from '@/components/app-provider';
 import { ToastContainer } from 'react-toastify';

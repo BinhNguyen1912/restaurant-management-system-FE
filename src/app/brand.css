@@ -1,0 +1,28 @@
+/**
+ * Nhận diện Qrder dùng ngoài trang chủ (header, footer, trang đăng nhập sau này).
+ *
+ * Font tự host khai báo trong `src/app/(public)/_home/home.css` — tệp đó chỉ được
+ * nạp ở trang chủ, nên ở các route khác hai class dưới đây rơi về font hệ thống.
+ * Đây là chấp nhận có chủ đích: giữ 0 request font cho các trang không cần, và
+ * chữ "Qrder" ở header vẫn đọc tốt bằng font mặc định của app.
+ */
+
+.qrder-wordmark {
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  font-size: 1.12rem;
+  line-height: 1;
+}
+
+.qrder-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.6rem;
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.06em;
+}

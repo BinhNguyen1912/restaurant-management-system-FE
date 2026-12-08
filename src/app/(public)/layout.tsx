@@ -1,8 +1,15 @@
-import Link from 'next/link';
-import Image from 'next/image';
-import PublicHeader from '@/components/PublicHeader';
 import Footer from '@/components/footer';
+import PublicHeader from '@/components/PublicHeader';
+import PublicMain from '@/components/public-main';
 
+/**
+ * Layout của nhóm route công khai.
+ *
+ * Hai thay đổi so với bản cũ, cả hai đều để trang chủ dựng lại theo bản bàn giao:
+ *  - `<main>` chuyển vào `PublicMain` để trang chủ bỏ được đệm của layout (hero
+ *    phải chạm mép), còn các trang khác giữ nguyên đệm;
+ *  - `PublicHeader` dùng chung, sticky, tên thương hiệu là Qrder.
+ */
 export default function Layout({
   children,
   modal,
@@ -13,11 +20,11 @@ export default function Layout({
   return (
     <div className="flex min-h-screen w-full flex-col relative">
       <PublicHeader />
-      <main className="flex flex-1 flex-col gap-4 md:gap-8 md:p-8">
+      <PublicMain>
         {children}
         {modal}
-        <Footer />
-      </main>
+      </PublicMain>
+      <Footer />
     </div>
   );
 }

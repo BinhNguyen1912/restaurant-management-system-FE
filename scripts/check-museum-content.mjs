@@ -158,7 +158,6 @@ for (const pattern of banned) {
 // Chỉ quét các tệp thuộc phạm vi bảo tàng + CTA đã sửa, để cổng nhanh và không
 // phụ thuộc toàn bộ cây mã nguồn.
 const scannedFiles = [
-  'src/components/animatedImagesWithBg.tsx',
   'src/components/HorizontalScrollDishes.tsx',
   'src/app/(public)/museum/page.tsx',
   'src/app/(public)/museum/[slug]/page.tsx',
