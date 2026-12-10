@@ -43,3 +43,6 @@ next-env.d.ts
 
 # file env that tren VPS (chi commit .env.production.example)
 .env.production
+
+# pi-harness: .pi/ is local harness state
+.pi/*
