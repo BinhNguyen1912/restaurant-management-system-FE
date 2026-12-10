@@ -40,8 +40,9 @@ function WorkflowBanner({
   const cx = 50 + ECOSYSTEM_RING_RADIUS_PERCENT * Math.cos(rad)
   const cy = 50 + ECOSYSTEM_RING_RADIUS_PERCENT * Math.sin(rad)
 
-  const width = 'clamp(156px, 14vw, 224px)'
-  const clampPx = 'clamp(156px, 14vw, 224px)'
+  // A wider ring leaves less vertical room: keep descriptions on fewer lines.
+  const width = 'clamp(180px, 18vw, 260px)'
+  const clampPx = width
   const left = `clamp(calc(${clampPx} / 2), ${cx}%, calc(100% - ${clampPx} / 2))`
 
   /**

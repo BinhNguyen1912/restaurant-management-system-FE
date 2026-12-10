@@ -38,8 +38,8 @@ export type EcosystemModule = {
    * Luôn ra phía NGOÀI vòng tròn (icon nửa trên → banner phía trên, nửa dưới → phía dưới): phía trong là
    * khối trung tâm, đặt vào đó thì banner đè lên tâm và che mất chính thứ nó đang nói tới.
    *
-   * `left`/`right` giữ lại trong kiểu dữ liệu cho trường hợp khung hẹp, nhưng với bán kính 32% thì
-   * trên/dưới luôn đủ chỗ nên cấu hình hiện tại chỉ dùng hai hướng đó.
+   * `left`/`right` giữ lại trong kiểu dữ liệu cho trường hợp cần bố trí ngang; cấu hình hiện tại
+   * dùng trên/dưới để banner hướng ra ngoài vành.
    */
   banner: { placement: 'left' | 'right' | 'top' | 'bottom' }
   /** Độ trễ floating (giây) để nhịp chuyển động tự nhiên, không đồng loạt */
@@ -52,12 +52,10 @@ export type EcosystemModule = {
 
 /** Bán kính vòng tròn đặt 8 node chức năng (% trên khung vuông 1:1).
  *
- * 30% chứ không phải 35% (bản cũ): banner chú thích đặt phía ngoài icon cần khoảng trống theo chiều
- * dọc. Ở bán kính 35%, icon 6 giờ chỉ còn 71px tới mép khung — thiếu cho banner hai dòng. 30% cho
- * ~130px, đủ cho banner kể cả ở khung 619px (màn 1280×720), mà vòng tròn vẫn rộng hơn bản cũ vì khung
- * đã tăng từ 460/560px lên 660px.
+ * 33% tăng khoảng cách giữa các icon thêm 10% so với vành 30%, mà không thu nhỏ icon.
+ * Giữ chung bán kính cho icon, đường nối và banner để chúng vẫn đồng bộ khi vành quay.
  */
-export const ECOSYSTEM_RING_RADIUS_PERCENT = 30
+export const ECOSYSTEM_RING_RADIUS_PERCENT = 33
 
 type ModuleSeed = Omit<EcosystemModule, 'left' | 'top' | 'angleDeg' | 'banner'>
 
@@ -144,8 +142,7 @@ export const ECOSYSTEM_MODULES: EcosystemModule[] = MODULE_SEEDS.map((seed, inde
   /**
    * Banner đặt ngược hướng tâm: icon ở nửa trên → banner phía trên, nửa dưới → phía dưới.
    *
-   * Nhờ vậy banner không bao giờ đè khối trung tâm; khoảng trống phía ngoài (91px ở bán kính 32%) đủ
-   * cho một banner hai dòng.
+   * Banner ở phía ngoài, tránh đè lên khối trung tâm khi vành quay.
    */
   const placement: EcosystemModule['banner']['placement'] = Math.sin(rad) < 0 ? 'top' : 'bottom'
 
