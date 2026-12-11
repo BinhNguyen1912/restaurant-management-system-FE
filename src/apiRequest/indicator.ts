@@ -34,8 +34,18 @@ export type DashboardOverviewType = {
     net: number;
     refund: number;
     orderCount: number;
-    previous: { fromDate: string; toDate: string; orderCount: number; net: number };
-    lastMonth: { fromDate: string; toDate: string; orderCount: number; net: number };
+    previous: {
+      fromDate: string;
+      toDate: string;
+      orderCount: number;
+      net: number;
+    };
+    lastMonth: {
+      fromDate: string;
+      toDate: string;
+      orderCount: number;
+      net: number;
+    };
     changeVsPrevious: number | null;
     changeVsLastMonth: number | null;
   };
@@ -48,6 +58,8 @@ export const dashboardOverviewApiRequest = {
       if (value) params.set(key, String(value));
     });
     const qs = params.toString();
-    return http.get<DashboardOverviewType>(`/dashboard/overview${qs ? `?${qs}` : ''}`);
+    return http.get<DashboardOverviewType>(
+      `/dashboard/overview${qs ? `?${qs}` : ''}`,
+    );
   },
 };

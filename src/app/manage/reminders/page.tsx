@@ -17,7 +17,9 @@ export default function RemindersPage() {
       <div className="space-y-2">
         <Card x-chunk="dashboard-06-chunk-0">
           <CardHeader>
-            <CardTitle><T>Lời nhắc</T></CardTitle>
+            <CardTitle>
+              <T>Lời nhắc</T>
+            </CardTitle>
             <CardDescription>
               <T>Quản lý các lời nhắc và công việc cần thực hiện</T>
             </CardDescription>

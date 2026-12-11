@@ -62,7 +62,7 @@ export default function CreateLedgerAccountDialog() {
       setOpen(false);
     } catch (error) {
       handleErrorApi({ error, setError: form.setError });
-      toast.error(t("Không thêm được tài khoản"));
+      toast.error(t('Không thêm được tài khoản'));
     }
   };
 
@@ -78,7 +78,7 @@ export default function CreateLedgerAccountDialog() {
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{t("Thêm tài khoản chi tiết")}</DialogTitle>
+          <DialogTitle>{t('Thêm tài khoản chi tiết')}</DialogTitle>
           <DialogDescription>
             Dùng cho tài khoản phân loại báo cáo (chi phí, doanh thu khác).
           </DialogDescription>
@@ -95,7 +95,7 @@ export default function CreateLedgerAccountDialog() {
               name="code"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("Mã tài khoản")}</FormLabel>
+                  <FormLabel>{t('Mã tài khoản')}</FormLabel>
                   <FormControl>
                     <Input
                       placeholder="EXPENSE_ELECTRIC"
@@ -114,9 +114,9 @@ export default function CreateLedgerAccountDialog() {
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("Tên hiển thị")}</FormLabel>
+                  <FormLabel>{t('Tên hiển thị')}</FormLabel>
                   <FormControl>
-                    <Input placeholder={t("Tiền điện")} {...field} />
+                    <Input placeholder={t('Tiền điện')} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -127,11 +127,11 @@ export default function CreateLedgerAccountDialog() {
               name="type"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("Loại tài khoản")}</FormLabel>
+                  <FormLabel>{t('Loại tài khoản')}</FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder={t("Chọn loại")} />
+                        <SelectValue placeholder={t('Chọn loại')} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>

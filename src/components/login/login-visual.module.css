@@ -30,9 +30,13 @@
 }
 
 @keyframes flow-in {
-  to { stroke-dashoffset: -0.8; }
+  to {
+    stroke-dashoffset: -0.8;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .spark { animation: none; }
+  .spark {
+    animation: none;
+  }
 }

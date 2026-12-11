@@ -28,13 +28,27 @@ import { tryDecode } from '@/lib/jwt';
  * trước đây import tĩnh nên socket.io-client và logic của chúng nằm trong First Load JS
  * của MỌI trang, dù trang public (home, /about) không cần.
  */
-const MessageSocketHandler = dynamic(() => import('@/components/message-socket-handler'), { ssr: false });
-const ReminderSocketHandler = dynamic(() => import('@/components/reminder-socket-handler'), { ssr: false });
-const ListenLogoutSocket = dynamic(() => import('@/components/listen-logout-socket'), { ssr: false });
-const NewOrderSound = dynamic(() => import('@/components/newOrderSound'), { ssr: false });
+const MessageSocketHandler = dynamic(
+  () => import('@/components/message-socket-handler'),
+  { ssr: false },
+);
+const ReminderSocketHandler = dynamic(
+  () => import('@/components/reminder-socket-handler'),
+  { ssr: false },
+);
+const ListenLogoutSocket = dynamic(
+  () => import('@/components/listen-logout-socket'),
+  { ssr: false },
+);
+const NewOrderSound = dynamic(() => import('@/components/newOrderSound'), {
+  ssr: false,
+});
 
 const ReactQueryDevtoolsLazy = dynamic(
-  () => import('@tanstack/react-query-devtools').then((mod) => mod.ReactQueryDevtools),
+  () =>
+    import('@tanstack/react-query-devtools').then(
+      (mod) => mod.ReactQueryDevtools,
+    ),
   { ssr: false },
 );
 const queryClient = new QueryClient({
@@ -130,7 +144,6 @@ export default function AppProvider({
           setRole(payload.roleName);
           const newSocket = generateSocketIo(accessToken);
           setSocket(newSocket);
-
         } else {
           console.warn('AccessToken không hợp lệ hoặc thiếu roleName', payload);
           //(X)
@@ -175,7 +188,9 @@ export default function AppProvider({
       <MessageSocketHandler />
       <ReminderSocketHandler />
       {/* Devtools chỉ tải ở môi trường dev và tách chunk riêng */}
-      {process.env.NODE_ENV === 'development' ? <ReactQueryDevtoolsLazy /> : null}
+      {process.env.NODE_ENV === 'development' ? (
+        <ReactQueryDevtoolsLazy />
+      ) : null}
     </QueryClientProvider>
     // </AppContext.Provider>
   );

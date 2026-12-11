@@ -8,10 +8,14 @@ import { Label } from '@/components/ui/label';
 import { useGetCustomerReport } from '@/app/queries/useCustomers';
 import { useI18n } from '@/i18n/locale-provider';
 
-const numberVN = (value: number) => new Intl.NumberFormat('vi-VN').format(value ?? 0);
+const numberVN = (value: number) =>
+  new Intl.NumberFormat('vi-VN').format(value ?? 0);
 
 /** hôm nay theo giờ VN — BE cắt kỳ báo cáo theo ngày VN, không phải UTC */
-const vnToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
+const vnToday = () =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(
+    new Date(),
+  );
 
 const daysAgo = (days: number) =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(
@@ -38,7 +42,12 @@ export default function CustomerInsightCards() {
         Icon: Coffee,
         label: t('Khách tới trong kỳ'),
         value: report ? numberVN(report.activeCustomers) : '—',
-        hint: report ? t('{count} hồ sơ trong hệ thống').replace('{count}', numberVN(report.profileCount)) : '',
+        hint: report
+          ? t('{count} hồ sơ trong hệ thống').replace(
+              '{count}',
+              numberVN(report.profileCount),
+            )
+          : '',
       },
       {
         key: 'new',
@@ -69,7 +78,10 @@ export default function CustomerInsightCards() {
     <div className="grid gap-4">
       <div className="flex flex-wrap items-end gap-3">
         <div className="grid gap-1">
-          <Label htmlFor="customer-report-from" className="text-xs text-muted-foreground">
+          <Label
+            htmlFor="customer-report-from"
+            className="text-xs text-muted-foreground"
+          >
             {t('Từ ngày')}
           </Label>
           <Input
@@ -77,11 +89,16 @@ export default function CustomerInsightCards() {
             type="date"
             className="h-9 w-40"
             value={range.fromDate}
-            onChange={(event) => setRange((prev) => ({ ...prev, fromDate: event.target.value }))}
+            onChange={(event) =>
+              setRange((prev) => ({ ...prev, fromDate: event.target.value }))
+            }
           />
         </div>
         <div className="grid gap-1">
-          <Label htmlFor="customer-report-to" className="text-xs text-muted-foreground">
+          <Label
+            htmlFor="customer-report-to"
+            className="text-xs text-muted-foreground"
+          >
             {t('Đến ngày')}
           </Label>
           <Input
@@ -89,7 +106,9 @@ export default function CustomerInsightCards() {
             type="date"
             className="h-9 w-40"
             value={range.toDate}
-            onChange={(event) => setRange((prev) => ({ ...prev, toDate: event.target.value }))}
+            onChange={(event) =>
+              setRange((prev) => ({ ...prev, toDate: event.target.value }))
+            }
           />
         </div>
       </div>
@@ -98,11 +117,15 @@ export default function CustomerInsightCards() {
         {cards.map(({ key, Icon, label, value, hint }) => (
           <Card key={key}>
             <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">{label}</CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                {label}
+              </CardTitle>
               <Icon className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent className="space-y-1">
-              <p className="text-2xl font-semibold tabular-nums">{isLoading ? '…' : value}</p>
+              <p className="text-2xl font-semibold tabular-nums">
+                {isLoading ? '…' : value}
+              </p>
               <p className="text-xs text-muted-foreground">{hint}</p>
             </CardContent>
           </Card>
@@ -112,7 +135,9 @@ export default function CustomerInsightCards() {
       {report && report.topCustomers.length > 0 && (
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm">{t('Top khách chi tiêu trong kỳ')}</CardTitle>
+            <CardTitle className="text-sm">
+              {t('Top khách chi tiêu trong kỳ')}
+            </CardTitle>
           </CardHeader>
           <CardContent className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
             {report.topCustomers.slice(0, 5).map((customer, index) => (
@@ -121,9 +146,11 @@ export default function CustomerInsightCards() {
                 {customer.name}
                 <span className="text-muted-foreground">
                   {' · '}
-                  {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(
-                    customer.totalSpend,
-                  )}
+                  {new Intl.NumberFormat('vi-VN', {
+                    style: 'currency',
+                    currency: 'VND',
+                    maximumFractionDigits: 0,
+                  }).format(customer.totalSpend)}
                 </span>
               </span>
             ))}

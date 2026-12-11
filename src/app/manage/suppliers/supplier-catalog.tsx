@@ -6,11 +6,24 @@ import { Pencil, Plus, Power, Trash2 } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import {
   Dialog,
   DialogContent,
@@ -29,16 +42,30 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { useCreateSupplier, useDeleteSupplier, useGetSuppliers, useUpdateSupplier } from '@/app/queries/useSupplier';
+import {
+  useCreateSupplier,
+  useDeleteSupplier,
+  useGetSuppliers,
+  useUpdateSupplier,
+} from '@/app/queries/useSupplier';
 import { SupplierType } from '@/apiRequest/supplier';
 import { SkeletonRows } from '@/components/ui/skeleton';
 import { useI18n } from '@/i18n/locale-provider';
 import { formatCurrency } from '@/lib/utils';
 import { getApiErrorMessage } from '@/lib/api-error';
 
-const emptyForm = { code: '', name: '', phone: '', taxCode: '', openingBalance: '', note: '', isActive: true };
+const emptyForm = {
+  code: '',
+  name: '',
+  phone: '',
+  taxCode: '',
+  openingBalance: '',
+  note: '',
+  isActive: true,
+};
 
-const formatDate = (value: string | null) => (value ? new Date(value).toLocaleDateString('vi-VN') : '—');
+const formatDate = (value: string | null) =>
+  value ? new Date(value).toLocaleDateString('vi-VN') : '—';
 
 /**
  * Danh mục nhà cung cấp (vé #07).
@@ -50,7 +77,9 @@ const formatDate = (value: string | null) => (value ? new Date(value).toLocaleDa
 export default function SupplierCatalog() {
   const { t } = useI18n();
   const [search, setSearch] = useState('');
-  const { data, isLoading } = useGetSuppliers({ search: search.trim() || undefined });
+  const { data, isLoading } = useGetSuppliers({
+    search: search.trim() || undefined,
+  });
   const createSupplier = useCreateSupplier();
   const updateSupplier = useUpdateSupplier();
   const deleteSupplier = useDeleteSupplier();
@@ -96,13 +125,20 @@ export default function SupplierCatalog() {
         phone: form.phone.trim() || undefined,
         taxCode: form.taxCode.trim() || undefined,
         note: form.note.trim() || undefined,
-        openingBalance: form.openingBalance === '' ? undefined : Number(form.openingBalance),
+        openingBalance:
+          form.openingBalance === '' ? undefined : Number(form.openingBalance),
       };
       if (editing) {
-        await updateSupplier.mutateAsync({ id: editing.id, body: { ...body, isActive: form.isActive } });
+        await updateSupplier.mutateAsync({
+          id: editing.id,
+          body: { ...body, isActive: form.isActive },
+        });
         toast.success(t('Đã lưu nhà cung cấp {name}', { name: body.name }));
       } else {
-        await createSupplier.mutateAsync({ ...body, code: form.code.trim() || undefined });
+        await createSupplier.mutateAsync({
+          ...body,
+          code: form.code.trim() || undefined,
+        });
         toast.success(t('Đã thêm nhà cung cấp {name}', { name: body.name }));
       }
       setFormOpen(false);
@@ -116,8 +152,15 @@ export default function SupplierCatalog() {
 
   const toggleActive = async (supplier: SupplierType) => {
     try {
-      await updateSupplier.mutateAsync({ id: supplier.id, body: { isActive: !supplier.isActive } });
-      toast.success(supplier.isActive ? t('Đã tắt nhà cung cấp {name}', { name: supplier.name }) : t('Đã bật lại nhà cung cấp {name}', { name: supplier.name }));
+      await updateSupplier.mutateAsync({
+        id: supplier.id,
+        body: { isActive: !supplier.isActive },
+      });
+      toast.success(
+        supplier.isActive
+          ? t('Đã tắt nhà cung cấp {name}', { name: supplier.name })
+          : t('Đã bật lại nhà cung cấp {name}', { name: supplier.name }),
+      );
     } catch (error) {
       toast.error(getApiErrorMessage(error, t('Không đổi được trạng thái')));
     }
@@ -145,7 +188,9 @@ export default function SupplierCatalog() {
         <div>
           <CardTitle>{t('Nhà cung cấp')}</CardTitle>
           <CardDescription>
-            {t('Phiếu nhập trỏ vào danh mục này, không gõ tay tên nhà cung cấp nữa.')}
+            {t(
+              'Phiếu nhập trỏ vào danh mục này, không gõ tay tên nhà cung cấp nữa.',
+            )}
           </CardDescription>
         </div>
         <Button onClick={openCreate} data-testid="supplier-create">
@@ -169,7 +214,9 @@ export default function SupplierCatalog() {
               <TableHead>{t('Tên')}</TableHead>
               <TableHead>{t('Điện thoại')}</TableHead>
               <TableHead>{t('MST')}</TableHead>
-              <TableHead className="text-right">{t('Công nợ đầu kỳ')}</TableHead>
+              <TableHead className="text-right">
+                {t('Công nợ đầu kỳ')}
+              </TableHead>
               <TableHead className="text-right">{t('Phiếu nhập')}</TableHead>
               <TableHead>{t('Lần nhập gần nhất')}</TableHead>
               <TableHead>{t('Trạng thái')}</TableHead>
@@ -177,25 +224,48 @@ export default function SupplierCatalog() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {isLoading && <SkeletonRows columns={9} label={t('Đang tải danh sách nhà cung cấp…')} />}
+            {isLoading && (
+              <SkeletonRows
+                columns={9}
+                label={t('Đang tải danh sách nhà cung cấp…')}
+              />
+            )}
             {!isLoading && rows.length === 0 && (
               <TableRow>
-                <TableCell colSpan={9} className="text-center text-muted-foreground">
-                  {t('Chưa có nhà cung cấp nào. Thêm nhà cung cấp đầu tiên để phiếu nhập trỏ vào.')}
+                <TableCell
+                  colSpan={9}
+                  className="text-center text-muted-foreground"
+                >
+                  {t(
+                    'Chưa có nhà cung cấp nào. Thêm nhà cung cấp đầu tiên để phiếu nhập trỏ vào.',
+                  )}
                 </TableCell>
               </TableRow>
             )}
             {rows.map((supplier) => (
-              <TableRow key={supplier.id} data-testid={`supplier-row-${supplier.id}`}>
-                <TableCell className="font-mono text-xs">{supplier.code}</TableCell>
+              <TableRow
+                key={supplier.id}
+                data-testid={`supplier-row-${supplier.id}`}
+              >
+                <TableCell className="font-mono text-xs">
+                  {supplier.code}
+                </TableCell>
                 <TableCell className="font-medium">
                   {supplier.name}
-                  {supplier.note && <p className="text-xs text-muted-foreground">{supplier.note}</p>}
+                  {supplier.note && (
+                    <p className="text-xs text-muted-foreground">
+                      {supplier.note}
+                    </p>
+                  )}
                 </TableCell>
                 <TableCell>{supplier.phone ?? '—'}</TableCell>
                 <TableCell>{supplier.taxCode ?? '—'}</TableCell>
-                <TableCell className="text-right">{formatCurrency(supplier.openingBalance)}</TableCell>
-                <TableCell className="text-right">{supplier.receiptCount}</TableCell>
+                <TableCell className="text-right">
+                  {formatCurrency(supplier.openingBalance)}
+                </TableCell>
+                <TableCell className="text-right">
+                  {supplier.receiptCount}
+                </TableCell>
                 <TableCell>{formatDate(supplier.lastReceivedAt)}</TableCell>
                 <TableCell>
                   <Badge variant={supplier.isActive ? 'default' : 'secondary'}>
@@ -204,14 +274,21 @@ export default function SupplierCatalog() {
                 </TableCell>
                 <TableCell className="text-right">
                   <div className="flex justify-end gap-1">
-                    <Button variant="ghost" size="icon" onClick={() => openEdit(supplier)} title={t('Sửa')}>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => openEdit(supplier)}
+                      title={t('Sửa')}
+                    >
                       <Pencil className="h-4 w-4" />
                     </Button>
                     <Button
                       variant="ghost"
                       size="icon"
                       onClick={() => toggleActive(supplier)}
-                      title={supplier.isActive ? t('Tắt hoạt động') : t('Bật lại')}
+                      title={
+                        supplier.isActive ? t('Tắt hoạt động') : t('Bật lại')
+                      }
                     >
                       <Power className="h-4 w-4" />
                     </Button>
@@ -238,9 +315,13 @@ export default function SupplierCatalog() {
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{editing ? t('Sửa nhà cung cấp') : t('Thêm nhà cung cấp')}</DialogTitle>
+            <DialogTitle>
+              {editing ? t('Sửa nhà cung cấp') : t('Thêm nhà cung cấp')}
+            </DialogTitle>
             <DialogDescription>
-              {t('Mã tự cấp nếu bỏ trống. Mã không đổi được sau khi tạo vì phiếu nhập tham chiếu bằng mã.')}
+              {t(
+                'Mã tự cấp nếu bỏ trống. Mã không đổi được sau khi tạo vì phiếu nhập tham chiếu bằng mã.',
+              )}
             </DialogDescription>
           </DialogHeader>
 
@@ -250,7 +331,9 @@ export default function SupplierCatalog() {
               <Input
                 id="supplier-name"
                 value={form.name}
-                onChange={(event) => setForm({ ...form, name: event.target.value })}
+                onChange={(event) =>
+                  setForm({ ...form, name: event.target.value })
+                }
                 placeholder={t('VD: Công ty CP Sữa Việt Nam')}
               />
             </div>
@@ -261,7 +344,9 @@ export default function SupplierCatalog() {
                   id="supplier-code"
                   value={form.code}
                   disabled={Boolean(editing)}
-                  onChange={(event) => setForm({ ...form, code: event.target.value.toUpperCase() })}
+                  onChange={(event) =>
+                    setForm({ ...form, code: event.target.value.toUpperCase() })
+                  }
                   placeholder="NCC001"
                 />
               </div>
@@ -270,7 +355,9 @@ export default function SupplierCatalog() {
                 <Input
                   id="supplier-phone"
                   value={form.phone}
-                  onChange={(event) => setForm({ ...form, phone: event.target.value })}
+                  onChange={(event) =>
+                    setForm({ ...form, phone: event.target.value })
+                  }
                 />
               </div>
               <div className="grid gap-1">
@@ -278,7 +365,9 @@ export default function SupplierCatalog() {
                 <Input
                   id="supplier-tax"
                   value={form.taxCode}
-                  onChange={(event) => setForm({ ...form, taxCode: event.target.value })}
+                  onChange={(event) =>
+                    setForm({ ...form, taxCode: event.target.value })
+                  }
                 />
               </div>
               <div className="grid gap-1">
@@ -287,7 +376,9 @@ export default function SupplierCatalog() {
                   id="supplier-opening"
                   inputMode="numeric"
                   value={form.openingBalance}
-                  onChange={(event) => setForm({ ...form, openingBalance: event.target.value })}
+                  onChange={(event) =>
+                    setForm({ ...form, openingBalance: event.target.value })
+                  }
                   placeholder="0"
                 />
               </div>
@@ -298,7 +389,9 @@ export default function SupplierCatalog() {
                 id="supplier-note"
                 rows={2}
                 value={form.note}
-                onChange={(event) => setForm({ ...form, note: event.target.value })}
+                onChange={(event) =>
+                  setForm({ ...form, note: event.target.value })
+                }
               />
             </div>
             {editing && (
@@ -306,9 +399,13 @@ export default function SupplierCatalog() {
                 <input
                   type="checkbox"
                   checked={form.isActive}
-                  onChange={(event) => setForm({ ...form, isActive: event.target.checked })}
+                  onChange={(event) =>
+                    setForm({ ...form, isActive: event.target.checked })
+                  }
                 />
-                {t('Đang hoạt động (tắt thì không nhập hàng từ nhà cung cấp này được)')}
+                {t(
+                  'Đang hoạt động (tắt thì không nhập hàng từ nhà cung cấp này được)',
+                )}
               </label>
             )}
           </div>
@@ -317,26 +414,39 @@ export default function SupplierCatalog() {
             <Button variant="outline" onClick={() => setFormOpen(false)}>
               {t('Huỷ')}
             </Button>
-            <Button onClick={submit} disabled={saving} data-testid="supplier-save">
+            <Button
+              onClick={submit}
+              disabled={saving}
+              data-testid="supplier-save"
+            >
               {saving ? t('Đang lưu…') : t('Lưu')}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      <AlertDialog open={Boolean(toDelete)} onOpenChange={(value) => !value && setToDelete(null)}>
+      <AlertDialog
+        open={Boolean(toDelete)}
+        onOpenChange={(value) => !value && setToDelete(null)}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t('Xoá nhà cung cấp?')}</AlertDialogTitle>
             <AlertDialogDescription>
-              {t('Nhà cung cấp {name} chưa có phiếu nhập nào nên xoá được. Nếu đã có phiếu nhập thì chỉ tắt được.', {
-                name: toDelete?.name ?? '',
-              })}
+              {t(
+                'Nhà cung cấp {name} chưa có phiếu nhập nào nên xoá được. Nếu đã có phiếu nhập thì chỉ tắt được.',
+                {
+                  name: toDelete?.name ?? '',
+                },
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t('Huỷ')}</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDelete} data-testid="supplier-delete-confirm">
+            <AlertDialogAction
+              onClick={confirmDelete}
+              data-testid="supplier-delete-confirm"
+            >
               {t('Xoá')}
             </AlertDialogAction>
           </AlertDialogFooter>

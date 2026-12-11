@@ -178,7 +178,7 @@ export const columns: ColumnDef<ReminderItem>[] = [
         return (
           <div className="flex items-center gap-2">
             <User className="h-4 w-4 text-muted-foreground" />
-            <Badge variant="outline">{tr("Tất cả")}</Badge>
+            <Badge variant="outline">{tr('Tất cả')}</Badge>
           </div>
         );
       }
@@ -255,7 +255,7 @@ export const columns: ColumnDef<ReminderItem>[] = [
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuLabel>{tr("Thao tác")}</DropdownMenuLabel>
+            <DropdownMenuLabel>{tr('Thao tác')}</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={openViewLogs}>
               <Eye className="mr-2 h-4 w-4" />
@@ -291,7 +291,7 @@ function AlertDialogDeleteReminder({
       try {
         await mutateAsync(reminderDelete.id);
         setReminderDelete(null);
-        toast.success(tr("Xóa lời nhắc thành công"), {
+        toast.success(tr('Xóa lời nhắc thành công'), {
           hideProgressBar: true,
           autoClose: 1000,
         });
@@ -314,7 +314,7 @@ function AlertDialogDeleteReminder({
     >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{tr("Xóa lời nhắc?")}</AlertDialogTitle>
+          <AlertDialogTitle>{tr('Xóa lời nhắc?')}</AlertDialogTitle>
           <AlertDialogDescription>
             Lời nhắc{' '}
             <span className="bg-foreground text-primary-foreground rounded px-1">
@@ -324,7 +324,7 @@ function AlertDialogDeleteReminder({
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>{tr("Hủy")}</AlertDialogCancel>
+          <AlertDialogCancel>{tr('Hủy')}</AlertDialogCancel>
           <AlertDialogAction
             onClick={deleteReminder}
             className="bg-destructive text-destructive-foreground"
@@ -472,7 +472,7 @@ export default function ReminderTable() {
         />
         <div className="flex items-center justify-between py-4">
           <Input
-            placeholder={tr("Lọc theo tiêu đề...")}
+            placeholder={tr('Lọc theo tiêu đề...')}
             value={(table.getColumn('title')?.getFilterValue() as string) ?? ''}
             onChange={(event) =>
               table.getColumn('title')?.setFilterValue(event.target.value)
@@ -501,7 +501,10 @@ export default function ReminderTable() {
             </TableHeader>
             <TableBody>
               {isLoading ? (
-                <SkeletonRows columns={columns.length} label={tr('Đang tải danh sách lời nhắc…')} />
+                <SkeletonRows
+                  columns={columns.length}
+                  label={tr('Đang tải danh sách lời nhắc…')}
+                />
               ) : table.getRowModel().rows?.length ? (
                 table.getRowModel().rows.map((row) => (
                   <TableRow

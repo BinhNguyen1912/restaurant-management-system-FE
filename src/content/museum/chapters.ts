@@ -14,7 +14,12 @@
  *    ("được cho là", "truyền thuyết", "chưa xác minh").
  */
 
-export type Certainty = 'verified' | 'qualified' | 'legend' | 'disputed' | 'unverified';
+export type Certainty =
+  | 'verified'
+  | 'qualified'
+  | 'legend'
+  | 'disputed'
+  | 'unverified';
 
 export type Exhibit = {
   /** Mã hiện vật, chỉ dùng nội bộ để đối chiếu báo cáo */
@@ -23,7 +28,11 @@ export type Exhibit = {
   /** Mô tả hiện vật: hình thức, niên đại, nơi lưu giữ */
   tombstone: { vi: string; en: string };
   /** Ảnh đã clear quyền, nếu có; null = phòng chỉ dùng chữ */
-  image?: { src: string; credit: { vi: string; en: string }; alt: { vi: string; en: string } };
+  image?: {
+    src: string;
+    credit: { vi: string; en: string };
+    alt: { vi: string; en: string };
+  };
   certainty: Certainty;
   sources: string[];
 };
@@ -107,7 +116,10 @@ export const chapters: Chapter[] = [
     },
     exhibit: {
       id: 'hung-kings-offering',
-      title: { vi: 'Lễ vật bánh chưng, bánh dày', en: 'Bánh chưng and bánh dày offerings' },
+      title: {
+        vi: 'Lễ vật bánh chưng, bánh dày',
+        en: 'Bánh chưng and bánh dày offerings',
+      },
       tombstone: {
         vi: 'UNESCO ghi danh tín ngưỡng thờ Hùng Vương năm 2012 (quyết định 7.COM 11.36). Mô tả chính thức nêu cộng đồng dâng lễ vật làm từ gạo, trong đó có bánh vuông và bánh nếp.',
         en: 'UNESCO inscribed the Hùng Kings worship practice in 2012 (decision 7.COM 11.36). The official description records communities making offerings of rice-based delicacies including square cakes and glutinous cakes.',
@@ -188,14 +200,20 @@ export const chapters: Chapter[] = [
     slug: 'regions',
     index: 4,
     title: { vi: 'Vùng miền', en: 'Regions' },
-    subtitle: { vi: 'Nhiều nơi, nhiều cộng đồng', en: 'Many places, many communities' },
+    subtitle: {
+      vi: 'Nhiều nơi, nhiều cộng đồng',
+      en: 'Many places, many communities',
+    },
     lead: {
       vi: 'Bản đồ những món được gắn với một vùng — gắn kết, không phải biên giới ẩm thực.',
       en: 'A map of dishes attributed to a region — associations, not culinary borders.',
     },
     exhibit: {
       id: 'elephant-1982.10',
-      title: { vi: 'Tượng voi, 900–950, Trà Kiệu', en: 'Elephant, 900–950, Trà Kiệu' },
+      title: {
+        vi: 'Tượng voi, 900–950, Trà Kiệu',
+        en: 'Elephant, 900–950, Trà Kiệu',
+      },
       tombstone: {
         vi: 'Đá sa thạch, văn hóa Champa. Bảo tàng Nghệ thuật Cleveland, mua từ quỹ J. H. Wade, số 1982.10. Giấy phép CC0.',
         en: 'Sandstone, Champa. The Cleveland Museum of Art, Purchase from the J. H. Wade Fund, 1982.10. CC0 licence.',
@@ -206,10 +224,17 @@ export const chapters: Chapter[] = [
           vi: 'Ảnh: Bảo tàng Nghệ thuật Cleveland, CC0.',
           en: 'Image: The Cleveland Museum of Art, CC0.',
         },
-        alt: { vi: 'Tượng voi bằng đá sa thạch', en: 'A sandstone sculpture of an elephant' },
+        alt: {
+          vi: 'Tượng voi bằng đá sa thạch',
+          en: 'A sandstone sculpture of an elephant',
+        },
       },
       certainty: 'verified',
-      sources: [`${CMA}1982.10`, `${CMA_API}150549`, 'https://vietnam.travel/things-to-do/21-must-try-vietnamese-dishes'],
+      sources: [
+        `${CMA}1982.10`,
+        `${CMA_API}150549`,
+        'https://vietnam.travel/things-to-do/21-must-try-vietnamese-dishes',
+      ],
     },
     body: [
       {
@@ -268,14 +293,20 @@ export const chapters: Chapter[] = [
     slug: 'taste-evolution',
     index: 6,
     title: { vi: 'Khẩu vị biến đổi', en: 'Taste Evolution' },
-    subtitle: { vi: 'Cách ta tranh luận về nguồn gốc', en: 'How we argue about origin' },
+    subtitle: {
+      vi: 'Cách ta tranh luận về nguồn gốc',
+      en: 'How we argue about origin',
+    },
     lead: {
       vi: 'Phòng giàu bằng chứng nhất: nguồn gốc phở được trình bày như một cuộc tranh luận, với bốn giả thuyết và người phản biện từng giả thuyết.',
       en: 'The best-evidenced room: the origin of phở is presented as an argument, with four competing theories and the critics of each.',
     },
     exhibit: {
       id: 'khai-tri-1930',
-      title: { vi: 'Mốc 1930: từ điển Khai Trí', en: 'The 1930 anchor: the Khai Trí dictionary' },
+      title: {
+        vi: 'Mốc 1930: từ điển Khai Trí',
+        en: 'The 1930 anchor: the Khai Trí dictionary',
+      },
       tombstone: {
         vi: 'Từ điển Việt Nam của Hội Khai trí Tiến Đức (1930) có mục "phở", định nghĩa là bánh làm từ bột gạo thái nhỏ, nấu với thịt bò. Đây là mốc có thể kiểm tra, không phải năm ra đời của món.',
         en: 'The 1930 Việt Nam dictionary of the Khai trí Tiến Đức association contains an entry for “phở”, defined as rice batter cut small and cooked with beef. It is a checkable anchor, not the dish’s birth year.',
@@ -310,7 +341,10 @@ export const chapters: Chapter[] = [
     slug: 'present',
     index: 7,
     title: { vi: 'Hiện tại', en: 'Present' },
-    subtitle: { vi: 'Một nền ẩm thực đang tiếp diễn', en: 'An ongoing cuisine' },
+    subtitle: {
+      vi: 'Một nền ẩm thực đang tiếp diễn',
+      en: 'An ongoing cuisine',
+    },
     lead: {
       vi: 'Đây là những món cơ quan du lịch hiện chọn giới thiệu, không phải danh sách chuẩn mực của mọi gia đình Việt.',
       en: 'These are dishes the tourism authority currently chooses to feature, not a canon for every Vietnamese household.',
@@ -323,7 +357,9 @@ export const chapters: Chapter[] = [
         en: 'The tourism authority’s food page features twenty-one dishes with regional associations and opens with “Chúc ngon miệng!” (“enjoy your meal”).',
       },
       certainty: 'qualified',
-      sources: ['https://vietnam.travel/things-to-do/21-must-try-vietnamese-dishes'],
+      sources: [
+        'https://vietnam.travel/things-to-do/21-must-try-vietnamese-dishes',
+      ],
     },
     body: [
       {
@@ -351,7 +387,10 @@ export const chapters: Chapter[] = [
     },
     exhibit: {
       id: 'restaurant-own-evidence',
-      title: { vi: 'Tư liệu của chính B’Restaurant', en: 'B’Restaurant’s own material' },
+      title: {
+        vi: 'Tư liệu của chính B’Restaurant',
+        en: 'B’Restaurant’s own material',
+      },
       tombstone: {
         vi: 'Phòng này cần ảnh do B’Restaurant tự chụp, thực đơn có ngày, và sự đồng ý của nhân viên. Hiện chưa có tư liệu nào như vậy trong kho bằng chứng.',
         en: 'This room needs photography commissioned by B’Restaurant, dated menus, and staff consent. None of that material exists in the evidence base yet.',
@@ -369,7 +408,10 @@ export const chapters: Chapter[] = [
       vi: 'Chưa có: ảnh, thực đơn và quyền sử dụng tư liệu của B’Restaurant.',
       en: 'Not yet available: B’Restaurant photography, menus and media rights.',
     },
-    cta: { label: { vi: 'Xem thực đơn', en: 'View the menu' }, href: '/guest/menu' },
+    cta: {
+      label: { vi: 'Xem thực đơn', en: 'View the menu' },
+      href: '/guest/menu',
+    },
   },
 ];
 
@@ -385,7 +427,10 @@ export const certaintyLabels: Record<Certainty, { vi: string; en: string }> = {
  * Nhãn cho từng luận điểm trong thân phòng, khi thân phòng trộn truyền thuyết với
  * bằng chứng. Bảo tàng hiển thị nhãn này ngay cạnh đoạn văn, không chỉ ở hiện vật.
  */
-export const claimLabels: Record<'legend' | 'disputed' | 'supported', { vi: string; en: string }> = {
+export const claimLabels: Record<
+  'legend' | 'disputed' | 'supported',
+  { vi: string; en: string }
+> = {
   legend: { vi: 'Truyền thuyết', en: 'Legend' },
   disputed: { vi: 'Đang tranh luận', en: 'Disputed' },
   supported: { vi: 'Có nguồn', en: 'Sourced' },

@@ -25,7 +25,10 @@ export function isApiMessageKey(message: unknown): message is string {
   return typeof message === 'string' && MESSAGE_KEY.test(message);
 }
 
-export function translateApiMessage(message: unknown, locale: Locale): string | undefined {
+export function translateApiMessage(
+  message: unknown,
+  locale: Locale,
+): string | undefined {
   if (typeof message !== 'string' || !message.trim()) return undefined;
   const dictionary = getDictionary(locale);
   // key `Error.*` hoặc câu tiếng Việt đã có trong từ điển (message zod của BE) -> dịch được
@@ -43,5 +46,6 @@ export function translateApiMessage(message: unknown, locale: Locale): string | 
 }
 
 /** Dùng ở client (đọc cookie); server component/route handler dùng `translateApiMessage(msg, locale)` */
-export const translateApiMessageForCurrentLocale = (message: unknown): string | undefined =>
-  translateApiMessage(message, readLocaleCookie());
+export const translateApiMessageForCurrentLocale = (
+  message: unknown,
+): string | undefined => translateApiMessage(message, readLocaleCookie());

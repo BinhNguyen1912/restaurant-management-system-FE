@@ -4,7 +4,13 @@ import { useMemo, useState } from 'react';
 import { toast } from 'react-toastify';
 import { Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -62,8 +68,16 @@ export default function StockWastePanel({ branchId }: { branchId?: number }) {
 
   const { data: ingredients } = useGetStocktakeIngredients();
   const ingredientRows = ingredients?.data ?? [];
-  const { data: wastes, isLoading: isLoadingWastes, refetch: refetchWastes } = useGetStockWastes({ fromDate, toDate, branchId, limit: 50 });
-  const { data: report, isLoading: isLoadingReport, refetch: refetchReport } = useGetWasteReport({ fromDate, toDate, branchId });
+  const {
+    data: wastes,
+    isLoading: isLoadingWastes,
+    refetch: refetchWastes,
+  } = useGetStockWastes({ fromDate, toDate, branchId, limit: 50 });
+  const {
+    data: report,
+    isLoading: isLoadingReport,
+    refetch: refetchReport,
+  } = useGetWasteReport({ fromDate, toDate, branchId });
   const createWaste = useCreateStockWaste();
 
   const [ingredientId, setIngredientId] = useState<number | ''>('');
@@ -111,7 +125,10 @@ export default function StockWastePanel({ branchId }: { branchId?: number }) {
           <T>Hao hụt và báo cáo</T>
         </CardTitle>
         <CardDescription>
-          <T>Ghi nhận hao hụt ngoài phiên kiểm kê và xem tỉ lệ hao hụt theo nguyên liệu</T>
+          <T>
+            Ghi nhận hao hụt ngoài phiên kiểm kê và xem tỉ lệ hao hụt theo
+            nguyên liệu
+          </T>
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -125,7 +142,9 @@ export default function StockWastePanel({ branchId }: { branchId?: number }) {
               className="h-9 w-full rounded-md border bg-background px-2 text-sm"
               value={ingredientId}
               onChange={(event) =>
-                setIngredientId(event.target.value === '' ? '' : Number(event.target.value))
+                setIngredientId(
+                  event.target.value === '' ? '' : Number(event.target.value),
+                )
               }
             >
               <option value="">{t('Chọn nguyên liệu')}</option>
@@ -156,7 +175,9 @@ export default function StockWastePanel({ branchId }: { branchId?: number }) {
               id="waste-reason"
               className="h-9 w-full rounded-md border bg-background px-2 text-sm"
               value={reason}
-              onChange={(event) => setReason(event.target.value as StockVarianceReasonType)}
+              onChange={(event) =>
+                setReason(event.target.value as StockVarianceReasonType)
+              }
             >
               {REASONS.map((item) => (
                 <option key={item.value} value={item.value}>
@@ -240,27 +261,45 @@ export default function StockWastePanel({ branchId }: { branchId?: number }) {
               </TableHeader>
               <TableBody>
                 {!(wastes?.data ?? []).length && isLoadingWastes && (
-                  <SkeletonRows columns={6} rows={4} label={t('Đang tải danh sách hao hụt…')} />
+                  <SkeletonRows
+                    columns={6}
+                    rows={4}
+                    label={t('Đang tải danh sách hao hụt…')}
+                  />
                 )}
                 {!isLoadingWastes && (wastes?.data ?? []).length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center text-sm text-muted-foreground">
+                    <TableCell
+                      colSpan={6}
+                      className="text-center text-sm text-muted-foreground"
+                    >
                       <T>Chưa có hao hụt trong khoảng này</T>
                     </TableCell>
                   </TableRow>
                 )}
                 {(wastes?.data ?? []).map((row) => (
                   <TableRow key={row.id}>
-                    <TableCell>{new Date(row.occurredAt).toLocaleString('vi-VN')}</TableCell>
-                    <TableCell className="font-medium">{row.ingredient?.name ?? `#${row.ingredientId}`}</TableCell>
+                    <TableCell>
+                      {new Date(row.occurredAt).toLocaleString('vi-VN')}
+                    </TableCell>
+                    <TableCell className="font-medium">
+                      {row.ingredient?.name ?? `#${row.ingredientId}`}
+                    </TableCell>
                     <TableCell className="text-right tabular-nums">
                       {fmtQty(row.quantity)} {row.ingredient?.unitId ?? ''}
                     </TableCell>
-                    <TableCell>{t(REASONS.find((item) => item.value === row.reason)?.label ?? row.reason)}</TableCell>
+                    <TableCell>
+                      {t(
+                        REASONS.find((item) => item.value === row.reason)
+                          ?.label ?? row.reason,
+                      )}
+                    </TableCell>
                     <TableCell className="text-right tabular-nums">
                       {formatCurrency(Number(row.value))}
                     </TableCell>
-                    <TableCell className="text-right tabular-nums">{fmtQty(row.stockAfter)}</TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {fmtQty(row.stockAfter)}
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -295,11 +334,18 @@ export default function StockWastePanel({ branchId }: { branchId?: number }) {
               </TableHeader>
               <TableBody>
                 {!(report?.data ?? []).length && isLoadingReport && (
-                  <SkeletonRows columns={5} rows={3} label={t('Đang tải tỉ lệ hao hụt…')} />
+                  <SkeletonRows
+                    columns={5}
+                    rows={3}
+                    label={t('Đang tải tỉ lệ hao hụt…')}
+                  />
                 )}
                 {!isLoadingReport && (report?.data ?? []).length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={5} className="text-center text-sm text-muted-foreground">
+                    <TableCell
+                      colSpan={5}
+                      className="text-center text-sm text-muted-foreground"
+                    >
                       <T>Chưa có dữ liệu hao hụt trong khoảng này</T>
                     </TableCell>
                   </TableRow>
@@ -307,14 +353,23 @@ export default function StockWastePanel({ branchId }: { branchId?: number }) {
                 {(report?.data ?? []).map((row) => (
                   <TableRow key={row.ingredientId}>
                     <TableCell className="font-medium">
-                      {row.name} <span className="text-xs text-muted-foreground">({row.unitId})</span>
+                      {row.name}{' '}
+                      <span className="text-xs text-muted-foreground">
+                        ({row.unitId})
+                      </span>
                     </TableCell>
-                    <TableCell className="text-right tabular-nums">{fmtQty(row.receivedQty)}</TableCell>
-                    <TableCell className="text-right tabular-nums">{fmtQty(row.wasteQty)}</TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {fmtQty(row.receivedQty)}
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {fmtQty(row.wasteQty)}
+                    </TableCell>
                     <TableCell className="text-right tabular-nums">
                       {formatCurrency(row.wasteValue)}
                     </TableCell>
-                    <TableCell className="text-right tabular-nums">{fmtRate(row.wasteRate)}</TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {fmtRate(row.wasteRate)}
+                    </TableCell>
                   </TableRow>
                 ))}
                 {(report?.data ?? []).length > 0 && (
@@ -322,8 +377,12 @@ export default function StockWastePanel({ branchId }: { branchId?: number }) {
                     <TableCell>
                       <T>Tổng</T>
                     </TableCell>
-                    <TableCell className="text-right tabular-nums">{fmtQty(report?.totals.receivedQty ?? 0)}</TableCell>
-                    <TableCell className="text-right tabular-nums">{fmtQty(report?.totals.wasteQty ?? 0)}</TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {fmtQty(report?.totals.receivedQty ?? 0)}
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {fmtQty(report?.totals.wasteQty ?? 0)}
+                    </TableCell>
                     <TableCell className="text-right tabular-nums">
                       {formatCurrency(report?.totals.wasteValue ?? 0)}
                     </TableCell>
@@ -334,7 +393,9 @@ export default function StockWastePanel({ branchId }: { branchId?: number }) {
             </Table>
           </div>
           {report?.denominator && (
-            <p className="text-xs text-muted-foreground">{report.denominator}</p>
+            <p className="text-xs text-muted-foreground">
+              {report.denominator}
+            </p>
           )}
         </div>
       </CardContent>

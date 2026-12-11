@@ -32,10 +32,11 @@ const prefix = '/ingredients';
 export const stockReceiptApiRequest = {
   /** Nhập hàng: BE cộng dồn tồn kho, trả tồn mới + giá vốn mới */
   create: (ingredientId: number, body: CreateStockReceiptBodyType) =>
-    http.post<{ data: { receipt: StockReceiptType; stock: number; unitCost: number } }>(
-      `${prefix}/${ingredientId}/receipts`,
-      body,
-    ),
+    http.post<{
+      data: { receipt: StockReceiptType; stock: number; unitCost: number };
+    }>(`${prefix}/${ingredientId}/receipts`, body),
   list: (ingredientId: number) =>
-    http.get<{ message: string; data: StockReceiptType[] }>(`${prefix}/${ingredientId}/receipts`),
+    http.get<{ message: string; data: StockReceiptType[] }>(
+      `${prefix}/${ingredientId}/receipts`,
+    ),
 };

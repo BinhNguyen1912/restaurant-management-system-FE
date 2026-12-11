@@ -35,8 +35,14 @@ export const useListReservationStaff = (
 export const useReservationTransitionMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, action }: { id: number; action: ReservationActionType }) =>
-      reservationRequestApi.act(id, action),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['reservations'] }),
+    mutationFn: ({
+      id,
+      action,
+    }: {
+      id: number;
+      action: ReservationActionType;
+    }) => reservationRequestApi.act(id, action),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ['reservations'] }),
   });
 };

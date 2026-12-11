@@ -27,7 +27,6 @@ interface ReminderErrorData {
  * - Subscribe reminder-error (error handling)
  */
 export default function ReminderSocketHandler() {
-
   const socket = useAppStore((state) => state.socket);
   const [currentReminder, setCurrentReminder] =
     useState<ReminderEventData | null>(null);
@@ -106,11 +105,8 @@ export default function ReminderSocketHandler() {
       return;
     }
 
-
     // Handler cho reminder-triggered (broadcast event)
     function onReminderTriggered(data: ReminderEventData) {
-
-
       if (!hasShownToastRef.current) {
         toast.info(`${data.title}`, { autoClose: 5000 });
         hasShownToastRef.current = true;
@@ -122,7 +118,6 @@ export default function ReminderSocketHandler() {
 
     // Handler cho reminder-notification (targeted event)
     function onReminderNotification(data: ReminderEventData) {
-
       // Chỉ hiện 1 toast, không nhân đôi nếu cả 2 event cùng đến
       if (!hasShownToastRef.current) {
         toast.info(` ${data.title}`, { autoClose: 5000 });
@@ -148,14 +143,12 @@ export default function ReminderSocketHandler() {
     socket.on('reminder-notification', onReminderNotification);
     socket.on('reminder-error', onReminderError);
     // Theo dõi trạng thái kết nối để debug
-    socket.on('connect', () => {
-    });
+    socket.on('connect', () => {});
     socket.on('connect_error', (err: any) => {
       console.error(' Socket connect_error (reminder):', err?.message || err);
     });
     if (process.env.NODE_ENV !== 'production') {
-      socket.onAny((event, ...args) => {
-      });
+      socket.onAny((event, ...args) => {});
     }
 
     return () => {

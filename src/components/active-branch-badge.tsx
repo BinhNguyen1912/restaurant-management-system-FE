@@ -23,14 +23,23 @@ export function ActiveBranchBadge({ className }: { className?: string }) {
   const role = useAppStore((state) => state.role);
   const { data, isLoading } = useMeProfile();
   const profile = data?.payload as
-    | { branch?: { id: number; name: string; code: string; isActive: boolean } | null }
+    | {
+        branch?: {
+          id: number;
+          name: string;
+          code: string;
+          isActive: boolean;
+        } | null;
+      }
     | undefined;
 
   const base =
     'inline-flex h-10 items-center gap-2 rounded-lg border px-3 text-sm font-medium transition-colors';
 
   if (isLoading) {
-    return <Skeleton height={40} width={160} radius={8} className={className} />;
+    return (
+      <Skeleton height={40} width={160} radius={8} className={className} />
+    );
   }
 
   const branch = profile?.branch;
@@ -42,7 +51,11 @@ export function ActiveBranchBadge({ className }: { className?: string }) {
         <Link
           href="/manage/branches"
           title={t('Bạn đang xem dữ liệu của tất cả chi nhánh')}
-          className={cn(base, 'border-border bg-secondary/60 hover:bg-secondary', className)}
+          className={cn(
+            base,
+            'border-border bg-secondary/60 hover:bg-secondary',
+            className,
+          )}
         >
           <Building2 className="h-4 w-4 shrink-0" />
           <span className="whitespace-nowrap">{t('Tất cả chi nhánh')}</span>
@@ -54,7 +67,9 @@ export function ActiveBranchBadge({ className }: { className?: string }) {
     return (
       <Link
         href="/manage/setting"
-        title={t('Chưa gán chi nhánh: tài khoản này sẽ bị từ chối khi đọc dữ liệu chi nhánh')}
+        title={t(
+          'Chưa gán chi nhánh: tài khoản này sẽ bị từ chối khi đọc dữ liệu chi nhánh',
+        )}
         className={cn(
           base,
           'border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/15',
@@ -71,7 +86,11 @@ export function ActiveBranchBadge({ className }: { className?: string }) {
     <Link
       href="/manage/branches"
       title={`${t('Chi nhánh đang làm việc')}: ${branch.name} (${branch.code})`}
-      className={cn(base, 'border-border bg-background hover:bg-accent', className)}
+      className={cn(
+        base,
+        'border-border bg-background hover:bg-accent',
+        className,
+      )}
     >
       <Building2 className="h-4 w-4 shrink-0 text-muted-foreground" />
       <span className="grid leading-tight">

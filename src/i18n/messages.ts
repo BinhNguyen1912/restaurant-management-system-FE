@@ -15,16 +15,23 @@ const dictionaries: Record<Locale, Messages> = {
   en: en as Messages,
 };
 
-export const getDictionary = (locale: Locale): Messages => dictionaries[locale] ?? dictionaries.vi;
+export const getDictionary = (locale: Locale): Messages =>
+  dictionaries[locale] ?? dictionaries.vi;
 
 /** thay `{ten}` bằng giá trị — đủ cho số nhiều đơn giản, không cần thư viện ICU */
 /** bản dịch rỗng = chưa dịch -> coi như thiếu, rơi về tiếng Việt thay vì hiện ô trống */
-export function translate(dictionary: Messages, key: string): string | undefined {
+export function translate(
+  dictionary: Messages,
+  key: string,
+): string | undefined {
   const value = dictionary[key];
   return typeof value === 'string' && value.trim() ? value : undefined;
 }
 
-export function format(template: string, vars?: Record<string, string | number>): string {
+export function format(
+  template: string,
+  vars?: Record<string, string | number>,
+): string {
   if (!vars) return template;
   return template.replace(/\{(\w+)\}/g, (match, key) =>
     Object.prototype.hasOwnProperty.call(vars, key) ? String(vars[key]) : match,

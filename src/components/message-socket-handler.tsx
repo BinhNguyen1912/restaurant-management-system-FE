@@ -17,15 +17,13 @@ export default function MessageSocketHandler() {
       return;
     }
 
-
     // Admin joins manager room to receive messages
     if (role === Role.ADMIN || role === Role.STAFF) {
       socket.emit('join-manager-room');
     }
 
     // Listen for message sent confirmation
-    function onMessageSent(data: any) {
-    }
+    function onMessageSent(data: any) {}
 
     // Listen for message errors
     function onMessageError(error: any) {

@@ -16,7 +16,8 @@ const esc = (value: unknown): string =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 
-const money = (value: number): string => `${new Intl.NumberFormat('vi-VN').format(Number(value) || 0)}đ`;
+const money = (value: number): string =>
+  `${new Intl.NumberFormat('vi-VN').format(Number(value) || 0)}đ`;
 
 const issuedAtText = (iso: string): string => {
   const date = new Date(iso);
@@ -59,8 +60,16 @@ export function buildReceiptHtml(invoice: InvoiceType): string {
     : [];
   const rows = [
     { label: 'Tiền món', value: invoice.subtotal, always: true },
-    { label: 'Giảm giá', value: -invoice.discountTotal, always: Number(invoice.discountTotal) > 0 },
-    { label: 'Phí phục vụ', value: invoice.serviceChargeAmount, always: Number(invoice.serviceChargeAmount) > 0 },
+    {
+      label: 'Giảm giá',
+      value: -invoice.discountTotal,
+      always: Number(invoice.discountTotal) > 0,
+    },
+    {
+      label: 'Phí phục vụ',
+      value: invoice.serviceChargeAmount,
+      always: Number(invoice.serviceChargeAmount) > 0,
+    },
     ...(multiRate
       ? taxRows.map((row) => ({ ...row, always: true }))
       : [

@@ -48,7 +48,12 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { cn, formatCurrency, getVietnameseOrderStatus, handleErrorApi } from '@/lib/utils';
+import {
+  cn,
+  formatCurrency,
+  getVietnameseOrderStatus,
+  handleErrorApi,
+} from '@/lib/utils';
 import { useAppStore } from '@/components/app-provider';
 import { getAccessTokenFormLocalStorage, generateSocketIo } from '@/lib/utils';
 import { OrderStatus, OrderStatusValues } from '@/app/constants/type';
@@ -343,7 +348,7 @@ export default function OrderTable() {
   const confirmCancel = async () => {
     if (!cancelRequest) return;
     if (!cancelRequest.reason.trim()) {
-      toast.error(t("Nhập lý do huỷ đơn"));
+      toast.error(t('Nhập lý do huỷ đơn'));
       return;
     }
     setIsCancelSubmitting(true);
@@ -650,9 +655,7 @@ export default function OrderTable() {
                 disabled={isCancelSubmitting}
                 onClick={confirmCancel}
               >
-                {cancelRequest?.isPaid
-                  ? t('Huỷ và hoàn tiền')
-                  : t('Huỷ đơn')}
+                {cancelRequest?.isPaid ? t('Huỷ và hoàn tiền') : t('Huỷ đơn')}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -686,7 +689,11 @@ export default function OrderTable() {
                 setPreset(undefined);
               }}
             />
-            <Button className="h-10" variant="outline" onClick={resetDateFilter}>
+            <Button
+              className="h-10"
+              variant="outline"
+              onClick={resetDateFilter}
+            >
               Reset
             </Button>
           </div>
@@ -701,7 +708,7 @@ export default function OrderTable() {
         */}
         <div className="flex flex-wrap items-center gap-3 py-4">
           <Input
-            placeholder={t("Tên khách")}
+            placeholder={t('Tên khách')}
             value={
               (table.getColumn('guestName')?.getFilterValue() as string) ?? ''
             }
@@ -711,7 +718,7 @@ export default function OrderTable() {
             className="h-10 w-[140px]"
           />
           <Input
-            placeholder={t("Số bàn")}
+            placeholder={t('Số bàn')}
             value={
               (table.getColumn('tableNodeId')?.getFilterValue() as string) ?? ''
             }
@@ -806,7 +813,10 @@ export default function OrderTable() {
             </TableHeader>
             <TableBody>
               {isLoading ? (
-                <SkeletonRows columns={orderTableColumns.length} label='Đang tải danh sách đơn…' />
+                <SkeletonRows
+                  columns={orderTableColumns.length}
+                  label="Đang tải danh sách đơn…"
+                />
               ) : table.getRowModel().rows?.length ? (
                 table.getRowModel().rows.map((row) => (
                   <TableRow

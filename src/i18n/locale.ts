@@ -14,13 +14,17 @@ export function normalizeLocale(raw: unknown): Locale {
   const value = Array.isArray(raw) ? raw[0] : raw;
   if (typeof value !== 'string') return DEFAULT_LOCALE;
   const base = value.trim().toLowerCase().replace('_', '-').split('-')[0];
-  return (SUPPORTED_LOCALES as readonly string[]).includes(base) ? (base as Locale) : DEFAULT_LOCALE;
+  return (SUPPORTED_LOCALES as readonly string[]).includes(base)
+    ? (base as Locale)
+    : DEFAULT_LOCALE;
 }
 
 /** Đọc cookie trên client (provider dùng; server component dùng `getLocaleFromCookies`) */
 export function readLocaleCookie(): Locale {
   if (typeof document === 'undefined') return DEFAULT_LOCALE;
-  const match = document.cookie.split('; ').find((item) => item.startsWith(`${LOCALE_COOKIE}=`));
+  const match = document.cookie
+    .split('; ')
+    .find((item) => item.startsWith(`${LOCALE_COOKIE}=`));
   return normalizeLocale(match?.split('=')[1]);
 }
 

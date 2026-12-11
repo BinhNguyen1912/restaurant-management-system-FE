@@ -11,7 +11,8 @@ export const branchApiRequest = {
   list: () => http.get<BranchListTypeRes>('/branches'),
   updateSettings: (id: number, body: UpdateBranchSettingsBodyType) =>
     http.put<{ data: unknown }>(`/branches/${id}/settings`, body),
-  create: (body: CreateBranchBodyType) => http.post<{ data: BranchRowType }>('/branches', body),
+  create: (body: CreateBranchBodyType) =>
+    http.post<{ data: BranchRowType }>('/branches', body),
   update: (id: number, body: UpdateBranchBodyType) =>
     http.put<{ data: BranchRowType }>(`/branches/${id}`, body),
 };

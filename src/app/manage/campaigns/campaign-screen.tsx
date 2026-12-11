@@ -11,16 +11,34 @@ import {
   CampaignType,
 } from '@/apiRequest/campaign';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
 import { SkeletonRows } from '@/components/ui/skeleton';
 import { useI18n } from '@/i18n/locale-provider';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { HttpError } from '@/lib/http';
-import { useGetCampaignList, useGetCampaignSegments, usePreviewCampaign, useSendCampaign } from '@/app/queries/useCampaign';
+import {
+  useGetCampaignList,
+  useGetCampaignSegments,
+  usePreviewCampaign,
+  useSendCampaign,
+} from '@/app/queries/useCampaign';
 import CampaignRecipientsDialog from '@/app/manage/campaigns/campaign-recipients-dialog';
 
 const SEGMENT_LABELS: Record<CampaignSegmentType, string> = {
@@ -36,7 +54,11 @@ const CHANNELS: { value: CampaignChannelType; label: string }[] = [
   { value: 'OTHER', label: 'Kênh khác' },
 ];
 
-type Selection = { segment: CampaignSegmentType; days?: number; amount?: number };
+type Selection = {
+  segment: CampaignSegmentType;
+  days?: number;
+  amount?: number;
+};
 
 const numberFormat = new Intl.NumberFormat('vi-VN');
 
@@ -60,7 +82,9 @@ export default function CampaignScreen() {
 
   const [segment, setSegment] = useState<CampaignSegmentType>('NEW');
   const [paramValue, setParamValue] = useState('');
-  const [previewSelection, setPreviewSelection] = useState<(Selection & { nonce: number }) | null>(null);
+  const [previewSelection, setPreviewSelection] = useState<
+    (Selection & { nonce: number }) | null
+  >(null);
   const preview = usePreviewCampaign(previewSelection);
 
   const [name, setName] = useState('');
@@ -88,8 +112,10 @@ export default function CampaignScreen() {
     previewSelection !== null &&
     preview.data !== undefined &&
     (previewSelection.segment !== currentSelection.segment ||
-      String(previewSelection.days ?? '') !== String(currentSelection.days ?? '') ||
-      String(previewSelection.amount ?? '') !== String(currentSelection.amount ?? ''));
+      String(previewSelection.days ?? '') !==
+        String(currentSelection.days ?? '') ||
+      String(previewSelection.amount ?? '') !==
+        String(currentSelection.amount ?? ''));
 
   const receivable = preview.data?.receivable ?? 0;
   const canSend =
@@ -118,12 +144,18 @@ export default function CampaignScreen() {
         amount: previewSelection.amount,
         expectedCount: preview.data.receivable,
       });
-      toast.success(t('Đã chốt danh sách {count} người nhận', { count: campaign.recipientCount }));
+      toast.success(
+        t('Đã chốt danh sách {count} người nhận', {
+          count: campaign.recipientCount,
+        }),
+      );
       setMessage('');
       setPreviewSelection(null);
     } catch (error) {
       if (error instanceof HttpError && error.status === 409) {
-        toast.error(t('Danh sách đã đổi kể từ lúc xem trước — xem lại con số rồi gửi'));
+        toast.error(
+          t('Danh sách đã đổi kể từ lúc xem trước — xem lại con số rồi gửi'),
+        );
         return;
       }
       toast.error(getApiErrorMessage(error));
@@ -158,7 +190,6 @@ export default function CampaignScreen() {
                   setParamValue('');
                   // KHÔNG xoá bản xem trước: giữ lại để màn hình nói được "con số bạn vừa nhìn là
                   // của phân khúc khác" và tắt nút chốt, thay vì để người dùng tưởng số cũ vẫn đúng.
-
                 }}
               >
                 {(segments.data ?? []).map((info) => (
@@ -172,7 +203,9 @@ export default function CampaignScreen() {
             {segmentInfo && segmentInfo.param !== 'none' && (
               <div className="space-y-1">
                 <Label htmlFor="campaign-param">
-                  {segmentInfo.param === 'days' ? t('Số ngày nhìn lại') : t('Chi tiêu từ (đồng)')}
+                  {segmentInfo.param === 'days'
+                    ? t('Số ngày nhìn lại')
+                    : t('Chi tiêu từ (đồng)')}
                 </Label>
                 <Input
                   id="campaign-param"
@@ -185,7 +218,8 @@ export default function CampaignScreen() {
                   }}
                 />
                 <p className="text-xs text-muted-foreground">
-                  {t('Để trống thì dùng ngưỡng mặc định')}: {numberFormat.format(segmentInfo.defaultValue ?? 0)}
+                  {t('Để trống thì dùng ngưỡng mặc định')}:{' '}
+                  {numberFormat.format(segmentInfo.defaultValue ?? 0)}
                   {segmentInfo.param === 'days' ? ` ${t('ngày')}` : ' đ'}
                 </p>
               </div>
@@ -198,28 +232,54 @@ export default function CampaignScreen() {
                 disabled={preview.isFetching}
                 onClick={handlePreview}
               >
-                {preview.isFetching ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Users className="mr-2 h-4 w-4" />}
+                {preview.isFetching ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Users className="mr-2 h-4 w-4" />
+                )}
                 {t('Xem trước người nhận')}
               </Button>
             </div>
           </div>
 
           {preview.data && (
-            <div className="rounded-lg border p-3" data-testid="campaign-preview-panel">
-              <p className="text-sm text-muted-foreground">{t('Sẽ nhận tin')}</p>
-              <p className="text-3xl font-semibold" data-testid="campaign-preview-count">
-                {numberFormat.format(preview.data.receivable)} <span className="text-base font-normal">{t('người')}</span>
+            <div
+              className="rounded-lg border p-3"
+              data-testid="campaign-preview-panel"
+            >
+              <p className="text-sm text-muted-foreground">
+                {t('Sẽ nhận tin')}
               </p>
-              <p className="mt-1 text-xs text-muted-foreground" data-testid="campaign-preview-matched">
-                {t('Khớp tiêu chí')}: {numberFormat.format(preview.data.matched)} ·{' '}
-                {t('Không đồng ý nhận tin')}: {numberFormat.format(preview.data.excluded.neverAsked)} ·{' '}
-                {t('Đã rút đồng ý')}: {numberFormat.format(preview.data.excluded.revoked)} ·{' '}
-                {t('Đồng ý theo bản chính sách cũ')}: {numberFormat.format(preview.data.excluded.stale)} ·{' '}
-                {t('Hồ sơ đã ẩn danh')}: {numberFormat.format(preview.data.excluded.anonymized)}
+              <p
+                className="text-3xl font-semibold"
+                data-testid="campaign-preview-count"
+              >
+                {numberFormat.format(preview.data.receivable)}{' '}
+                <span className="text-base font-normal">{t('người')}</span>
+              </p>
+              <p
+                className="mt-1 text-xs text-muted-foreground"
+                data-testid="campaign-preview-matched"
+              >
+                {t('Khớp tiêu chí')}:{' '}
+                {numberFormat.format(preview.data.matched)} ·{' '}
+                {t('Không đồng ý nhận tin')}:{' '}
+                {numberFormat.format(preview.data.excluded.neverAsked)} ·{' '}
+                {t('Đã rút đồng ý')}:{' '}
+                {numberFormat.format(preview.data.excluded.revoked)} ·{' '}
+                {t('Đồng ý theo bản chính sách cũ')}:{' '}
+                {numberFormat.format(preview.data.excluded.stale)} ·{' '}
+                {t('Hồ sơ đã ẩn danh')}:{' '}
+                {numberFormat.format(preview.data.excluded.anonymized)}
               </p>
               {previewStale && (
-                <p className="mt-2 text-sm text-destructive" data-testid="campaign-preview-stale">
-                  {t('Bạn đã đổi phân khúc hoặc ngưỡng — bấm xem trước lại để có con số mới')}
+                <p
+                  className="mt-2 text-sm text-destructive"
+                  data-testid="campaign-preview-stale"
+                >
+                  {t(
+                    'Bạn đã đổi phân khúc hoặc ngưỡng — bấm xem trước lại để có con số mới',
+                  )}
                 </p>
               )}
             </div>
@@ -243,7 +303,9 @@ export default function CampaignScreen() {
                 data-testid="campaign-channel"
                 className="h-9 w-full rounded-md border bg-background px-3 text-sm"
                 value={channel}
-                onChange={(event) => setChannel(event.target.value as CampaignChannelType)}
+                onChange={(event) =>
+                  setChannel(event.target.value as CampaignChannelType)
+                }
               >
                 {CHANNELS.map((item) => (
                   <option key={item.value} value={item.value}>
@@ -268,10 +330,20 @@ export default function CampaignScreen() {
 
           <div className="flex items-center justify-between gap-3">
             <p className="text-xs text-muted-foreground">
-              {t('Danh sách người nhận chốt xong là chốt — muốn gửi bổ sung thì tạo chiến dịch mới.')}
+              {t(
+                'Danh sách người nhận chốt xong là chốt — muốn gửi bổ sung thì tạo chiến dịch mới.',
+              )}
             </p>
-            <Button data-testid="campaign-send" disabled={!canSend} onClick={() => void handleSend()}>
-              {sendCampaign.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
+            <Button
+              data-testid="campaign-send"
+              disabled={!canSend}
+              onClick={() => void handleSend()}
+            >
+              {sendCampaign.isPending ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <Send className="mr-2 h-4 w-4" />
+              )}
               {t('Chốt danh sách người nhận')}
             </Button>
           </div>
@@ -282,7 +354,9 @@ export default function CampaignScreen() {
         <CardHeader>
           <CardTitle>{t('Chiến dịch đã ghi')}</CardTitle>
           <CardDescription>
-            {t('Số người nhận ở đây là số dòng log đã ghi — bằng đúng con số đã xem trước lúc gửi.')}
+            {t(
+              'Số người nhận ở đây là số dòng log đã ghi — bằng đúng con số đã xem trước lúc gửi.',
+            )}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -298,16 +372,34 @@ export default function CampaignScreen() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {!(campaignList.data?.data ?? []).length && campaignList.isLoading && (
-                <SkeletonRows columns={6} rows={4} label={t('Đang tải danh sách chiến dịch…')} />
-              )}
+              {!(campaignList.data?.data ?? []).length &&
+                campaignList.isLoading && (
+                  <SkeletonRows
+                    columns={6}
+                    rows={4}
+                    label={t('Đang tải danh sách chiến dịch…')}
+                  />
+                )}
               {(campaignList.data?.data ?? []).map((campaign) => (
-                <TableRow key={campaign.id} data-testid={`campaign-row-${campaign.id}`}>
+                <TableRow
+                  key={campaign.id}
+                  data-testid={`campaign-row-${campaign.id}`}
+                >
                   <TableCell className="font-medium">{campaign.name}</TableCell>
                   <TableCell>{t(SEGMENT_LABELS[campaign.segment])}</TableCell>
-                  <TableCell>{t(CHANNELS.find((item) => item.value === campaign.channel)?.label ?? campaign.channel)}</TableCell>
-                  <TableCell>{new Date(campaign.sentAt).toLocaleString('vi-VN')}</TableCell>
-                  <TableCell className="text-right" data-testid={`campaign-count-${campaign.id}`}>
+                  <TableCell>
+                    {t(
+                      CHANNELS.find((item) => item.value === campaign.channel)
+                        ?.label ?? campaign.channel,
+                    )}
+                  </TableCell>
+                  <TableCell>
+                    {new Date(campaign.sentAt).toLocaleString('vi-VN')}
+                  </TableCell>
+                  <TableCell
+                    className="text-right"
+                    data-testid={`campaign-count-${campaign.id}`}
+                  >
                     {numberFormat.format(campaign.recipientCount)}
                   </TableCell>
                   <TableCell className="text-right">
@@ -324,7 +416,10 @@ export default function CampaignScreen() {
               ))}
               {campaignList.data && campaignList.data.data.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center text-sm text-muted-foreground">
+                  <TableCell
+                    colSpan={6}
+                    className="text-center text-sm text-muted-foreground"
+                  >
                     {t('Chưa có chiến dịch nào')}
                   </TableCell>
                 </TableRow>
@@ -334,7 +429,10 @@ export default function CampaignScreen() {
         </CardContent>
       </Card>
 
-      <CampaignRecipientsDialog campaign={recipientsOf} onClose={() => setRecipientsOf(null)} />
+      <CampaignRecipientsDialog
+        campaign={recipientsOf}
+        onClose={() => setRecipientsOf(null)}
+      />
     </div>
   );
 }

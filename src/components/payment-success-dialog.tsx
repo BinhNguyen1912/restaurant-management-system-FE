@@ -88,7 +88,9 @@ export default function PaymentSuccessDialog({
                   )}
                   {data?.tableName && (
                     <div>
-                      <div className="text-xs text-muted-foreground">{t("Bàn")}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {t('Bàn')}
+                      </div>
                       <div className="font-medium truncate">
                         {data.tableName}
                       </div>

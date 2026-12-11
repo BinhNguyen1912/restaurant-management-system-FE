@@ -1,25 +1,25 @@
 // Title: Gantt Nav
 // Description: Composable navigation - Today, view selector, prev/next, go-to-date, period title, and a free toolbar slot.
 
-"use client"
+'use client';
 
-import { useState, type ReactNode } from "react"
+import { useState, type ReactNode } from 'react';
 import {
   useGanttNavigation,
   useGanttScale,
   useGanttSelector,
   useGanttSettings,
   useGanttViewConfig,
-} from "@/components/reui/gantt/gantt"
-import { toZoned } from "@/components/reui/gantt/gantt-lib"
-import type { GanttScale } from "@/components/reui/gantt/gantt-types"
-import { mergeProps } from "@base-ui/react/merge-props"
-import { useRender } from "@base-ui/react/use-render"
-import { format } from "date-fns"
+} from '@/components/reui/gantt/gantt';
+import { toZoned } from '@/components/reui/gantt/gantt-lib';
+import type { GanttScale } from '@/components/reui/gantt/gantt-types';
+import { mergeProps } from '@base-ui/react/merge-props';
+import { useRender } from '@base-ui/react/use-render';
+import { format } from 'date-fns';
 
-import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
-import { Calendar } from "@/components/ui/calendar"
+import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import { Calendar } from '@/components/ui/calendar';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -27,38 +27,38 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
-} from "@/components/reui/base-ui"
+} from '@/components/reui/base-ui';
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/reui/base-ui"
+} from '@/components/reui/base-ui';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/reui/base-ui"
-import { IconPlaceholder } from "@/components/reui/icon-placeholder"
+} from '@/components/reui/base-ui';
+import { IconPlaceholder } from '@/components/reui/icon-placeholder';
 
-const GANTT_SCALES: GanttScale[] = ["day", "week", "month", "quarter", "year"]
+const GANTT_SCALES: GanttScale[] = ['day', 'week', 'month', 'quarter', 'year'];
 
 /** Configured nav button variant/size (viewConfig.navButtonVariant/Size). */
 function useNavButtonProps(): {
-  variant: "ghost" | "outline" | "secondary" | "default"
-  size: "sm" | "default"
-  iconSize: "icon-sm" | "icon"
+  variant: 'ghost' | 'outline' | 'secondary' | 'default';
+  size: 'sm' | 'default';
+  iconSize: 'icon-sm' | 'icon';
 } {
-  const viewConfig = useGanttViewConfig()
+  const viewConfig = useGanttViewConfig();
   return {
     variant: viewConfig.navButtonVariant,
     size: viewConfig.navButtonSize,
-    iconSize: viewConfig.navButtonSize === "sm" ? "icon-sm" : "icon",
-  }
+    iconSize: viewConfig.navButtonSize === 'sm' ? 'icon-sm' : 'icon',
+  };
 }
 
-type NavButtonProps = Omit<useRender.ComponentProps<"button">, "children"> & {
-  children?: ReactNode
+type NavButtonProps = Omit<useRender.ComponentProps<'button'>, 'children'> & {
+  children?: ReactNode;
   /**
    * Tooltip policy (the part that usually goes wrong on clickable elements):
    * tooltips appear ONLY on hover or keyboard focus-visible - a pointer click
@@ -67,24 +67,24 @@ type NavButtonProps = Omit<useRender.ComponentProps<"button">, "children"> & {
    * flashes when focus returns. Icon-only buttons default to their accessible
    * label; Today defaults to the actual current date. Pass null to disable.
    */
-  tooltip?: ReactNode | null
-}
+  tooltip?: ReactNode | null;
+};
 
 /** Hover/focus-visible tooltip wrapper; renders the bare button when disabled. */
 function NavTooltip({
   content,
   children,
 }: {
-  content: ReactNode | null
-  children: React.ReactElement
+  content: ReactNode | null;
+  children: React.ReactElement;
 }) {
-  if (content === null || content === undefined) return children
+  if (content === null || content === undefined) return children;
   return (
     <Tooltip>
       <TooltipTrigger render={children} />
       <TooltipContent side="bottom">{content}</TooltipContent>
     </Tooltip>
-  )
+  );
 }
 
 function GanttNavToday({
@@ -94,18 +94,18 @@ function GanttNavToday({
   tooltip,
   ...props
 }: NavButtonProps) {
-  const { today, isToday } = useGanttNavigation()
-  const settings = useGanttSettings()
-  const nav = useNavButtonProps()
+  const { today, isToday } = useGanttNavigation();
+  const settings = useGanttSettings();
+  const nav = useNavButtonProps();
   // zoned: a system-zone new Date() can name a different day than Today opens.
   // A selector re-reads the clock on every render, compiled or not.
   const defaultTooltip = useGanttSelector(() =>
     format(
       toZoned(new Date(), settings.timeZone),
       settings.i18n.formats.dayTitle,
-      { locale: settings.locale }
-    )
-  )
+      { locale: settings.locale },
+    ),
+  );
   return (
     <NavTooltip content={tooltip === undefined ? defaultTooltip : tooltip}>
       <Button
@@ -121,7 +121,7 @@ function GanttNavToday({
         {children ?? settings.i18n.labels.today}
       </Button>
     </NavTooltip>
-  )
+  );
 }
 
 function GanttNavPrev({
@@ -131,9 +131,9 @@ function GanttNavPrev({
   tooltip,
   ...props
 }: NavButtonProps) {
-  const { prev } = useGanttNavigation()
-  const settings = useGanttSettings()
-  const nav = useNavButtonProps()
+  const { prev } = useGanttNavigation();
+  const settings = useGanttSettings();
+  const nav = useNavButtonProps();
   return (
     <NavTooltip
       content={tooltip === undefined ? settings.i18n.labels.previous : tooltip}
@@ -161,7 +161,7 @@ function GanttNavPrev({
         )}
       </Button>
     </NavTooltip>
-  )
+  );
 }
 
 function GanttNavNext({
@@ -171,9 +171,9 @@ function GanttNavNext({
   tooltip,
   ...props
 }: NavButtonProps) {
-  const { next } = useGanttNavigation()
-  const settings = useGanttSettings()
-  const nav = useNavButtonProps()
+  const { next } = useGanttNavigation();
+  const settings = useGanttSettings();
+  const nav = useNavButtonProps();
   return (
     <NavTooltip
       content={tooltip === undefined ? settings.i18n.labels.next : tooltip}
@@ -201,11 +201,11 @@ function GanttNavNext({
         )}
       </Button>
     </NavTooltip>
-  )
+  );
 }
 
-interface GanttTitleProps extends useRender.ComponentProps<"div"> {
-  format?: (ctx: { title: string }) => ReactNode
+interface GanttTitleProps extends useRender.ComponentProps<'div'> {
+  format?: (ctx: { title: string }) => ReactNode;
 }
 
 function GanttTitle({
@@ -214,30 +214,28 @@ function GanttTitle({
   format: formatTitle,
   ...props
 }: GanttTitleProps) {
-  const { title } = useGanttNavigation()
+  const { title } = useGanttNavigation();
   const defaultProps = {
-    "data-slot": "gantt-title",
-    "aria-live": "polite" as const,
-    className: cn("min-w-0 truncate text-sm font-semibold", className),
+    'data-slot': 'gantt-title',
+    'aria-live': 'polite' as const,
+    className: cn('min-w-0 truncate text-sm font-semibold', className),
     children: formatTitle?.({ title }) ?? title,
-  }
+  };
   return useRender({
-    defaultTagName: "div",
+    defaultTagName: 'div',
     render,
-    props: mergeProps<"div">(defaultProps, props),
-  })
+    props: mergeProps<'div'>(defaultProps, props),
+  });
 }
 
-interface GanttScaleSwitcherProps extends Omit<
-  useRender.ComponentProps<"button">,
-  "children"
-> {
-  children?: ReactNode
+interface GanttScaleSwitcherProps
+  extends Omit<useRender.ComponentProps<'button'>, 'children'> {
+  children?: ReactNode;
   /** Hover/focus-visible hint; defaults to the "Select view" label. Pass
    *  null to disable (overlay-opener policy). */
-  tooltip?: ReactNode | null
+  tooltip?: ReactNode | null;
   /** The offered scales, in menu order. Default: all five. */
-  scales?: GanttScale[]
+  scales?: GanttScale[];
 }
 
 /**
@@ -252,28 +250,28 @@ function GanttScaleSwitcher({
   scales = GANTT_SCALES,
   ...props
 }: GanttScaleSwitcherProps) {
-  const { scale, setScale } = useGanttScale()
-  const settings = useGanttSettings()
-  const nav = useNavButtonProps()
-  const labels = settings.i18n.labels
+  const { scale, setScale } = useGanttScale();
+  const settings = useGanttSettings();
+  const nav = useNavButtonProps();
+  const labels = settings.i18n.labels;
   // Controlled open: selecting a scale swaps the whole track subtree in the
   // same click, so closing must not depend on the menu's internal handler.
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(false);
   // Hover-only tooltip: when the menu closes, Base UI focuses the trigger
   // again and a focus-opened tooltip would flash - ignore focus opens.
-  const [tipOpen, setTipOpen] = useState(false)
+  const [tipOpen, setTipOpen] = useState(false);
 
   const selectScale = (next: GanttScale) => {
-    setOpen(false)
-    setScale(next)
-  }
+    setOpen(false);
+    setScale(next);
+  };
 
   return (
     <DropdownMenu
       open={open}
       onOpenChange={(next: boolean) => {
-        setOpen(next)
-        if (next) setTipOpen(false)
+        setOpen(next);
+        if (next) setTipOpen(false);
       }}
     >
       {/* Tooltip on an overlay-opener: hover-only (focus opens ignored) and
@@ -284,8 +282,8 @@ function GanttScaleSwitcher({
         onOpenChange={(next: boolean, details: { reason?: string }) => {
           // opens are hover-only; the trigger-focus open that follows a
           // menu close is ignored, closes always land
-          if (next && details?.reason !== "trigger-hover") return
-          setTipOpen(next)
+          if (next && details?.reason !== 'trigger-hover') return;
+          setTipOpen(next);
         }}
       >
         <DropdownMenuTrigger
@@ -297,7 +295,7 @@ function GanttScaleSwitcher({
                   size={nav.size}
                   data-slot="gantt-scale-switcher"
                   aria-label={labels.selectView}
-                  className={cn("gap-1", className)}
+                  className={cn('gap-1', className)}
                 />
               }
             />
@@ -343,11 +341,11 @@ function GanttScaleSwitcher({
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
-  )
+  );
 }
 
 interface GanttDatePickerProps {
-  className?: string
+  className?: string;
 }
 
 /**
@@ -355,11 +353,11 @@ interface GanttDatePickerProps {
  * design: it opens an overlay (see the NavButtonProps tooltip policy).
  */
 function GanttDatePicker({ className }: GanttDatePickerProps) {
-  const { date, goTo } = useGanttNavigation()
-  const settings = useGanttSettings()
-  const nav = useNavButtonProps()
-  const [open, setOpen] = useState(false)
-  const zoned = toZoned(date, settings.timeZone)
+  const { date, goTo } = useGanttNavigation();
+  const settings = useGanttSettings();
+  const nav = useNavButtonProps();
+  const [open, setOpen] = useState(false);
+  const zoned = toZoned(date, settings.timeZone);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -393,38 +391,38 @@ function GanttDatePicker({ className }: GanttDatePickerProps) {
           weekStartsOn={settings.weekStartsOn}
           onSelect={(next: Date | undefined) => {
             if (next) {
-              goTo(next)
-              setOpen(false)
+              goTo(next);
+              setOpen(false);
             }
           }}
         />
       </PopoverContent>
     </Popover>
-  )
+  );
 }
 
-type GanttToolbarProps = useRender.ComponentProps<"div">
+type GanttToolbarProps = useRender.ComponentProps<'div'>;
 
 /** Free slot for consumer toolbar buttons; pure layout shell. */
 function GanttToolbar({ className, render, ...props }: GanttToolbarProps) {
-  const viewConfig = useGanttViewConfig()
+  const viewConfig = useGanttViewConfig();
   const defaultProps = {
-    "data-slot": "gantt-toolbar",
+    'data-slot': 'gantt-toolbar',
     className: cn(
-      "flex items-center gap-2",
+      'flex items-center gap-2',
       viewConfig.classNames?.toolbar,
-      className
+      className,
     ),
     children: props.children,
-  }
+  };
   return useRender({
-    defaultTagName: "div",
+    defaultTagName: 'div',
     render,
-    props: mergeProps<"div">(defaultProps, props),
-  })
+    props: mergeProps<'div'>(defaultProps, props),
+  });
 }
 
-type GanttNavProps = useRender.ComponentProps<"div">
+type GanttNavProps = useRender.ComponentProps<'div'>;
 
 /**
  * Default composed nav (event-calendar parity): Today, time-period switcher,
@@ -432,16 +430,16 @@ type GanttNavProps = useRender.ComponentProps<"div">
  * compositions. Pass children to use it as a pure layout shell instead.
  */
 function GanttNav({ className, render, children, ...props }: GanttNavProps) {
-  const viewConfig = useGanttViewConfig()
+  const viewConfig = useGanttViewConfig();
   const defaultProps = {
-    "data-slot": "gantt-nav",
+    'data-slot': 'gantt-nav',
     className: cn(
       // px so the toolbar controls do not hug the container edge; border-b
       // separates the toolbar from the column header below it
-      "flex min-w-0 flex-wrap items-center gap-2 border-b px-3 py-2",
-      viewConfig.stickyNav && "bg-background sticky top-0 z-30",
+      'flex min-w-0 flex-wrap items-center gap-2 border-b px-3 py-2',
+      viewConfig.stickyNav && 'bg-background sticky top-0 z-30',
       viewConfig.classNames?.nav,
-      className
+      className,
     ),
     children: children ?? (
       // Shared provider: first tooltip waits, moving between buttons is instant
@@ -456,12 +454,12 @@ function GanttNav({ className, render, children, ...props }: GanttNavProps) {
         <div className="grow" />
       </TooltipProvider>
     ),
-  }
+  };
   return useRender({
-    defaultTagName: "div",
+    defaultTagName: 'div',
     render,
-    props: mergeProps<"div">(defaultProps, props),
-  })
+    props: mergeProps<'div'>(defaultProps, props),
+  });
 }
 
 export {
@@ -474,10 +472,10 @@ export {
   GanttScaleSwitcher,
   GanttTitle,
   GanttToolbar,
-}
+};
 export type {
   GanttNavProps,
   GanttScaleSwitcherProps,
   GanttTitleProps,
   GanttToolbarProps,
-}
+};

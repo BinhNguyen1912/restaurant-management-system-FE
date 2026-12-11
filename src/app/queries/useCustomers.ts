@@ -1,5 +1,8 @@
 import { customerApiRequest } from '@/apiRequest/customers';
-import { ConsentPurposeType, RedeemPointsBodyType } from '@/app/ValidationSchemas/customer.schema';
+import {
+  ConsentPurposeType,
+  RedeemPointsBodyType,
+} from '@/app/ValidationSchemas/customer.schema';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 /** Một khoá gốc cho cả cụm: đổi điểm làm đổi số dư ⇒ phải làm mới danh sách, hồ sơ và lịch sử. */
@@ -65,7 +68,11 @@ export const useRecordConsent = () => {
   });
 };
 
-export const useGetCustomerReport = (params: { fromDate?: string; toDate?: string; branchId?: number }) => {
+export const useGetCustomerReport = (params: {
+  fromDate?: string;
+  toDate?: string;
+  branchId?: number;
+}) => {
   return useQuery({
     queryKey: [...QUERY_KEY, 'report', params],
     queryFn: () => customerApiRequest.report(params),

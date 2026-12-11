@@ -88,7 +88,7 @@ export default function TableSelectionPage() {
       const node = nodes.find((n) => n.id === tableId);
       if (!node) return;
       if (node.data.status !== 'available') {
-        toast.warning(t("Bàn này hiện không trống!"));
+        toast.warning(t('Bàn này hiện không trống!'));
         return;
       }
       // Đánh dấu bàn đã chọn tạm thời

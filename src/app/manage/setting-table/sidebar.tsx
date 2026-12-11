@@ -52,7 +52,7 @@ export default function Sidebar({
       `}
     >
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-xl font-bold">{t("Thiết kế bàn ăn")}</h2>
+        <h2 className="text-xl font-bold">{t('Thiết kế bàn ăn')}</h2>
         <Button variant="ghost" size="icon" onClick={onClose}>
           <X className="h-4 w-4" />
         </Button>
@@ -65,7 +65,7 @@ export default function Sidebar({
       />
 
       <div className="mb-6">
-        <h3 className="text-lg font-semibold mb-2">{t("Chọn nội thất")}</h3>
+        <h3 className="text-lg font-semibold mb-2">{t('Chọn nội thất')}</h3>
         <div className="flex flex-wrap gap-2">
           {furnitureCategories.map((category) => (
             <Button
@@ -90,7 +90,7 @@ export default function Sidebar({
       </div> */}
 
       <div className="mb-6 flex-1 overflow-y-auto">
-        <h3 className="text-lg font-semibold mb-2">{t("Sắp xếp vị trí")}</h3>
+        <h3 className="text-lg font-semibold mb-2">{t('Sắp xếp vị trí')}</h3>
 
         <div className="space-y-4">
           {furnitureCategories

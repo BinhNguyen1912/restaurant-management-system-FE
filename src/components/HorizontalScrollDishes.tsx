@@ -30,7 +30,9 @@ const priceOf = (dish: Dish) => dish.virtualPrice || dish.basePrice;
  * món không tồn tại và không đổi theo ngôn ngữ. Tên món do BE trả theo `X-Locale`
  * (cookie `locale`), nên đổi VI/EN là gọi lại.
  */
-export default function HorizontalScrollDishes({ products }: { products?: PublicProduct[] } = {}) {
+export default function HorizontalScrollDishes({
+  products,
+}: { products?: PublicProduct[] } = {}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [isVisible, setIsVisible] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -56,7 +58,10 @@ export default function HorizontalScrollDishes({ products }: { products?: Public
         const currentScroll = scrollTop + windowHeight;
         const progress = Math.max(
           0,
-          Math.min(1, (currentScroll - elementTop) / (elementHeight + windowHeight)),
+          Math.min(
+            1,
+            (currentScroll - elementTop) / (elementHeight + windowHeight),
+          ),
         );
         setScrollProgress(progress);
       }
@@ -71,11 +76,16 @@ export default function HorizontalScrollDishes({ products }: { products?: Public
   // trên mảng tĩnh, giờ mảng đến từ DB nên có thể ngắn hơn màn hình -> không dịch quá đà)
   const trackWidth = dishes.length * 320;
   const maxShift = Math.max(0, trackWidth - viewportWidth + 100);
-  const transform = isVisible ? `translateX(-${scrollProgress * maxShift}px)` : 'translateX(0)';
+  const transform = isVisible
+    ? `translateX(-${scrollProgress * maxShift}px)`
+    : 'translateX(0)';
 
   if (isLoading) {
     return (
-      <Loading className="flex gap-6 overflow-hidden" label={t('Đang tải món…')}>
+      <Loading
+        className="flex gap-6 overflow-hidden"
+        label={t('Đang tải món…')}
+      >
         {Array.from({ length: 3 }).map((_, index) => (
           <Card key={index} className="w-80 flex-shrink-0 bg-white shadow-lg">
             <Skeleton height={192} radius={0} />
@@ -124,12 +134,19 @@ export default function HorizontalScrollDishes({ products }: { products?: Public
             </div>
             <CardContent className="p-4">
               <div className="mb-2 flex items-start justify-between">
-                <h4 className="line-clamp-1 text-lg font-bold text-gray-800">{dish.name}</h4>
+                <h4 className="line-clamp-1 text-lg font-bold text-gray-800">
+                  {dish.name}
+                </h4>
               </div>
-              <p className="mb-3 text-sm text-gray-600">{dish.categories?.[0]?.name ?? ''}</p>
+              <p className="mb-3 text-sm text-gray-600">
+                {dish.categories?.[0]?.name ?? ''}
+              </p>
               <div className="flex items-center justify-between">
                 <span className="text-xl font-bold text-yellow-600">
-                  {priceOf(dish).toLocaleString(locale === 'en' ? 'en-US' : 'vi-VN')}đ
+                  {priceOf(dish).toLocaleString(
+                    locale === 'en' ? 'en-US' : 'vi-VN',
+                  )}
+                  đ
                 </span>
                 {/*
                   Nút "Thêm vào giỏ" cũ không có handler và cũng không phải giỏ hàng thật

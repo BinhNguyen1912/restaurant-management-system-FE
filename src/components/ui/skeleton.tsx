@@ -30,13 +30,21 @@ export type SkeletonProps = Omit<ComponentPropsWithRef<'span'>, 'children'> & {
   line?: boolean | Length;
 };
 
-export function Skeleton({ width = '100%', height = 12, radius, line, className, style, ...rest }: SkeletonProps) {
+export function Skeleton({
+  width = '100%',
+  height = 12,
+  radius,
+  line,
+  className,
+  style,
+  ...rest
+}: SkeletonProps) {
   const bar = (
     <span
       {...(line ? {} : rest)}
       className={['ui-sklc', line ? null : className].filter(Boolean).join(' ')}
       style={{ width, height, borderRadius: radius, ...(line ? null : style) }}
-      aria-hidden='true'
+      aria-hidden="true"
     />
   );
 
@@ -46,8 +54,10 @@ export function Skeleton({ width = '100%', height = 12, radius, line, className,
     <span
       {...rest}
       className={['ui-sklc__line', className].filter(Boolean).join(' ')}
-      style={{ height: line === true ? '1lh' : line, ...style } as CSSProperties}
-      aria-hidden='true'
+      style={
+        { height: line === true ? '1lh' : line, ...style } as CSSProperties
+      }
+      aria-hidden="true"
     >
       {bar}
     </span>
@@ -63,13 +73,18 @@ export type LoadingProps = Omit<ComponentPropsWithRef<'div'>, 'role'> & {
  * Wraps the skeletons that stand in for one area: role="status" with aria-busy, and a fade-in after 150ms.
  * Give it the real layout's class, so the grid or list is the same one the data fills.
  */
-export function Loading({ label = 'Đang tải…', className, children, ...rest }: LoadingProps) {
+export function Loading({
+  label = 'Đang tải…',
+  className,
+  children,
+  ...rest
+}: LoadingProps) {
   return (
     <div
       {...rest}
       className={['ui-sklc-loading', className].filter(Boolean).join(' ')}
-      role='status'
-      aria-busy='true'
+      role="status"
+      aria-busy="true"
       aria-label={label}
     >
       {children}
@@ -102,19 +117,27 @@ export type SkeletonRowsProps = {
  * Skeleton rows for a table body – drop it in place of the "Đang tải..." row:
  * <TableBody>{isLoading ? <SkeletonRows columns={6} /> : rows.map(...)}</TableBody>
  */
-export function SkeletonRows({ columns, rows = 5, label = 'Đang tải…' }: SkeletonRowsProps) {
+export function SkeletonRows({
+  columns,
+  rows = 5,
+  label = 'Đang tải…',
+}: SkeletonRowsProps) {
   return (
     <>
-      <TableRow className='sr-only'>
-        <TableCell colSpan={columns} aria-live='polite'>
+      <TableRow className="sr-only">
+        <TableCell colSpan={columns} aria-live="polite">
           {label}
         </TableCell>
       </TableRow>
       {Array.from({ length: rows }, (_, row) => (
-        <TableRow key={row} className='hover:bg-transparent' aria-hidden='true'>
+        <TableRow key={row} className="hover:bg-transparent" aria-hidden="true">
           {Array.from({ length: columns }, (_, column) => (
             <TableCell key={column}>
-              <Skeleton line height={14} width={`${BAR_WIDTHS[row % BAR_WIDTHS.length][column % 6]}%`} />
+              <Skeleton
+                line
+                height={14}
+                width={`${BAR_WIDTHS[row % BAR_WIDTHS.length][column % 6]}%`}
+              />
             </TableCell>
           ))}
         </TableRow>

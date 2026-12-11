@@ -14,7 +14,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import {
   Dialog,
   DialogContent,
@@ -31,7 +37,10 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { CreateVoucherBody, VoucherResType } from '@/app/ValidationSchemas/voucher.schema';
+import {
+  CreateVoucherBody,
+  VoucherResType,
+} from '@/app/ValidationSchemas/voucher.schema';
 import { useI18n } from '@/i18n/locale-provider';
 import { T } from '@/components/t';
 import {
@@ -61,7 +70,10 @@ const money = (value: number) =>
   }).format(value ?? 0);
 
 const datetime = (iso: string) =>
-  new Date(iso).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' });
+  new Date(iso).toLocaleString('vi-VN', {
+    dateStyle: 'short',
+    timeStyle: 'short',
+  });
 
 /** input datetime-local cần 'YYYY-MM-DDTHH:mm' theo giờ máy, không phải chuỗi ISO UTC */
 const toLocalInput = (date: Date) => {
@@ -90,10 +102,12 @@ const toDraft = (voucher: VoucherResType): Draft => ({
 });
 
 const statusBadge = (voucher: VoucherResType, t: (key: string) => string) => {
-  if (voucher.status === 'INACTIVE') return <Badge variant="secondary">{t("Đã tắt")}</Badge>;
-  if (voucher.status === 'EXPIRED') return <Badge variant="outline">{t("Hết hạn")}</Badge>;
-  if (voucher.usableNow) return <Badge>{t("Đang chạy")}</Badge>;
-  return <Badge variant="outline">{t("Ngoài giờ / hết lượt")}</Badge>;
+  if (voucher.status === 'INACTIVE')
+    return <Badge variant="secondary">{t('Đã tắt')}</Badge>;
+  if (voucher.status === 'EXPIRED')
+    return <Badge variant="outline">{t('Hết hạn')}</Badge>;
+  if (voucher.usableNow) return <Badge>{t('Đang chạy')}</Badge>;
+  return <Badge variant="outline">{t('Ngoài giờ / hết lượt')}</Badge>;
 };
 
 export default function VoucherTable() {
@@ -114,9 +128,14 @@ export default function VoucherTable() {
   );
 
   const { data, isLoading, isError, error } = useGetVouchers(params);
-  const listError = error as { payload?: { message?: string }; message?: string } | null;
-  const { mutateAsync: createVoucher, isPending: creating } = useCreateVoucher();
-  const { mutateAsync: updateVoucher, isPending: updating } = useUpdateVoucher();
+  const listError = error as {
+    payload?: { message?: string };
+    message?: string;
+  } | null;
+  const { mutateAsync: createVoucher, isPending: creating } =
+    useCreateVoucher();
+  const { mutateAsync: updateVoucher, isPending: updating } =
+    useUpdateVoucher();
   const { mutateAsync: updateStatus } = useUpdateVoucherStatus();
   const { mutateAsync: deleteVoucher } = useDeleteVoucher();
 
@@ -149,7 +168,8 @@ export default function VoucherTable() {
     setOpen(true);
   };
 
-  const patch = (change: Partial<Draft>) => setDraft((current) => ({ ...current, ...change }));
+  const patch = (change: Partial<Draft>) =>
+    setDraft((current) => ({ ...current, ...change }));
 
   const submit = async () => {
     const parsed = CreateVoucherBody.safeParse(draft);
@@ -169,7 +189,9 @@ export default function VoucherTable() {
       discountValue: parsed.data.discountValue,
       startAt: new Date(parsed.data.startAt).toISOString(),
       endAt: new Date(parsed.data.endAt).toISOString(),
-      usageLimit: parsed.data.usageLimit ? Number(parsed.data.usageLimit) : null,
+      usageLimit: parsed.data.usageLimit
+        ? Number(parsed.data.usageLimit)
+        : null,
     };
     try {
       if (editing) {
@@ -181,7 +203,11 @@ export default function VoucherTable() {
       }
       setOpen(false);
     } catch (error: any) {
-      toast.error(error?.payload?.message ?? error?.message ?? 'Không lưu được mã giảm giá');
+      toast.error(
+        error?.payload?.message ??
+          error?.message ??
+          'Không lưu được mã giảm giá',
+      );
     }
   };
 
@@ -189,9 +215,17 @@ export default function VoucherTable() {
     const next = voucher.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
     try {
       await updateStatus({ id: voucher.id, status: next });
-      toast.success(next === 'ACTIVE' ? `Đã bật lại ${voucher.code}` : `Đã tắt ${voucher.code}`);
+      toast.success(
+        next === 'ACTIVE'
+          ? `Đã bật lại ${voucher.code}`
+          : `Đã tắt ${voucher.code}`,
+      );
     } catch (error: any) {
-      toast.error(error?.payload?.message ?? error?.message ?? 'Không đổi được trạng thái');
+      toast.error(
+        error?.payload?.message ??
+          error?.message ??
+          'Không đổi được trạng thái',
+      );
     }
   };
 
@@ -202,7 +236,9 @@ export default function VoucherTable() {
       toast.success(`Đã xoá mã ${deleteTarget.code}`);
       setDeleteTarget(null);
     } catch (error: any) {
-      toast.error(error?.payload?.message ?? error?.message ?? 'Không xoá được mã');
+      toast.error(
+        error?.payload?.message ?? error?.message ?? 'Không xoá được mã',
+      );
     }
   };
 
@@ -215,13 +251,14 @@ export default function VoucherTable() {
               <TicketPercent className="h-5 w-5" /> Danh sách mã giảm giá
             </CardTitle>
             <CardDescription>
-              {totalItems} mã · muốn ngừng nhận mã mà vẫn giữ lịch sử thì bấm &quot;Tắt&quot; thay vì xoá.
+              {totalItems} mã · muốn ngừng nhận mã mà vẫn giữ lịch sử thì bấm
+              &quot;Tắt&quot; thay vì xoá.
             </CardDescription>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Input
               className="w-52"
-              placeholder={t("Tìm theo mã…")}
+              placeholder={t('Tìm theo mã…')}
               value={search}
               onChange={(event) => {
                 setSearch(event.target.value);
@@ -239,9 +276,9 @@ export default function VoucherTable() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="ALL">{t("Tất cả")}</SelectItem>
-                <SelectItem value="ACTIVE">{t("Đang bật")}</SelectItem>
-                <SelectItem value="INACTIVE">{t("Đã tắt")}</SelectItem>
+                <SelectItem value="ALL">{t('Tất cả')}</SelectItem>
+                <SelectItem value="ACTIVE">{t('Đang bật')}</SelectItem>
+                <SelectItem value="INACTIVE">{t('Đã tắt')}</SelectItem>
               </SelectContent>
             </Select>
             <Button onClick={openCreate}>
@@ -253,32 +290,43 @@ export default function VoucherTable() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>{t("Mã")}</TableHead>
-                <TableHead>{t("Giảm")}</TableHead>
-                <TableHead>{t("Hiệu lực")}</TableHead>
-                <TableHead className="text-right">{t("Đã dùng")}</TableHead>
-                <TableHead>{t("Trạng thái")}</TableHead>
-                <TableHead className="text-right">{t("Thao tác")}</TableHead>
+                <TableHead>{t('Mã')}</TableHead>
+                <TableHead>{t('Giảm')}</TableHead>
+                <TableHead>{t('Hiệu lực')}</TableHead>
+                <TableHead className="text-right">{t('Đã dùng')}</TableHead>
+                <TableHead>{t('Trạng thái')}</TableHead>
+                <TableHead className="text-right">{t('Thao tác')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoading && (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center text-muted-foreground">
+                  <TableCell
+                    colSpan={6}
+                    className="text-center text-muted-foreground"
+                  >
                     <T>Đang tải…</T>
                   </TableCell>
                 </TableRow>
               )}
               {isError && (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center text-destructive">
-                    {listError?.payload?.message ?? listError?.message ?? 'Không tải được danh sách mã'}
+                  <TableCell
+                    colSpan={6}
+                    className="text-center text-destructive"
+                  >
+                    {listError?.payload?.message ??
+                      listError?.message ??
+                      'Không tải được danh sách mã'}
                   </TableCell>
                 </TableRow>
               )}
               {!isLoading && !isError && vouchers.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center text-muted-foreground">
+                  <TableCell
+                    colSpan={6}
+                    className="text-center text-muted-foreground"
+                  >
                     {search.trim() || status !== 'ALL'
                       ? 'Không có mã nào khớp bộ lọc.'
                       : 'Chưa có mã nào. Bấm Tạo mã để bắt đầu.'}
@@ -287,7 +335,9 @@ export default function VoucherTable() {
               )}
               {vouchers.map((voucher) => (
                 <TableRow key={voucher.id}>
-                  <TableCell className="font-mono font-medium">{voucher.code}</TableCell>
+                  <TableCell className="font-mono font-medium">
+                    {voucher.code}
+                  </TableCell>
                   <TableCell>
                     {voucher.discountType === 'PERCENT'
                       ? `${voucher.discountValue}%`
@@ -298,18 +348,32 @@ export default function VoucherTable() {
                   </TableCell>
                   <TableCell className="text-right">
                     {voucher.usedCount}
-                    {voucher.usageLimit !== null ? ` / ${voucher.usageLimit}` : ' / ∞'}
+                    {voucher.usageLimit !== null
+                      ? ` / ${voucher.usageLimit}`
+                      : ' / ∞'}
                   </TableCell>
                   <TableCell>{statusBadge(voucher, t)}</TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-1">
-                      <Button variant="ghost" size="sm" onClick={() => openEdit(voucher)}>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => openEdit(voucher)}
+                      >
                         <Pencil className="h-4 w-4" />
                       </Button>
-                      <Button variant="outline" size="sm" onClick={() => toggleStatus(voucher)}>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => toggleStatus(voucher)}
+                      >
                         {voucher.status === 'ACTIVE' ? 'Tắt' : 'Bật'}
                       </Button>
-                      <Button variant="ghost" size="sm" onClick={() => setDeleteTarget(voucher)}>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setDeleteTarget(voucher)}
+                      >
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
                     </div>
@@ -324,7 +388,12 @@ export default function VoucherTable() {
               Trang {page}/{totalPages}
             </span>
             <div className="flex gap-2">
-              <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={page <= 1}
+                onClick={() => setPage(page - 1)}
+              >
                 <T>Trước</T>
               </Button>
               <Button
@@ -343,37 +412,50 @@ export default function VoucherTable() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>{editing ? `Sửa mã ${editing.code}` : 'Tạo mã giảm giá'}</DialogTitle>
+            <DialogTitle>
+              {editing ? `Sửa mã ${editing.code}` : 'Tạo mã giảm giá'}
+            </DialogTitle>
             <DialogDescription>
-              <T>Giảm theo % áp lên phần tạm tính của đơn; để trống số lượt nghĩa là không giới hạn.</T>
+              <T>
+                Giảm theo % áp lên phần tạm tính của đơn; để trống số lượt nghĩa
+                là không giới hạn.
+              </T>
             </DialogDescription>
           </DialogHeader>
 
           <div className="grid gap-3">
             <div className="grid gap-1">
-              <Label htmlFor="voucher-code">{t("Mã")}</Label>
+              <Label htmlFor="voucher-code">{t('Mã')}</Label>
               <Input
                 id="voucher-code"
                 value={draft.code}
                 placeholder="VD: KHAITRUONG10"
-                onChange={(event) => patch({ code: event.target.value.toUpperCase() })}
+                onChange={(event) =>
+                  patch({ code: event.target.value.toUpperCase() })
+                }
               />
-              {errors.code && <p className="text-xs text-destructive">{errors.code}</p>}
+              {errors.code && (
+                <p className="text-xs text-destructive">{errors.code}</p>
+              )}
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="grid gap-1">
-                <Label>{t("Loại giảm")}</Label>
+                <Label>{t('Loại giảm')}</Label>
                 <Select
                   value={draft.discountType}
-                  onValueChange={(value) => patch({ discountType: value as 'PERCENT' | 'FIXED' })}
+                  onValueChange={(value) =>
+                    patch({ discountType: value as 'PERCENT' | 'FIXED' })
+                  }
                 >
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="PERCENT">{t("Phần trăm (%)")}</SelectItem>
-                    <SelectItem value="FIXED">{t("Số tiền (đ)")}</SelectItem>
+                    <SelectItem value="PERCENT">
+                      {t('Phần trăm (%)')}
+                    </SelectItem>
+                    <SelectItem value="FIXED">{t('Số tiền (đ)')}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -385,44 +467,58 @@ export default function VoucherTable() {
                   id="voucher-discount-value"
                   type="number"
                   value={draft.discountValue}
-                  onChange={(event) => patch({ discountValue: Number(event.target.value) })}
+                  onChange={(event) =>
+                    patch({ discountValue: Number(event.target.value) })
+                  }
                 />
-                {errors.discountValue && <p className="text-xs text-destructive">{errors.discountValue}</p>}
+                {errors.discountValue && (
+                  <p className="text-xs text-destructive">
+                    {errors.discountValue}
+                  </p>
+                )}
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="grid gap-1">
-                <Label htmlFor="voucher-start-at">{t("Bắt đầu")}</Label>
+                <Label htmlFor="voucher-start-at">{t('Bắt đầu')}</Label>
                 <Input
                   id="voucher-start-at"
                   type="datetime-local"
                   value={draft.startAt}
                   onChange={(event) => patch({ startAt: event.target.value })}
                 />
-                {errors.startAt && <p className="text-xs text-destructive">{errors.startAt}</p>}
+                {errors.startAt && (
+                  <p className="text-xs text-destructive">{errors.startAt}</p>
+                )}
               </div>
               <div className="grid gap-1">
-                <Label htmlFor="voucher-end-at">{t("Kết thúc")}</Label>
+                <Label htmlFor="voucher-end-at">{t('Kết thúc')}</Label>
                 <Input
                   id="voucher-end-at"
                   type="datetime-local"
                   value={draft.endAt}
                   onChange={(event) => patch({ endAt: event.target.value })}
                 />
-                {errors.endAt && <p className="text-xs text-destructive">{errors.endAt}</p>}
+                {errors.endAt && (
+                  <p className="text-xs text-destructive">{errors.endAt}</p>
+                )}
               </div>
             </div>
 
             <div className="grid gap-1">
-              <Label htmlFor="voucher-usage-limit">{t("Giới hạn lượt (để trống = không giới hạn)")}</Label>
+              <Label htmlFor="voucher-usage-limit">
+                {t('Giới hạn lượt (để trống = không giới hạn)')}
+              </Label>
               <Input
                 id="voucher-usage-limit"
                 inputMode="numeric"
                 value={draft.usageLimit}
                 onChange={(event) => patch({ usageLimit: event.target.value })}
               />
-              {errors.usageLimit && <p className="text-xs text-destructive">{errors.usageLimit}</p>}
+              {errors.usageLimit && (
+                <p className="text-xs text-destructive">{errors.usageLimit}</p>
+              )}
             </div>
           </div>
 
@@ -437,13 +533,17 @@ export default function VoucherTable() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={!!deleteTarget} onOpenChange={(value) => !value && setDeleteTarget(null)}>
+      <Dialog
+        open={!!deleteTarget}
+        onOpenChange={(value) => !value && setDeleteTarget(null)}
+      >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Xoá mã {deleteTarget?.code}?</DialogTitle>
             <DialogDescription>
-              Mã sẽ không dùng được nữa. Đơn cũ đã dùng mã vẫn giữ nguyên số tiền đã giảm — nếu chỉ muốn ngừng nhận
-              mã, hãy bấm &quot;Tắt&quot; thay vì xoá.
+              Mã sẽ không dùng được nữa. Đơn cũ đã dùng mã vẫn giữ nguyên số
+              tiền đã giảm — nếu chỉ muốn ngừng nhận mã, hãy bấm &quot;Tắt&quot;
+              thay vì xoá.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

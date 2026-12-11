@@ -7,7 +7,11 @@ import http from '@/lib/http';
  * "gửi" nghĩa là chốt danh sách người nhận và ghi log từng người; danh sách kèm SĐT được lấy ra để
  * người vận hành gửi qua kênh ngoài. Màn hình phải nói đúng như vậy, không ghi "đã gửi" khi chưa gửi.
  */
-export type CampaignSegmentType = 'NEW' | 'RETURNING' | 'HIGH_SPENDER' | 'DORMANT';
+export type CampaignSegmentType =
+  | 'NEW'
+  | 'RETURNING'
+  | 'HIGH_SPENDER'
+  | 'DORMANT';
 export type CampaignChannelType = 'SMS' | 'ZALO' | 'OTHER';
 
 export type CampaignSegmentInfoType = {
@@ -25,7 +29,12 @@ export type CampaignPreviewType = {
   matched: number;
   /** số người THỰC SỰ nhận */
   receivable: number;
-  excluded: { anonymized: number; neverAsked: number; revoked: number; stale: number };
+  excluded: {
+    anonymized: number;
+    neverAsked: number;
+    revoked: number;
+    stale: number;
+  };
 };
 
 export type CampaignType = {
@@ -61,20 +70,32 @@ export type SendCampaignBodyType = {
 
 const prefix = '/campaigns';
 
-const unwrapData = <T>(response: { payload: { message: string; data: T } | null }): T => {
+const unwrapData = <T>(response: {
+  payload: { message: string; data: T } | null;
+}): T => {
   if (response.payload === null) throw new Error('Error.EmptyPayload');
   return response.payload.data;
 };
 
 export const campaignApiRequest = {
   segments: async () =>
-    unwrapData(await http.get<{ message: string; data: CampaignSegmentInfoType[] }>(`${prefix}/segments`)),
-  preview: async (query: { segment: CampaignSegmentType; days?: number; amount?: number }) => {
+    unwrapData(
+      await http.get<{ message: string; data: CampaignSegmentInfoType[] }>(
+        `${prefix}/segments`,
+      ),
+    ),
+  preview: async (query: {
+    segment: CampaignSegmentType;
+    days?: number;
+    amount?: number;
+  }) => {
     const params = new URLSearchParams({ segment: query.segment });
     if (query.days !== undefined) params.set('days', String(query.days));
     if (query.amount !== undefined) params.set('amount', String(query.amount));
     return unwrapData(
-      await http.get<{ message: string; data: CampaignPreviewType }>(`${prefix}/preview?${params.toString()}`),
+      await http.get<{ message: string; data: CampaignPreviewType }>(
+        `${prefix}/preview?${params.toString()}`,
+      ),
     );
   },
   list: async (page: number, limit: number) => {
@@ -100,5 +121,7 @@ export const campaignApiRequest = {
     return response.payload;
   },
   send: async (body: SendCampaignBodyType) =>
-    unwrapData(await http.post<{ message: string; data: CampaignType }>(prefix, body)),
+    unwrapData(
+      await http.post<{ message: string; data: CampaignType }>(prefix, body),
+    ),
 };

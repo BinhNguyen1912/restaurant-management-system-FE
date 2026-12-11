@@ -137,9 +137,14 @@ const request = async <Response>(
   if (!res.ok) {
     // BE gửi `message` dạng key (`Error.InvalidEmail`). Dịch ngay tại đây để mọi call site
     // (`error.payload.message`) nhận câu hiển thị được, không phải `Error.XxxYyy`.
-    const translatedMessage = translateApiMessageForCurrentLocale((payload as any)?.message);
+    const translatedMessage = translateApiMessageForCurrentLocale(
+      (payload as any)?.message,
+    );
     if (payload && typeof payload === 'object' && (payload as any).message) {
-      payload = { ...(payload as any), message: translatedMessage ?? (payload as any).message };
+      payload = {
+        ...(payload as any),
+        message: translatedMessage ?? (payload as any).message,
+      };
       data.payload = payload; // `data` đã giữ tham chiếu cũ ở trên
     }
 

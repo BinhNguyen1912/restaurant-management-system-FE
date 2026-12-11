@@ -38,15 +38,37 @@ import OrderGuestDetail from '@/app/manage/orders/order-guest-detail';
  * TRƯỚC `PAID`, nên đơn đã phục vụ xong vẫn CHƯA thu tiền. Gọi nó là "hoàn tất" khiến thu ngân tin
  * đơn đã chốt sổ và bỏ qua bước thu tiền — đúng câu hỏi "sao chưa thu tiền lại hoàn tất?"
  */
-const ORDER_STATUS_BADGE: Record<string, { label: string; className: string }> = {
-  PENDING: { label: 'Chờ xác nhận', className: 'border-amber-300 bg-amber-50 text-amber-800' },
-  CONFIRMED: { label: 'Đã xác nhận', className: 'border-sky-300 bg-sky-50 text-sky-800' },
-  PREPARING: { label: 'Đang chuẩn bị', className: 'border-orange-300 bg-orange-50 text-orange-800' },
-  READY: { label: 'Sẵn sàng lên món', className: 'border-emerald-300 bg-emerald-50 text-emerald-800' },
-  COMPLETED: { label: 'Đã phục vụ — chưa thu tiền', className: 'border-violet-300 bg-violet-50 text-violet-800' },
-  PAID: { label: 'Đã thanh toán', className: 'border-emerald-400 bg-emerald-100 text-emerald-900' },
-  CANCELLED: { label: 'Đã huỷ', className: 'border-rose-300 bg-rose-50 text-rose-800' },
-};
+const ORDER_STATUS_BADGE: Record<string, { label: string; className: string }> =
+  {
+    PENDING: {
+      label: 'Chờ xác nhận',
+      className: 'border-amber-300 bg-amber-50 text-amber-800',
+    },
+    CONFIRMED: {
+      label: 'Đã xác nhận',
+      className: 'border-sky-300 bg-sky-50 text-sky-800',
+    },
+    PREPARING: {
+      label: 'Đang chuẩn bị',
+      className: 'border-orange-300 bg-orange-50 text-orange-800',
+    },
+    READY: {
+      label: 'Sẵn sàng lên món',
+      className: 'border-emerald-300 bg-emerald-50 text-emerald-800',
+    },
+    COMPLETED: {
+      label: 'Đã phục vụ — chưa thu tiền',
+      className: 'border-violet-300 bg-violet-50 text-violet-800',
+    },
+    PAID: {
+      label: 'Đã thanh toán',
+      className: 'border-emerald-400 bg-emerald-100 text-emerald-900',
+    },
+    CANCELLED: {
+      label: 'Đã huỷ',
+      className: 'border-rose-300 bg-rose-50 text-rose-800',
+    },
+  };
 import {
   OrderStatus,
   OrderStatusValues,
@@ -73,7 +95,9 @@ const orderTableColumns: ColumnDef<OrderItem>[] = [
     ),
     filterFn: (row, columnId, filterValue: string) => {
       if (!filterValue) return true;
-      return String(row.getValue(columnId)).includes(String(filterValue).replace('#', ''));
+      return String(row.getValue(columnId)).includes(
+        String(filterValue).replace('#', ''),
+      );
     },
     enableHiding: false,
   },
@@ -141,7 +165,7 @@ const orderTableColumns: ColumnDef<OrderItem>[] = [
         <div>
           {!guest && (
             <div>
-              <span>{tr("Đã bị xóa")}</span>
+              <span>{tr('Đã bị xóa')}</span>
             </div>
           )}
           {guest && (
@@ -263,10 +287,19 @@ const orderTableColumns: ColumnDef<OrderItem>[] = [
        * Ngoại lệ duy nhất còn lại là HUỶ ĐƠN — thao tác có lý do bắt buộc và có hoàn tiền, nằm ở
        * menu hành động của dòng, không phải trong ô này.
        */
-      const current = String(row.getValue('status')) as keyof typeof ORDER_STATUS_BADGE;
-      const badge = ORDER_STATUS_BADGE[current] ?? { label: current, className: 'border-slate-300 text-slate-700' };
+      const current = String(
+        row.getValue('status'),
+      ) as keyof typeof ORDER_STATUS_BADGE;
+      const badge = ORDER_STATUS_BADGE[current] ?? {
+        label: current,
+        className: 'border-slate-300 text-slate-700',
+      };
       return (
-        <Badge variant="outline" className={badge.className} data-testid={`order-status-${row.original.id}`}>
+        <Badge
+          variant="outline"
+          className={badge.className}
+          data-testid={`order-status-${row.original.id}`}
+        >
           {badge.label}
         </Badge>
       );
@@ -279,7 +312,7 @@ const orderTableColumns: ColumnDef<OrderItem>[] = [
   },
   {
     accessorKey: 'createdAt',
-    header: () => <div>{tr("Tạo/Cập nhật")}</div>,
+    header: () => <div>{tr('Tạo/Cập nhật')}</div>,
     cell: ({ row }) => (
       <div className="space-y-2 text-sm">
         <div className="flex items-center space-x-4">
@@ -321,12 +354,14 @@ const orderTableColumns: ColumnDef<OrderItem>[] = [
           <DropdownMenuContent align="end">
             <DropdownMenuLabel>Actions</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={openEditOrder}>{tr("Sửa")}</DropdownMenuItem>
+            <DropdownMenuItem onClick={openEditOrder}>
+              {tr('Sửa')}
+            </DropdownMenuItem>
             <DropdownMenuItem
               onClick={openInvoice}
               data-testid={`order-invoice-${row.original.id}`}
             >
-              {tr("Phiếu tính tiền / huỷ món")}
+              {tr('Phiếu tính tiền / huỷ món')}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

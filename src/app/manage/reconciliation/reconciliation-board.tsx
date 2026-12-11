@@ -69,7 +69,9 @@ export default function ReconciliationBoard() {
       });
       const created = (result?.payload as any)?.data?.created;
       toast.success(
-        created ? 'Đã ghi bút toán chuyển tiền VNPay về ngân hàng' : 'Giao dịch này đã được ghi trước đó (không ghi lặp)',
+        created
+          ? 'Đã ghi bút toán chuyển tiền VNPay về ngân hàng'
+          : 'Giao dịch này đã được ghi trước đó (không ghi lặp)',
       );
       setAmount('');
       setReference('');
@@ -92,8 +94,9 @@ export default function ReconciliationBoard() {
             Đối soát: tiền đã thu vs sổ cái
           </CardTitle>
           <CardDescription>
-            Tiền khách đã trả (Payment SUCCESS) theo từng phương thức phải bằng số phát sinh Nợ
-            trên tài khoản nhận tiền tương ứng — lệch nghĩa là có giao dịch thu mà chưa ghi sổ.
+            Tiền khách đã trả (Payment SUCCESS) theo từng phương thức phải bằng
+            số phát sinh Nợ trên tài khoản nhận tiền tương ứng — lệch nghĩa là
+            có giao dịch thu mà chưa ghi sổ.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-3">
@@ -119,29 +122,41 @@ export default function ReconciliationBoard() {
                 {fromDate} → {toDate}
               </div>
             </div>
-            <Button variant="outline" onClick={() => refetch()} disabled={isFetching}>
+            <Button
+              variant="outline"
+              onClick={() => refetch()}
+              disabled={isFetching}
+            >
               <RefreshCw className="mr-1 h-4 w-4" /> Kiểm lại
             </Button>
             {report?.checkedAt ? (
-              <span className="text-xs text-muted-foreground">lúc {formatTime(report.checkedAt)}</span>
+              <span className="text-xs text-muted-foreground">
+                lúc {formatTime(report.checkedAt)}
+              </span>
             ) : null}
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-lg border p-3">
-              <div className="text-xs uppercase text-muted-foreground">{t("Tiền đã thu")}</div>
+              <div className="text-xs uppercase text-muted-foreground">
+                {t('Tiền đã thu')}
+              </div>
               <div className="text-xl font-semibold">
                 {formatCurrency(report?.totals.paymentAmount ?? 0)}
               </div>
             </div>
             <div className="rounded-lg border p-3">
-              <div className="text-xs uppercase text-muted-foreground">{t("Ghi sổ (Nợ)")}</div>
+              <div className="text-xs uppercase text-muted-foreground">
+                {t('Ghi sổ (Nợ)')}
+              </div>
               <div className="text-xl font-semibold">
                 {formatCurrency(report?.totals.ledgerAmount ?? 0)}
               </div>
             </div>
             <div className="rounded-lg border p-3">
-              <div className="text-xs uppercase text-muted-foreground">{t("Chênh lệch")}</div>
+              <div className="text-xs uppercase text-muted-foreground">
+                {t('Chênh lệch')}
+              </div>
               <div
                 className={
                   balanced
@@ -153,36 +168,54 @@ export default function ReconciliationBoard() {
               </div>
             </div>
             <div className="rounded-lg border p-3">
-              <div className="text-xs uppercase text-muted-foreground">{t("VNPay chờ về")}</div>
+              <div className="text-xs uppercase text-muted-foreground">
+                {t('VNPay chờ về')}
+              </div>
               <div className="text-xl font-semibold">
                 {formatCurrency(report?.vnpayClearingBalance ?? 0)}
               </div>
-              <div className="text-xs text-muted-foreground">{t("tài khoản VNPAY_CLEARING")}</div>
+              <div className="text-xs text-muted-foreground">
+                {t('tài khoản VNPAY_CLEARING')}
+              </div>
             </div>
           </div>
 
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>{t("Phương thức")}</TableHead>
-                <TableHead>{t("Tài khoản nhận tiền")}</TableHead>
-                <TableHead className="text-right">{t("Số giao dịch")}</TableHead>
-                <TableHead className="text-right">{t("Tiền đã thu")}</TableHead>
-                <TableHead className="text-right">{t("Ghi sổ")}</TableHead>
-                <TableHead className="text-right">{t("Lệch")}</TableHead>
+                <TableHead>{t('Phương thức')}</TableHead>
+                <TableHead>{t('Tài khoản nhận tiền')}</TableHead>
+                <TableHead className="text-right">
+                  {t('Số giao dịch')}
+                </TableHead>
+                <TableHead className="text-right">{t('Tiền đã thu')}</TableHead>
+                <TableHead className="text-right">{t('Ghi sổ')}</TableHead>
+                <TableHead className="text-right">{t('Lệch')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isFetching && !report?.methods.length && (
-                <SkeletonRows columns={6} rows={3} label={t('Đang tải đối soát theo phương thức…')} />
+                <SkeletonRows
+                  columns={6}
+                  rows={3}
+                  label={t('Đang tải đối soát theo phương thức…')}
+                />
               )}
               {(report?.methods ?? []).map((row) => (
                 <TableRow key={row.method}>
-                  <TableCell>{METHOD_LABEL[row.method] ?? row.method}</TableCell>
-                  <TableCell className="font-mono text-xs">{row.accountCode}</TableCell>
+                  <TableCell>
+                    {METHOD_LABEL[row.method] ?? row.method}
+                  </TableCell>
+                  <TableCell className="font-mono text-xs">
+                    {row.accountCode}
+                  </TableCell>
                   <TableCell className="text-right">{row.payments}</TableCell>
-                  <TableCell className="text-right">{formatCurrency(row.paymentAmount)}</TableCell>
-                  <TableCell className="text-right">{formatCurrency(row.ledgerAmount)}</TableCell>
+                  <TableCell className="text-right">
+                    {formatCurrency(row.paymentAmount)}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    {formatCurrency(row.ledgerAmount)}
+                  </TableCell>
                   <TableCell
                     className={
                       row.difference === 0
@@ -200,13 +233,14 @@ export default function ReconciliationBoard() {
           {(report?.paymentsWithoutEntry.length ?? 0) > 0 ? (
             <div className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm">
               <div className="font-medium text-destructive">
-                {report?.paymentsWithoutEntry.length} giao dịch đã thu nhưng CHƯA ghi sổ
+                {report?.paymentsWithoutEntry.length} giao dịch đã thu nhưng
+                CHƯA ghi sổ
               </div>
               <ul className="mt-1 flex flex-wrap gap-2 text-xs text-muted-foreground">
                 {report?.paymentsWithoutEntry.map((payment) => (
                   <li key={payment.paymentId}>
-                    <Badge variant="outline">#{payment.paymentId}</Badge> {payment.method}{' '}
-                    {formatCurrency(payment.amount)}
+                    <Badge variant="outline">#{payment.paymentId}</Badge>{' '}
+                    {payment.method} {formatCurrency(payment.amount)}
                   </li>
                 ))}
               </ul>
@@ -221,14 +255,18 @@ export default function ReconciliationBoard() {
             <Landmark className="h-5 w-5" /> Ngân hàng báo có tiền VNPay
           </CardTitle>
           <CardDescription>
-            Ghi bút toán <b>{t("Nợ BANK / Có VNPAY_CLEARING")}</b> theo sao kê ngân hàng. Mã đối soát là
-            khoá chống trùng: bấm lại cùng mã sẽ không ghi lần hai.
+            Ghi bút toán <b>{t('Nợ BANK / Có VNPAY_CLEARING')}</b> theo sao kê
+            ngân hàng. Mã đối soát là khoá chống trùng: bấm lại cùng mã sẽ không
+            ghi lần hai.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form className="flex flex-wrap items-end gap-2" onSubmit={handleSettle}>
+          <form
+            className="flex flex-wrap items-end gap-2"
+            onSubmit={handleSettle}
+          >
             <div className="grid w-40 gap-1">
-              <Label htmlFor="amount">{t("Số tiền báo có")}</Label>
+              <Label htmlFor="amount">{t('Số tiền báo có')}</Label>
               <Input
                 id="amount"
                 inputMode="numeric"
@@ -238,7 +276,7 @@ export default function ReconciliationBoard() {
               />
             </div>
             <div className="grid min-w-[12rem] flex-1 gap-1">
-              <Label htmlFor="reference">{t("Mã sao kê / giao dịch")}</Label>
+              <Label htmlFor="reference">{t('Mã sao kê / giao dịch')}</Label>
               <Input
                 id="reference"
                 value={reference}
@@ -248,8 +286,12 @@ export default function ReconciliationBoard() {
               />
             </div>
             <div className="grid min-w-[12rem] flex-1 gap-1">
-              <Label htmlFor="note">{t("Ghi chú (tuỳ chọn)")}</Label>
-              <Input id="note" value={note} onChange={(event) => setNote(event.target.value)} />
+              <Label htmlFor="note">{t('Ghi chú (tuỳ chọn)')}</Label>
+              <Input
+                id="note"
+                value={note}
+                onChange={(event) => setNote(event.target.value)}
+              />
             </div>
             <Button type="submit" disabled={isPending}>
               <T>Ghi đối soát</T>

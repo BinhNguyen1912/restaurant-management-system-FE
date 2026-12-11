@@ -54,7 +54,7 @@ export default function EditAreaDialog({
         isActive: isActive, // Sử dụng giá trị từ switch
       });
 
-      toast.success(t("Cập nhật khu vực thành công"));
+      toast.success(t('Cập nhật khu vực thành công'));
       setName('');
       onOpenChange(false);
 
@@ -62,7 +62,7 @@ export default function EditAreaDialog({
         onUpdateArea(name);
       }
     } catch (error) {
-      toast.error(t("Cập nhật khu vực thất bại"));
+      toast.error(t('Cập nhật khu vực thất bại'));
       console.error('Update area error:', error);
     }
   };
@@ -81,8 +81,10 @@ export default function EditAreaDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t("Chỉnh sửa khu vực")}</DialogTitle>
-          <DialogDescription>{t("Cập nhật thông tin khu vực này.")}</DialogDescription>
+          <DialogTitle>{t('Chỉnh sửa khu vực')}</DialogTitle>
+          <DialogDescription>
+            {t('Cập nhật thông tin khu vực này.')}
+          </DialogDescription>
         </DialogHeader>
 
         <div className="grid gap-4 py-4">
@@ -95,7 +97,7 @@ export default function EditAreaDialog({
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="col-span-3"
-              placeholder={t("Tên khu vực")}
+              placeholder={t('Tên khu vực')}
               disabled={updateAreaMutation.isPending}
             />
           </div>

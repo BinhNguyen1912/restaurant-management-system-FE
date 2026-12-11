@@ -23,7 +23,7 @@ export async function POST() {
       { message: 'Không tìm thấy AccessToken hoặc RefreshToken' },
       {
         status: 200,
-      }
+      },
     );
 
   try {
@@ -41,7 +41,7 @@ export async function POST() {
       },
       {
         status: 200,
-      }
+      },
     );
   }
 }

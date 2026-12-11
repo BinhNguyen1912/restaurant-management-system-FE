@@ -20,9 +20,17 @@ import { useSaveProductTranslation } from '@/app/queries/useProductTranslations'
 import { useI18n } from '@/i18n/locale-provider';
 import { SUPPORTED_LOCALES, Locale } from '@/i18n/locale';
 
-type TranslationRow = { id: number; languageId: string; name: string; description: string };
+type TranslationRow = {
+  id: number;
+  languageId: string;
+  name: string;
+  description: string;
+};
 
-const LANGUAGE_LABEL: Record<Locale, string> = { vi: 'Tiếng Việt', en: 'English' };
+const LANGUAGE_LABEL: Record<Locale, string> = {
+  vi: 'Tiếng Việt',
+  en: 'English',
+};
 
 /**
  * Quản lý bản dịch tên/mô tả món theo từng ngôn ngữ.
@@ -41,17 +49,28 @@ export default function ProductTranslationsDialog({
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const { mutateAsync: save, isPending } = useSaveProductTranslation();
-  const [drafts, setDrafts] = useState<Record<string, { name: string; description: string }>>(() => {
+  const [drafts, setDrafts] = useState<
+    Record<string, { name: string; description: string }>
+  >(() => {
     const initial: Record<string, { name: string; description: string }> = {};
     for (const locale of SUPPORTED_LOCALES) {
       const row = translations.find((item) => item.languageId === locale);
-      initial[locale] = { name: row?.name ?? '', description: row?.description ?? '' };
+      initial[locale] = {
+        name: row?.name ?? '',
+        description: row?.description ?? '',
+      };
     }
     return initial;
   });
 
-  const patch = (locale: Locale, change: Partial<{ name: string; description: string }>) =>
-    setDrafts((current) => ({ ...current, [locale]: { ...current[locale], ...change } }));
+  const patch = (
+    locale: Locale,
+    change: Partial<{ name: string; description: string }>,
+  ) =>
+    setDrafts((current) => ({
+      ...current,
+      [locale]: { ...current[locale], ...change },
+    }));
 
   const submit = async () => {
     const changed = SUPPORTED_LOCALES.filter((locale) => {
@@ -79,7 +98,11 @@ export default function ProductTranslationsDialog({
       toast.success(t('Đã lưu bản dịch'));
       setOpen(false);
     } catch (error: any) {
-      toast.error(error?.payload?.message ?? error?.message ?? t('Không lưu được bản dịch'));
+      toast.error(
+        error?.payload?.message ??
+          error?.message ??
+          t('Không lưu được bản dịch'),
+      );
     }
   };
 
@@ -92,9 +115,13 @@ export default function ProductTranslationsDialog({
       </DialogTrigger>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{t('Bản dịch')}: {productName}</DialogTitle>
+          <DialogTitle>
+            {t('Bản dịch')}: {productName}
+          </DialogTitle>
           <DialogDescription>
-            {t('Khách xem menu bằng ngôn ngữ nào sẽ thấy tên/mô tả của ngôn ngữ đó; thiếu bản dịch thì hiện tiếng Việt.')}
+            {t(
+              'Khách xem menu bằng ngôn ngữ nào sẽ thấy tên/mô tả của ngôn ngữ đó; thiếu bản dịch thì hiện tiếng Việt.',
+            )}
           </DialogDescription>
         </DialogHeader>
 
@@ -103,20 +130,28 @@ export default function ProductTranslationsDialog({
             <div key={locale} className="grid gap-2 rounded-lg border p-3">
               <p className="text-sm font-semibold">{LANGUAGE_LABEL[locale]}</p>
               <div className="grid gap-1">
-                <Label htmlFor={`translation-name-${locale}`}>{t('Tên món ăn')}</Label>
+                <Label htmlFor={`translation-name-${locale}`}>
+                  {t('Tên món ăn')}
+                </Label>
                 <Input
                   id={`translation-name-${locale}`}
                   value={drafts[locale].name}
-                  onChange={(event) => patch(locale, { name: event.target.value })}
+                  onChange={(event) =>
+                    patch(locale, { name: event.target.value })
+                  }
                 />
               </div>
               <div className="grid gap-1">
-                <Label htmlFor={`translation-desc-${locale}`}>{t('Mô tả')}</Label>
+                <Label htmlFor={`translation-desc-${locale}`}>
+                  {t('Mô tả')}
+                </Label>
                 <Textarea
                   id={`translation-desc-${locale}`}
                   rows={3}
                   value={drafts[locale].description}
-                  onChange={(event) => patch(locale, { description: event.target.value })}
+                  onChange={(event) =>
+                    patch(locale, { description: event.target.value })
+                  }
                 />
               </div>
             </div>

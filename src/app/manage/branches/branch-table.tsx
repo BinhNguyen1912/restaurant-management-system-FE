@@ -2,7 +2,14 @@
 
 import { Building2, Users, Table2, Receipt } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { SkeletonRows } from '@/components/ui/skeleton';
 import BranchFormDialog from '@/app/manage/branches/branch-form-dialog';
 import { useGetBranches } from '@/app/queries/useBranch';
@@ -52,10 +59,18 @@ export default function BranchTable() {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {isLoading && <SkeletonRows columns={6} label={t('Đang tải danh sách chi nhánh…')} />}
+          {isLoading && (
+            <SkeletonRows
+              columns={6}
+              label={t('Đang tải danh sách chi nhánh…')}
+            />
+          )}
           {!isLoading && branches.length === 0 && (
             <TableRow>
-              <TableCell colSpan={6} className="text-center text-muted-foreground">
+              <TableCell
+                colSpan={6}
+                className="text-center text-muted-foreground"
+              >
                 {t('Chưa có chi nhánh nào')}
               </TableCell>
             </TableRow>
@@ -78,7 +93,9 @@ export default function BranchTable() {
                 </Badge>
               </TableCell>
               <TableCell className="tabular-nums">{branch.taxRate}%</TableCell>
-              <TableCell className="tabular-nums">{branch.serviceChargeRate}%</TableCell>
+              <TableCell className="tabular-nums">
+                {branch.serviceChargeRate}%
+              </TableCell>
               <TableCell className="text-right">
                 <BranchFormDialog branch={branch} />
               </TableCell>
@@ -88,9 +105,7 @@ export default function BranchTable() {
       </Table>
 
       <p className="text-xs text-muted-foreground">
-        {t(
-          'VAT/phí sửa ở trang Thuế & phí; chỉ áp cho đơn mới.',
-        )}
+        {t('VAT/phí sửa ở trang Thuế & phí; chỉ áp cho đơn mới.')}
       </p>
     </div>
   );

@@ -4,7 +4,12 @@ import menuItems, { groupMenu, visibleMenu } from '@/app/manage/menuItems';
 import { useMeProfile } from '@/app/queries/useAccount';
 import { useAppStore } from '@/components/app-provider';
 import { cn } from '@/lib/utils';
-import { Package2, PanelLeftClose, PanelLeftOpen, Settings } from 'lucide-react';
+import {
+  Package2,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Settings,
+} from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useI18n } from '@/i18n/locale-provider';
@@ -17,14 +22,23 @@ import { useI18n } from '@/i18n/locale-provider';
  * chỉ thấy icon. Mục gom theo nhóm (`menuGroups`), tiêu đề nhóm chỉ hiện khi navbar mở —
  * thu lại thì thay bằng một vạch ngăn.
  */
-export default function NavLinks({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+export default function NavLinks({
+  open,
+  onToggle,
+}: {
+  open: boolean;
+  onToggle: () => void;
+}) {
   const { t } = useI18n();
   const pathname = usePathname();
   const role = useAppStore((state) => state.role);
   // Menu sinh theo QUYỀN của vai trò (role tự tạo cũng có menu đúng, không cần khai báo tên role)
   const { data: profile } = useMeProfile();
-  const permissions = (profile?.payload as { role?: { permissions?: { module: string; method: string }[] } })
-    ?.role?.permissions;
+  const permissions = (
+    profile?.payload as {
+      role?: { permissions?: { module: string; method: string }[] };
+    }
+  )?.role?.permissions;
   const groups = groupMenu(visibleMenu(permissions, role));
 
   const labelClass = cn(
@@ -34,7 +48,8 @@ export default function NavLinks({ open, onToggle }: { open: boolean; onToggle: 
 
   const renderItem = (Item: (typeof menuItems)[number]) => {
     // "/manage/orders/123" vẫn phải sáng mục "Đơn hàng"
-    const isActive = pathname === Item.href || pathname.startsWith(`${Item.href}/`);
+    const isActive =
+      pathname === Item.href || pathname.startsWith(`${Item.href}/`);
     return (
       <Link
         key={Item.href}
@@ -42,7 +57,9 @@ export default function NavLinks({ open, onToggle }: { open: boolean; onToggle: 
         title={t(Item.title)}
         className={cn(
           'flex h-9 items-center gap-3 rounded-lg px-2 transition-colors hover:bg-accent hover:text-accent-foreground',
-          isActive ? 'bg-accent text-accent-foreground' : 'text-muted-foreground',
+          isActive
+            ? 'bg-accent text-accent-foreground'
+            : 'text-muted-foreground',
         )}
       >
         <Item.Icon className="h-5 w-5 shrink-0" />
@@ -69,7 +86,10 @@ export default function NavLinks({ open, onToggle }: { open: boolean; onToggle: 
           <Package2 className="h-4 w-4" />
           <span className="sr-only">B'Restaurant</span>
         </Link>
-        <span className={cn('text-sm font-semibold', labelClass)} aria-hidden={!open}>
+        <span
+          className={cn('text-sm font-semibold', labelClass)}
+          aria-hidden={!open}
+        >
           B&apos;Restaurant
         </span>
       </div>
@@ -91,7 +111,13 @@ export default function NavLinks({ open, onToggle }: { open: boolean; onToggle: 
                 >
                   {t(group.label)}
                 </span>
-                <span className={cn('h-px w-8 bg-border', open ? 'hidden' : 'block')} aria-hidden />
+                <span
+                  className={cn(
+                    'h-px w-8 bg-border',
+                    open ? 'hidden' : 'block',
+                  )}
+                  aria-hidden
+                />
               </div>
               {items.map(renderItem)}
             </div>

@@ -34,7 +34,7 @@ export const ECOPALETTE = {
   text: '#fafafa',
   /** chữ phụ */
   muted: '#a3a3a3',
-} as const
+} as const;
 
 /**
  * Một hướng sáng duy nhất cho TOÀN BỘ minh hoạ: sáng từ trên-phải.
@@ -55,4 +55,4 @@ export const LIGHT = {
   left: 0.78,
   /** bóng đổ dưới vật thể — trung tính, không còn ánh xanh */
   shadow: 'rgba(0,0,0,0.42)',
-} as const
+} as const;

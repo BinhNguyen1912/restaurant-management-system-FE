@@ -117,7 +117,7 @@ export default function AddIngredient({
         form.setValue('image', imageUrls[0]);
       } catch (error) {
         console.error('Upload failed:', error);
-        toast.error(t("Upload ảnh thất bại"));
+        toast.error(t('Upload ảnh thất bại'));
         // Fallback: vẫn set preview nhưng cảnh báo
         form.setValue('image', previewUrls[0]);
       }
@@ -161,7 +161,7 @@ export default function AddIngredient({
       };
       const resuft = await addIngredientMutation.mutateAsync(body);
       console.log('resuft:', resuft);
-      toast.success(t("Nguyên liệu đã được thêm thành công!"));
+      toast.success(t('Nguyên liệu đã được thêm thành công!'));
       onIngredientCreated?.();
       reset();
     } catch (error) {
@@ -185,7 +185,7 @@ export default function AddIngredient({
 
       <DialogContent className="sm:max-w-[900px] max-h-screen overflow-auto">
         <DialogHeader>
-          <DialogTitle>{t("Thêm nguyên liệu")}</DialogTitle>
+          <DialogTitle>{t('Thêm nguyên liệu')}</DialogTitle>
         </DialogHeader>
 
         <Form {...form}>
@@ -256,7 +256,7 @@ export default function AddIngredient({
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <Label htmlFor="name">{t("Tên nguyên liệu")}</Label>
+                      <Label htmlFor="name">{t('Tên nguyên liệu')}</Label>
                       <FormControl>
                         <Input id="name" {...field} />
                       </FormControl>
@@ -269,7 +269,7 @@ export default function AddIngredient({
                   name="stock"
                   render={({ field }) => (
                     <FormItem>
-                      <Label htmlFor="stock">{t("Số lượng nhập")}</Label>
+                      <Label htmlFor="stock">{t('Số lượng nhập')}</Label>
                       <FormControl>
                         <Input id="stock" {...field} />
                       </FormControl>
@@ -285,7 +285,7 @@ export default function AddIngredient({
                       <div className="flex flex-col gap-3">
                         <div className="flex items-center justify-between">
                           <div className="space-y-0.5 text-sm">
-                            <FormLabel>{t("Cảnh báo tồn kho thấp")}</FormLabel>
+                            <FormLabel>{t('Cảnh báo tồn kho thấp')}</FormLabel>
                             <p className="text-[12px] text-muted-foreground">
                               {field.value ? 'Bật cảnh báo' : 'Tắt cảnh báo'}
                             </p>
@@ -313,7 +313,9 @@ export default function AddIngredient({
                   name="unitCost"
                   render={({ field }) => (
                     <FormItem>
-                      <Label htmlFor="unitCost">{t("Giá nhập / 1 đơn vị (đồng)")}</Label>
+                      <Label htmlFor="unitCost">
+                        {t('Giá nhập / 1 đơn vị (đồng)')}
+                      </Label>
                       <FormControl>
                         <Input
                           id="unitCost"
@@ -322,11 +324,16 @@ export default function AddIngredient({
                           step="1000"
                           placeholder="VD: 300000"
                           {...field}
-                          onChange={(e) => field.onChange(Number(e.target.value))}
+                          onChange={(e) =>
+                            field.onChange(Number(e.target.value))
+                          }
                         />
                       </FormControl>
                       <p className="text-xs text-muted-foreground">
-                        <T>Dùng để tính giá vốn (COGS). Bỏ trống = 0 → báo cáo lãi gộp sẽ thiếu phần nguyên liệu này.</T>
+                        <T>
+                          Dùng để tính giá vốn (COGS). Bỏ trống = 0 → báo cáo
+                          lãi gộp sẽ thiếu phần nguyên liệu này.
+                        </T>
                       </p>
                       <FormMessage />
                     </FormItem>
@@ -339,7 +346,9 @@ export default function AddIngredient({
                     name="minStock"
                     render={({ field }) => (
                       <FormItem>
-                        <Label htmlFor="minStock">{t("Mức tồn kho cảnh báo")}</Label>
+                        <Label htmlFor="minStock">
+                          {t('Mức tồn kho cảnh báo')}
+                        </Label>
                         <FormControl>
                           <Input
                             id="minStock"
@@ -367,7 +376,7 @@ export default function AddIngredient({
                         <div className="flex flex-col gap-3">
                           <div className="flex items-center justify-between">
                             <div className="space-y-0.5 text-sm">
-                              <FormLabel>{t("Trạng thái công khai")}</FormLabel>
+                              <FormLabel>{t('Trạng thái công khai')}</FormLabel>
                               <p className="text-[12px] text-muted-foreground">
                                 {isActive ? 'Đang hoạt động' : 'Chưa hoạt động'}
                               </p>
@@ -393,7 +402,7 @@ export default function AddIngredient({
                   name="unitId"
                   render={({ field }) => (
                     <FormItem>
-                      <Label htmlFor="unitId">{t("Đơn vị")}</Label>
+                      <Label htmlFor="unitId">{t('Đơn vị')}</Label>
                       <div className="flex items-center gap-2">
                         <FormControl>
                           <Select
@@ -401,7 +410,7 @@ export default function AddIngredient({
                             onValueChange={field.onChange}
                           >
                             <SelectTrigger className="min-w-[220px]">
-                              <SelectValue placeholder={t("Chọn đơn vị")} />
+                              <SelectValue placeholder={t('Chọn đơn vị')} />
                             </SelectTrigger>
                             <SelectContent>
                               {unitsQuery.data?.payload?.data?.map((unit) => (

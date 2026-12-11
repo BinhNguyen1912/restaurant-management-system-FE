@@ -16,8 +16,10 @@ export const roleRequestApi = {
   list: () => http.get<GetRolesResType>(`${prefix}`),
   create: (body: { name: string; description: string; isActive: boolean }) =>
     http.post<RoleBodyResType>(`${prefix}`, body),
-  update: (id: number, body: { name?: string; description?: string; isActive?: boolean }) =>
-    http.put<RoleBodyResType>(`${prefix}/${id}`, body),
+  update: (
+    id: number,
+    body: { name?: string; description?: string; isActive?: boolean },
+  ) => http.put<RoleBodyResType>(`${prefix}/${id}`, body),
   remove: (id: number) => http.delete<{ message: string }>(`${prefix}/${id}`),
   //   getDetail: (id: number) =>
   //     http.get<TableDetailResType>(`${prefix}/getTableDetail/${id}`),
@@ -48,5 +50,7 @@ export const rolePermissionApiRequest = {
   matrix: (roleId: number) =>
     http.get<RolePermissionMatrixType>(`/role/${roleId}/permissions`),
   save: (roleId: number, permissionIds: number[]) =>
-    http.put<{ message: string }>(`/role/${roleId}/permissions`, { permissionIds }),
+    http.put<{ message: string }>(`/role/${roleId}/permissions`, {
+      permissionIds,
+    }),
 };

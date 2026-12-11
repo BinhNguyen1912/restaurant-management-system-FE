@@ -17,8 +17,12 @@ export default function TablesPage() {
       <div className="space-y-2">
         <Card x-chunk="dashboard-06-chunk-0">
           <CardHeader>
-            <CardTitle><T>Bàn ăn</T></CardTitle>
-            <CardDescription><T>Quản lý bàn ăn</T></CardDescription>
+            <CardTitle>
+              <T>Bàn ăn</T>
+            </CardTitle>
+            <CardDescription>
+              <T>Quản lý bàn ăn</T>
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <Suspense>

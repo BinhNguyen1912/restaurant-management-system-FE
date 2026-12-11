@@ -74,7 +74,7 @@ export default function GuestMessageDialog() {
 
   const handleSendMessage = async () => {
     if (!messageContent.trim() || !guestInfo?.id) {
-      toast.error(t("Không thể xác định thông tin khách hàng"));
+      toast.error(t('Không thể xác định thông tin khách hàng'));
       return;
     }
 
@@ -91,7 +91,7 @@ export default function GuestMessageDialog() {
       setMessageContent('');
       inputRef.current?.focus();
     } catch (error) {
-      toast.error(t("Không thể gửi tin nhắn. Vui lòng thử lại!"));
+      toast.error(t('Không thể gửi tin nhắn. Vui lòng thử lại!'));
     }
   };
 
@@ -108,7 +108,7 @@ export default function GuestMessageDialog() {
         <DialogHeader className="px-4 py-3 border-b">
           <DialogTitle className="flex items-center gap-2 text-lg">
             <User className="w-4 h-4" />
-            <span>{t("Chat với nhân viên")}</span>
+            <span>{t('Chat với nhân viên')}</span>
           </DialogTitle>
         </DialogHeader>
 
@@ -117,7 +117,12 @@ export default function GuestMessageDialog() {
           {isLoading ? (
             <Loading className="space-y-3" label={t('Đang tải tin nhắn…')}>
               {[0, 1, 2].map((index) => (
-                <div key={index} className={index % 2 ? 'flex justify-end' : 'flex justify-start'}>
+                <div
+                  key={index}
+                  className={
+                    index % 2 ? 'flex justify-end' : 'flex justify-start'
+                  }
+                >
                   <Skeleton width="60%" height={44} radius={12} />
                 </div>
               ))}
@@ -125,7 +130,7 @@ export default function GuestMessageDialog() {
           ) : messages.length === 0 ? (
             <div className="text-center py-6 text-muted-foreground">
               <MessageSquare className="w-10 h-10 mx-auto mb-3 opacity-50" />
-              <p className="text-sm">{t("Chưa có tin nhắn")}</p>
+              <p className="text-sm">{t('Chưa có tin nhắn')}</p>
               <p className="text-xs mt-1">
                 <T>Gửi tin nhắn để được hỗ trợ từ nhân viên</T>
               </p>
@@ -200,7 +205,7 @@ export default function GuestMessageDialog() {
               value={messageContent}
               onChange={(e) => setMessageContent(e.target.value)}
               onKeyPress={handleKeyPress}
-              placeholder={t("Nhập tin nhắn...")}
+              placeholder={t('Nhập tin nhắn...')}
               className="flex-1 h-9"
               disabled={sendMessageMutation.isPending}
               maxLength={1000}
@@ -225,7 +230,7 @@ export default function GuestMessageDialog() {
         variant="outline"
         size="sm"
         className="relative"
-        title={t("Chat với nhân viên")}
+        title={t('Chat với nhân viên')}
         onClick={() => setOpen(true)}
       >
         <MessageSquare className="w-4 h-4" />

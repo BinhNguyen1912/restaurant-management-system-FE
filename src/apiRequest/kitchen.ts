@@ -39,14 +39,21 @@ export type KitchenTicketType = {
   branchName: string;
   sentAt: string;
   sentByName: string;
-  items: { id: number; productName: string; skuValue: string; quantity: number }[];
+  items: {
+    id: number;
+    productName: string;
+    skuValue: string;
+    quantity: number;
+  }[];
 };
 
 export type SendToKitchenBodyType = { itemIds?: number[] };
 
 const prefix = '/kitchen';
 
-const unwrapData = <T>(response: { payload: { message: string; data: T } | null }): T => {
+const unwrapData = <T>(response: {
+  payload: { message: string; data: T } | null;
+}): T => {
   if (response.payload === null) throw new Error('Error.EmptyPayload');
   return response.payload.data;
 };
@@ -54,18 +61,25 @@ const unwrapData = <T>(response: { payload: { message: string; data: T } | null 
 export const kitchenApiRequest = {
   snapshot: async (branchId?: number) => {
     const query = branchId ? `?branchId=${branchId}` : '';
-    return unwrapData(await http.get<{ message: string; data: KitchenSnapshotType }>(`${prefix}/items${query}`));
+    return unwrapData(
+      await http.get<{ message: string; data: KitchenSnapshotType }>(
+        `${prefix}/items${query}`,
+      ),
+    );
   },
   updateStatus: async (itemId: number, status: KitchenItemStatusType) =>
     unwrapData(
-      await http.patch<{ message: string; data: KitchenItemType }>(`${prefix}/items/${itemId}/status`, { status }),
+      await http.patch<{ message: string; data: KitchenItemType }>(
+        `${prefix}/items/${itemId}/status`,
+        { status },
+      ),
     ),
   send: async (orderId: number, body: SendToKitchenBodyType = {}) =>
     unwrapData(
-      await http.post<{ message: string; data: { items: KitchenItemType[]; ticket: KitchenTicketType } }>(
-        `${prefix}/orders/${orderId}/send`,
-        body,
-      ),
+      await http.post<{
+        message: string;
+        data: { items: KitchenItemType[]; ticket: KitchenTicketType };
+      }>(`${prefix}/orders/${orderId}/send`, body),
     ),
   /**
    * "Đã lên món": phục vụ bưng món ra bàn → đơn `COMPLETED`.
@@ -77,7 +91,11 @@ export const kitchenApiRequest = {
     unwrapData(
       await http.post<{
         message: string;
-        data: { orderId: number; orderStatus: string | null; items: KitchenItemType[] };
+        data: {
+          orderId: number;
+          orderStatus: string | null;
+          items: KitchenItemType[];
+        };
       }>(`${prefix}/orders/${orderId}/serve`, {}),
     ),
 };

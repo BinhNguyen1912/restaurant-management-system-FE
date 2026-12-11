@@ -48,13 +48,65 @@ export const MODULE_LABELS: Record<string, string> = {
 export const FEATURE_GROUPS: { label: string; modules: string[] }[] = [
   {
     label: 'Bán hàng',
-    modules: ['ORDERS', 'TABLES', 'TABLE-NODE', 'TABLE-LAYOUT', 'AREA', 'GUEST', 'RESERVATION', 'PAYMENT'],
+    modules: [
+      'ORDERS',
+      'TABLES',
+      'TABLE-NODE',
+      'TABLE-LAYOUT',
+      'AREA',
+      'GUEST',
+      'RESERVATION',
+      'PAYMENT',
+    ],
   },
-  { label: 'Thực đơn', modules: ['PRODUCT', 'MANAGE-PRODUCT', 'PRODUCT-TRANSLATION', 'CATEGORY', 'CATEGORY-TRANSLATION', 'LANGUAGES'] },
-  { label: 'Kho & định lượng', modules: ['INGREDIENTS', 'RECIPES', 'UNIT', 'UNIT-CONVERSION'] },
-  { label: 'Tài chính', modules: ['LEDGER', 'LEDGER-ACCOUNTS', 'REPORTS', 'RECONCILIATION', 'CASH-SHIFTS'] },
-  { label: 'Vận hành', modules: ['DASHBOARD', 'REMINDERS', 'MESSAGES', 'AUDIT-LOGS', 'VOUCHERS', 'BRANCHES'] },
-  { label: 'Hệ thống', modules: ['AUTH', 'PROFILE', 'USERS', 'ROLE', 'PERMISSIONS', 'MEDIA', 'HEALTH'] },
+  {
+    label: 'Thực đơn',
+    modules: [
+      'PRODUCT',
+      'MANAGE-PRODUCT',
+      'PRODUCT-TRANSLATION',
+      'CATEGORY',
+      'CATEGORY-TRANSLATION',
+      'LANGUAGES',
+    ],
+  },
+  {
+    label: 'Kho & định lượng',
+    modules: ['INGREDIENTS', 'RECIPES', 'UNIT', 'UNIT-CONVERSION'],
+  },
+  {
+    label: 'Tài chính',
+    modules: [
+      'LEDGER',
+      'LEDGER-ACCOUNTS',
+      'REPORTS',
+      'RECONCILIATION',
+      'CASH-SHIFTS',
+    ],
+  },
+  {
+    label: 'Vận hành',
+    modules: [
+      'DASHBOARD',
+      'REMINDERS',
+      'MESSAGES',
+      'AUDIT-LOGS',
+      'VOUCHERS',
+      'BRANCHES',
+    ],
+  },
+  {
+    label: 'Hệ thống',
+    modules: [
+      'AUTH',
+      'PROFILE',
+      'USERS',
+      'ROLE',
+      'PERMISSIONS',
+      'MEDIA',
+      'HEALTH',
+    ],
+  },
 ];
 
 export const moduleLabel = (module: string) => MODULE_LABELS[module] ?? module;

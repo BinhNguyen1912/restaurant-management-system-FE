@@ -169,11 +169,15 @@ export function TablesDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline"><T>Chọn bàn</T></Button>
+        <Button variant="outline">
+          <T>Chọn bàn</T>
+        </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[600px] max-h-full overflow-auto">
         <DialogHeader>
-          <DialogTitle><T>Chọn bàn</T></DialogTitle>
+          <DialogTitle>
+            <T>Chọn bàn</T>
+          </DialogTitle>
         </DialogHeader>
         <div>
           <div className="w-full">
@@ -212,7 +216,10 @@ export function TablesDialog({
                 </TableHeader>
                 <TableBody>
                   {isLoading ? (
-                    <SkeletonRows columns={columns.length} label='Đang tải danh sách bàn…' />
+                    <SkeletonRows
+                      columns={columns.length}
+                      label="Đang tải danh sách bàn…"
+                    />
                   ) : table.getRowModel().rows?.length ? (
                     table
                       .getRowModel()

@@ -43,7 +43,11 @@ const EMPTY: FormState = {
 };
 
 /** Tạo mới hoặc sửa một chi nhánh. `branch` rỗng = tạo mới. */
-export default function BranchFormDialog({ branch }: { branch?: BranchRowType }) {
+export default function BranchFormDialog({
+  branch,
+}: {
+  branch?: BranchRowType;
+}) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<FormState>(EMPTY);
@@ -131,7 +135,9 @@ export default function BranchFormDialog({ branch }: { branch?: BranchRowType })
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Building2 className="h-5 w-5" />
-            {isEdit ? `${t('Sửa chi nhánh')}: ${branch?.name}` : t('Thêm chi nhánh')}
+            {isEdit
+              ? `${t('Sửa chi nhánh')}: ${branch?.name}`
+              : t('Thêm chi nhánh')}
           </DialogTitle>
           <DialogDescription>
             {t('Dữ liệu tách riêng theo chi nhánh.')}
@@ -146,7 +152,9 @@ export default function BranchFormDialog({ branch }: { branch?: BranchRowType })
               value={form.code}
               disabled={isEdit}
               placeholder="MAIN"
-              onChange={(event) => setForm({ ...form, code: event.target.value.toUpperCase() })}
+              onChange={(event) =>
+                setForm({ ...form, code: event.target.value.toUpperCase() })
+              }
             />
             {isEdit && (
               <p className="text-xs text-muted-foreground">
@@ -159,7 +167,9 @@ export default function BranchFormDialog({ branch }: { branch?: BranchRowType })
             <Input
               id="branch-name"
               value={form.name}
-              onChange={(event) => setForm({ ...form, name: event.target.value })}
+              onChange={(event) =>
+                setForm({ ...form, name: event.target.value })
+              }
             />
           </div>
           <div className="grid gap-1">
@@ -168,10 +178,14 @@ export default function BranchFormDialog({ branch }: { branch?: BranchRowType })
               id="branch-address"
               value={form.address}
               placeholder="12 Nguyễn Huệ, Q.1, TP.HCM"
-              onChange={(event) => setForm({ ...form, address: event.target.value })}
+              onChange={(event) =>
+                setForm({ ...form, address: event.target.value })
+              }
             />
             <p className="text-xs text-muted-foreground">
-              {t('Địa chỉ, logo, số điện thoại và mã số thuế in ở đầu phiếu tính tiền.')}
+              {t(
+                'Địa chỉ, logo, số điện thoại và mã số thuế in ở đầu phiếu tính tiền.',
+              )}
             </p>
           </div>
           <div className="grid gap-1">
@@ -180,7 +194,9 @@ export default function BranchFormDialog({ branch }: { branch?: BranchRowType })
               id="branch-logo"
               value={form.logo}
               placeholder="https://…/logo.png"
-              onChange={(event) => setForm({ ...form, logo: event.target.value })}
+              onChange={(event) =>
+                setForm({ ...form, logo: event.target.value })
+              }
             />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -190,7 +206,9 @@ export default function BranchFormDialog({ branch }: { branch?: BranchRowType })
                 id="branch-phone"
                 value={form.phone}
                 placeholder="028 3822 1234"
-                onChange={(event) => setForm({ ...form, phone: event.target.value })}
+                onChange={(event) =>
+                  setForm({ ...form, phone: event.target.value })
+                }
               />
             </div>
             <div className="grid gap-1">
@@ -199,7 +217,9 @@ export default function BranchFormDialog({ branch }: { branch?: BranchRowType })
                 id="branch-tax-code"
                 value={form.taxCode}
                 placeholder="0312345678"
-                onChange={(event) => setForm({ ...form, taxCode: event.target.value })}
+                onChange={(event) =>
+                  setForm({ ...form, taxCode: event.target.value })
+                }
               />
             </div>
           </div>
@@ -212,7 +232,9 @@ export default function BranchFormDialog({ branch }: { branch?: BranchRowType })
             </div>
             <Switch
               checked={form.isActive}
-              onCheckedChange={(checked) => setForm({ ...form, isActive: checked })}
+              onCheckedChange={(checked) =>
+                setForm({ ...form, isActive: checked })
+              }
             />
           </div>
         </div>

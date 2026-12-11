@@ -16,8 +16,11 @@ export default function MobileNavLinks() {
   const pathname = usePathname();
   const role = useAppStore((state) => state.role);
   const { data: profile } = useMeProfile();
-  const permissions = (profile?.payload as { role?: { permissions?: { module: string; method: string }[] } })
-    ?.role?.permissions;
+  const permissions = (
+    profile?.payload as {
+      role?: { permissions?: { module: string; method: string }[] };
+    }
+  )?.role?.permissions;
   const groups = groupMenu(visibleMenu(permissions, role));
   return (
     <Sheet>
@@ -55,7 +58,7 @@ export default function MobileNavLinks() {
                         {
                           'text-foreground': isActive,
                           'text-muted-foreground': !isActive,
-                        }
+                        },
                       )}
                     >
                       <Item.Icon className="h-5 w-5" />

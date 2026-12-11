@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation'
+import { redirect } from 'next/navigation';
 
 /**
  * VNPay redirect về `${FRONTEND_URL}/payment-success` (BE không biết FE đặt trang dưới `/guest`).
@@ -9,16 +9,18 @@ import { redirect } from 'next/navigation'
 export default function PaymentSuccessRedirect({
   searchParams,
 }: {
-  searchParams: Record<string, string | string[] | undefined>
+  searchParams: Record<string, string | string[] | undefined>;
 }) {
-  redirect(`/guest/payment-success?${toQueryString(searchParams)}`)
+  redirect(`/guest/payment-success?${toQueryString(searchParams)}`);
 }
 
-function toQueryString(searchParams: Record<string, string | string[] | undefined>) {
-  const query = new URLSearchParams()
+function toQueryString(
+  searchParams: Record<string, string | string[] | undefined>,
+) {
+  const query = new URLSearchParams();
   for (const [key, value] of Object.entries(searchParams)) {
-    if (Array.isArray(value)) value.forEach((item) => query.append(key, item))
-    else if (value !== undefined) query.set(key, value)
+    if (Array.isArray(value)) value.forEach((item) => query.append(key, item));
+    else if (value !== undefined) query.set(key, value);
   }
-  return query.toString()
+  return query.toString();
 }

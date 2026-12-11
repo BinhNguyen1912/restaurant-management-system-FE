@@ -106,7 +106,9 @@ export const printKitchenTicket = (ticket: KitchenTicketType): boolean =>
  * `sentByName` để trống: người in lại không phải người gửi bếp, ghi tên họ vào phiếu là sai lịch
  * sử. Giờ in là giờ của chính lần in này.
  */
-export const printKitchenCard = (card: Omit<KitchenTicketType, 'sentByName'>): boolean =>
+export const printKitchenCard = (
+  card: Omit<KitchenTicketType, 'sentByName'>,
+): boolean =>
   openTicketWindow(buildKitchenTicketHtml({ ...card, sentByName: '' }));
 
 const openTicketWindow = (html: string): boolean => {

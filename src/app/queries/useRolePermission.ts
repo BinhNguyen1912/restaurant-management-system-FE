@@ -12,7 +12,8 @@ export const useGetRolePermissions = (roleId: number, enabled = true) =>
 export const useSaveRolePermissions = (roleId: number) => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (permissionIds: number[]) => rolePermissionApiRequest.save(roleId, permissionIds),
+    mutationFn: (permissionIds: number[]) =>
+      rolePermissionApiRequest.save(roleId, permissionIds),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['role-permissions', roleId] });
       // quyền đổi -> menu/route của người dùng cũng có thể đổi

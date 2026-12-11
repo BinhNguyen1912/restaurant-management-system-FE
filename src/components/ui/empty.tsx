@@ -1,6 +1,6 @@
-import { cva, type VariantProps } from 'class-variance-authority'
+import { cva, type VariantProps } from 'class-variance-authority';
 
-import { cn } from '@/lib/utils'
+import { cn } from '@/lib/utils';
 
 /**
  * Empty state (shadcn `empty` primitive, as used by the REUI `c-empty-6` block).
@@ -18,17 +18,20 @@ function Empty({ className, ...props }: React.ComponentProps<'div'>) {
       )}
       {...props}
     />
-  )
+  );
 }
 
 function EmptyHeader({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="empty-header"
-      className={cn('flex max-w-sm flex-col items-center gap-2 text-center', className)}
+      className={cn(
+        'flex max-w-sm flex-col items-center gap-2 text-center',
+        className,
+      )}
       {...props}
     />
-  )
+  );
 }
 
 const emptyMediaVariants = cva(
@@ -42,7 +45,7 @@ const emptyMediaVariants = cva(
     },
     defaultVariants: { variant: 'default' },
   },
-)
+);
 
 function EmptyMedia({
   className,
@@ -56,16 +59,23 @@ function EmptyMedia({
       className={cn(emptyMediaVariants({ variant, className }))}
       {...props}
     />
-  )
+  );
 }
 
 function EmptyTitle({ className, ...props }: React.ComponentProps<'div'>) {
   return (
-    <div data-slot="empty-title" className={cn('text-lg font-medium tracking-tight', className)} {...props} />
-  )
+    <div
+      data-slot="empty-title"
+      className={cn('text-lg font-medium tracking-tight', className)}
+      {...props}
+    />
+  );
 }
 
-function EmptyDescription({ className, ...props }: React.ComponentProps<'div'>) {
+function EmptyDescription({
+  className,
+  ...props
+}: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="empty-description"
@@ -75,17 +85,27 @@ function EmptyDescription({ className, ...props }: React.ComponentProps<'div'>) 
       )}
       {...props}
     />
-  )
+  );
 }
 
 function EmptyContent({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="empty-content"
-      className={cn('flex w-full min-w-0 max-w-sm flex-col items-center gap-4 text-sm', className)}
+      className={cn(
+        'flex w-full min-w-0 max-w-sm flex-col items-center gap-4 text-sm',
+        className,
+      )}
       {...props}
     />
-  )
+  );
 }
 
-export { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle }
+export {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+};

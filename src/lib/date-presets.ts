@@ -14,7 +14,7 @@ import {
   subQuarters,
   subWeeks,
   subYears,
-} from 'date-fns'
+} from 'date-fns';
 
 /**
  * Các mốc thời gian dùng chung cho mọi màn Tài chính.
@@ -41,9 +41,9 @@ export const DATE_PRESETS = [
   'monthToDate',
   'yearToDate',
   'weekToDate',
-] as const
+] as const;
 
-export type DatePreset = (typeof DATE_PRESETS)[number]
+export type DatePreset = (typeof DATE_PRESETS)[number];
 
 /** Nhãn tiếng Việt của từng mốc — dùng trực tiếp trong ô chọn. */
 export const DATE_PRESET_LABELS: Record<DatePreset, string> = {
@@ -61,9 +61,9 @@ export const DATE_PRESET_LABELS: Record<DatePreset, string> = {
   monthToDate: 'Từ đầu tháng đến hiện tại',
   yearToDate: 'Từ đầu năm đến hiện tại',
   weekToDate: 'Từ đầu tuần đến hiện tại',
-}
+};
 
-const WEEK_OPTIONS = { weekStartsOn: 1 as const }
+const WEEK_OPTIONS = { weekStartsOn: 1 as const };
 
 /**
  * Khoảng ngày của một mốc.
@@ -72,57 +72,66 @@ const WEEK_OPTIONS = { weekStartsOn: 1 as const }
  * `end` luôn là **cuối ngày**: mốc "hôm nay" phải bao trọn đơn lúc 23:59, nếu không thì bữa tối
  * biến mất khỏi báo cáo.
  */
-export function presetRange(preset: DatePreset, now: Date = new Date()): { from: Date; to: Date } {
+export function presetRange(
+  preset: DatePreset,
+  now: Date = new Date(),
+): { from: Date; to: Date } {
   switch (preset) {
     case 'today':
-      return { from: startOfDay(now), to: endOfDay(now) }
+      return { from: startOfDay(now), to: endOfDay(now) };
     case 'yesterday': {
-      const day = subDays(now, 1)
-      return { from: startOfDay(day), to: endOfDay(day) }
+      const day = subDays(now, 1);
+      return { from: startOfDay(day), to: endOfDay(day) };
     }
     case 'thisWeek':
-      return { from: startOfWeek(now, WEEK_OPTIONS), to: endOfWeek(now, WEEK_OPTIONS) }
+      return {
+        from: startOfWeek(now, WEEK_OPTIONS),
+        to: endOfWeek(now, WEEK_OPTIONS),
+      };
     case 'lastWeek': {
-      const week = subWeeks(now, 1)
-      return { from: startOfWeek(week, WEEK_OPTIONS), to: endOfWeek(week, WEEK_OPTIONS) }
+      const week = subWeeks(now, 1);
+      return {
+        from: startOfWeek(week, WEEK_OPTIONS),
+        to: endOfWeek(week, WEEK_OPTIONS),
+      };
     }
     case 'thisMonth':
-      return { from: startOfMonth(now), to: endOfMonth(now) }
+      return { from: startOfMonth(now), to: endOfMonth(now) };
     case 'lastMonth': {
-      const month = subMonths(now, 1)
-      return { from: startOfMonth(month), to: endOfMonth(month) }
+      const month = subMonths(now, 1);
+      return { from: startOfMonth(month), to: endOfMonth(month) };
     }
     case 'thisQuarter':
-      return { from: startOfQuarter(now), to: endOfQuarter(now) }
+      return { from: startOfQuarter(now), to: endOfQuarter(now) };
     case 'lastQuarter': {
-      const quarter = subQuarters(now, 1)
-      return { from: startOfQuarter(quarter), to: endOfQuarter(quarter) }
+      const quarter = subQuarters(now, 1);
+      return { from: startOfQuarter(quarter), to: endOfQuarter(quarter) };
     }
     case 'thisYear':
-      return { from: startOfYear(now), to: endOfYear(now) }
+      return { from: startOfYear(now), to: endOfYear(now) };
     case 'lastYear': {
-      const year = subYears(now, 1)
-      return { from: startOfYear(year), to: endOfYear(year) }
+      const year = subYears(now, 1);
+      return { from: startOfYear(year), to: endOfYear(year) };
     }
     /**
      * "30 ngày gần nhất" tính cả hôm nay: hôm nay + 29 ngày trước = 30 ngày. Dùng `subDays(30)`
      * là 31 ngày — lệch một ngày so với câu chữ và so với báo cáo của ngân hàng.
      */
     case 'last30Days':
-      return { from: startOfDay(subDays(now, 29)), to: endOfDay(now) }
+      return { from: startOfDay(subDays(now, 29)), to: endOfDay(now) };
     case 'monthToDate':
-      return { from: startOfMonth(now), to: endOfDay(now) }
+      return { from: startOfMonth(now), to: endOfDay(now) };
     case 'yearToDate':
-      return { from: startOfYear(now), to: endOfDay(now) }
+      return { from: startOfYear(now), to: endOfDay(now) };
     case 'weekToDate':
-      return { from: startOfWeek(now, WEEK_OPTIONS), to: endOfDay(now) }
+      return { from: startOfWeek(now, WEEK_OPTIONS), to: endOfDay(now) };
   }
 }
 
 /** `yyyy-MM-dd` theo giờ máy — đúng định dạng `type="date"` và tham số của BE. */
 export function toIsoDay(value: Date): string {
-  const year = value.getFullYear()
-  const month = String(value.getMonth() + 1).padStart(2, '0')
-  const day = String(value.getDate()).padStart(2, '0')
-  return `${year}-${month}-${day}`
+  const year = value.getFullYear();
+  const month = String(value.getMonth() + 1).padStart(2, '0');
+  const day = String(value.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 }

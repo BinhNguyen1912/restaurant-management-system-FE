@@ -1,4 +1,7 @@
-import { revenueReportApiRequest, ReportRangeQuery } from '@/apiRequest/revenueReport';
+import {
+  revenueReportApiRequest,
+  ReportRangeQuery,
+} from '@/apiRequest/revenueReport';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 const QUERY_KEY = ['revenue-report'];
@@ -20,7 +23,8 @@ export const useGetRevenueByItem = (query: ReportRangeQuery) => {
 export const useRecomputeRevenue = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (body: ReportRangeQuery) => revenueReportApiRequest.recompute(body),
+    mutationFn: (body: ReportRangeQuery) =>
+      revenueReportApiRequest.recompute(body),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: ['dashboardIndicator'] });

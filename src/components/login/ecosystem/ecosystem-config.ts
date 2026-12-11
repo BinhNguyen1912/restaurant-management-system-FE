@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react';
 import {
   BarChart3,
   CalendarCheck2,
@@ -8,7 +8,7 @@ import {
   Package,
   QrCode,
   Users,
-} from 'lucide-react'
+} from 'lucide-react';
 
 export type EcosystemModuleKey =
   | 'ordering'
@@ -18,20 +18,20 @@ export type EcosystemModuleKey =
   | 'payment'
   | 'loyalty'
   | 'staff'
-  | 'analytics'
+  | 'analytics';
 
 export type EcosystemModule = {
-  key: EcosystemModuleKey
+  key: EcosystemModuleKey;
   /** Nhãn ngắn hiển thị bên dưới icon */
-  label: string
+  label: string;
   /** Mô tả ngắn hiện khi hover/focus */
-  description: string
-  Icon: LucideIcon
+  description: string;
+  Icon: LucideIcon;
   /** Góc trên vòng tròn (độ), -90 là 12 giờ, tăng theo chiều kim đồng hồ */
-  angleDeg: number
+  angleDeg: number;
   /** Toạ độ tâm node tính theo % khung vuông (50, 50 là trung tâm) */
-  left: number
-  top: number
+  left: number;
+  top: number;
   /**
    * Hướng đặt banner chú thích so với icon.
    *
@@ -41,23 +41,23 @@ export type EcosystemModule = {
    * `left`/`right` giữ lại trong kiểu dữ liệu cho trường hợp cần bố trí ngang; cấu hình hiện tại
    * dùng trên/dưới để banner hướng ra ngoài vành.
    */
-  banner: { placement: 'left' | 'right' | 'top' | 'bottom' }
+  banner: { placement: 'left' | 'right' | 'top' | 'bottom' };
   /** Độ trễ floating (giây) để nhịp chuyển động tự nhiên, không đồng loạt */
-  floatDelay: number
+  floatDelay: number;
   /** Chu kỳ dòng chảy dữ liệu hướng vào trung tâm (giây) */
-  flowDuration: number
+  flowDuration: number;
   /** Độ trễ âm để dòng chảy bắt đầu ở pha khác nhau ngay khi mở trang */
-  flowDelay: number
-}
+  flowDelay: number;
+};
 
 /** Bán kính vòng tròn đặt 8 node chức năng (% trên khung vuông 1:1).
  *
  * 33% tăng khoảng cách giữa các icon thêm 10% so với vành 30%, mà không thu nhỏ icon.
  * Giữ chung bán kính cho icon, đường nối và banner để chúng vẫn đồng bộ khi vành quay.
  */
-export const ECOSYSTEM_RING_RADIUS_PERCENT = 33
+export const ECOSYSTEM_RING_RADIUS_PERCENT = 33;
 
-type ModuleSeed = Omit<EcosystemModule, 'left' | 'top' | 'angleDeg' | 'banner'>
+type ModuleSeed = Omit<EcosystemModule, 'left' | 'top' | 'angleDeg' | 'banner'>;
 
 const MODULE_SEEDS: ModuleSeed[] = [
   {
@@ -126,34 +126,38 @@ const MODULE_SEEDS: ModuleSeed[] = [
   {
     key: 'ordering',
     label: 'Gọi món QR',
-    description: 'Khách quét mã tại bàn, gọi món và theo dõi trạng thái trực tiếp.',
+    description:
+      'Khách quét mã tại bàn, gọi món và theo dõi trạng thái trực tiếp.',
     Icon: QrCode,
     floatDelay: 4.2,
     flowDuration: 2.5,
     flowDelay: -1.8,
   },
-]
+];
 
-export const ECOSYSTEM_MODULES: EcosystemModule[] = MODULE_SEEDS.map((seed, index) => {
-  const angleDeg = -90 + index * (360 / MODULE_SEEDS.length)
-  const rad = (angleDeg * Math.PI) / 180
-  const left = 50 + ECOSYSTEM_RING_RADIUS_PERCENT * Math.cos(rad)
-  const top = 50 + ECOSYSTEM_RING_RADIUS_PERCENT * Math.sin(rad)
-  /**
-   * Banner đặt ngược hướng tâm: icon ở nửa trên → banner phía trên, nửa dưới → phía dưới.
-   *
-   * Banner ở phía ngoài, tránh đè lên khối trung tâm khi vành quay.
-   */
-  const placement: EcosystemModule['banner']['placement'] = Math.sin(rad) < 0 ? 'top' : 'bottom'
+export const ECOSYSTEM_MODULES: EcosystemModule[] = MODULE_SEEDS.map(
+  (seed, index) => {
+    const angleDeg = -90 + index * (360 / MODULE_SEEDS.length);
+    const rad = (angleDeg * Math.PI) / 180;
+    const left = 50 + ECOSYSTEM_RING_RADIUS_PERCENT * Math.cos(rad);
+    const top = 50 + ECOSYSTEM_RING_RADIUS_PERCENT * Math.sin(rad);
+    /**
+     * Banner đặt ngược hướng tâm: icon ở nửa trên → banner phía trên, nửa dưới → phía dưới.
+     *
+     * Banner ở phía ngoài, tránh đè lên khối trung tâm khi vành quay.
+     */
+    const placement: EcosystemModule['banner']['placement'] =
+      Math.sin(rad) < 0 ? 'top' : 'bottom';
 
-  return {
-    ...seed,
-    angleDeg,
-    left: Number(left.toFixed(2)),
-    top: Number(top.toFixed(2)),
-    banner: { placement },
-  }
-})
+    return {
+      ...seed,
+      angleDeg,
+      left: Number(left.toFixed(2)),
+      top: Number(top.toFixed(2)),
+      banner: { placement },
+    };
+  },
+);
 
 /** Chuỗi spotlight luân phiên theo chiều vận hành thực tế của nhà hàng. */
 export const WORKFLOW: EcosystemModuleKey[] = [
@@ -165,10 +169,10 @@ export const WORKFLOW: EcosystemModuleKey[] = [
   'loyalty',
   'staff',
   'analytics',
-]
+];
 
-export const WORKFLOW_DURATION = 11.2
-export const WORKFLOW_GAP = 2.4
+export const WORKFLOW_DURATION = 11.2;
+export const WORKFLOW_GAP = 2.4;
 
 /**
  * Nhịp quay của vành icon.
@@ -176,7 +180,7 @@ export const WORKFLOW_GAP = 2.4
  * `WORKFLOW_SPIN_MS` là thời gian vành đi hết MỘT cung (một icon). Cả vòng vành = SPIN × 8. Con số 720ms
  * cộng với 2200ms dừng cho nhịp ~2,9s mỗi icon: đủ lâu để đọc banner, đủ nhanh để vẫn thấy hệ đang chạy.
  */
-export const WORKFLOW_SPIN_MS = 720
+export const WORKFLOW_SPIN_MS = 720;
 
 /** Thời gian vành DỪNG ở mỗi icon (2–3s theo yêu cầu). */
-export const WORKFLOW_DWELL_MS = 2200
+export const WORKFLOW_DWELL_MS = 2200;

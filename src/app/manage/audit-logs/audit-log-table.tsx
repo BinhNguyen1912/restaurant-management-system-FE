@@ -57,7 +57,10 @@ const ACTION_LABEL: Record<string, string> = {
   TWO_FACTOR_RESET: 'Xoá 2FA',
 };
 
-const ACTION_VARIANT: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+const ACTION_VARIANT: Record<
+  string,
+  'default' | 'secondary' | 'destructive' | 'outline'
+> = {
   ORDER_CANCELLED: 'destructive',
   // huỷ món trừ tiền khỏi hoá đơn: cùng nhóm rủi ro với huỷ đơn
   ORDER_ITEM_VOIDED: 'destructive',
@@ -84,17 +87,23 @@ const ENTITY_LABEL: Record<string, string> = {
   INGREDIENT: 'Nguyên liệu',
 };
 
-const formatDateTime = (value: string) => new Date(value).toLocaleString('vi-VN');
+const formatDateTime = (value: string) =>
+  new Date(value).toLocaleString('vi-VN');
 
 /** hiển thị gọn 1 object Json (before/after) — đủ để đọc, không cần mở JSON thô */
 const summarize = (value: unknown): string => {
   if (value === null || value === undefined) return '—';
   if (typeof value !== 'object') return String(value);
-  const entries = Object.entries(value as Record<string, unknown>).filter(([, item]) => item !== null && item !== undefined);
+  const entries = Object.entries(value as Record<string, unknown>).filter(
+    ([, item]) => item !== null && item !== undefined,
+  );
   if (entries.length === 0) return '—';
   return entries
     .slice(0, 3)
-    .map(([key, item]) => `${key}: ${typeof item === 'object' ? JSON.stringify(item) : String(item)}`)
+    .map(
+      ([key, item]) =>
+        `${key}: ${typeof item === 'object' ? JSON.stringify(item) : String(item)}`,
+    )
     .join(' · ');
 };
 
@@ -137,14 +146,14 @@ export default function AuditLogTable() {
           <ScrollText className="size-4" /> Nhật ký thao tác
         </CardTitle>
         <CardDescription>
-          Ai làm gì, trước/sau ra sao, vì lý do gì — dùng để giải trình khi đối soát lệch. Bản ghi
-          chỉ ghi thêm, không sửa/xoá được.
+          Ai làm gì, trước/sau ra sao, vì lý do gì — dùng để giải trình khi đối
+          soát lệch. Bản ghi chỉ ghi thêm, không sửa/xoá được.
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">
         <div className="flex flex-wrap items-end gap-2">
           <div className="grid gap-1">
-            <Label>{t("Hành động")}</Label>
+            <Label>{t('Hành động')}</Label>
             <Select
               value={action}
               onValueChange={(value) => {
@@ -156,7 +165,7 @@ export default function AuditLogTable() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">{t("Tất cả")}</SelectItem>
+                <SelectItem value="all">{t('Tất cả')}</SelectItem>
                 {Object.entries(ACTION_LABEL).map(([value, label]) => (
                   <SelectItem key={value} value={value}>
                     {label}
@@ -166,7 +175,7 @@ export default function AuditLogTable() {
             </Select>
           </div>
           <div className="grid gap-1">
-            <Label>{t("Đối tượng")}</Label>
+            <Label>{t('Đối tượng')}</Label>
             <Select
               value={entityType}
               onValueChange={(value) => {
@@ -178,7 +187,7 @@ export default function AuditLogTable() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">{t("Tất cả")}</SelectItem>
+                <SelectItem value="all">{t('Tất cả')}</SelectItem>
                 {Object.entries(ENTITY_LABEL).map(([value, label]) => (
                   <SelectItem key={value} value={value}>
                     {label}
@@ -188,7 +197,7 @@ export default function AuditLogTable() {
             </Select>
           </div>
           <div className="grid gap-1">
-            <Label htmlFor="audit-entity-id">{t("ID đối tượng")}</Label>
+            <Label htmlFor="audit-entity-id">{t('ID đối tượng')}</Label>
             <Input
               id="audit-entity-id"
               inputMode="numeric"
@@ -201,7 +210,7 @@ export default function AuditLogTable() {
             />
           </div>
           <div className="grid gap-1">
-            <Label htmlFor="audit-from">{t("Từ ngày")}</Label>
+            <Label htmlFor="audit-from">{t('Từ ngày')}</Label>
             <Input
               id="audit-from"
               type="date"
@@ -213,7 +222,7 @@ export default function AuditLogTable() {
             />
           </div>
           <div className="grid gap-1">
-            <Label htmlFor="audit-to">{t("Đến ngày")}</Label>
+            <Label htmlFor="audit-to">{t('Đến ngày')}</Label>
             <Input
               id="audit-to"
               type="date"
@@ -231,37 +240,55 @@ export default function AuditLogTable() {
             <TableHeader>
               <TableRow>
                 <TableHead />
-                <TableHead>{t("Thời điểm")}</TableHead>
-                <TableHead>{t("Hành động")}</TableHead>
-                <TableHead>{t("Đối tượng")}</TableHead>
-                <TableHead>{t("Người làm")}</TableHead>
-                <TableHead>{t("Lý do")}</TableHead>
-                <TableHead>{t("Thay đổi")}</TableHead>
+                <TableHead>{t('Thời điểm')}</TableHead>
+                <TableHead>{t('Hành động')}</TableHead>
+                <TableHead>{t('Đối tượng')}</TableHead>
+                <TableHead>{t('Người làm')}</TableHead>
+                <TableHead>{t('Lý do')}</TableHead>
+                <TableHead>{t('Thay đổi')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {logs.map((log: AuditLogType) => (
                 <>
-                  <TableRow key={log.id} className="cursor-pointer" onClick={() => setExpanded(expanded === log.id ? null : log.id)}>
+                  <TableRow
+                    key={log.id}
+                    className="cursor-pointer"
+                    onClick={() =>
+                      setExpanded(expanded === log.id ? null : log.id)
+                    }
+                  >
                     <TableCell className="w-6">
-                      {expanded === log.id ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
+                      {expanded === log.id ? (
+                        <ChevronDown className="size-4" />
+                      ) : (
+                        <ChevronRight className="size-4" />
+                      )}
                     </TableCell>
-                    <TableCell className="whitespace-nowrap">{formatDateTime(log.createdAt)}</TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      {formatDateTime(log.createdAt)}
+                    </TableCell>
                     <TableCell>
                       <Badge variant={ACTION_VARIANT[log.action] ?? 'outline'}>
                         {ACTION_LABEL[log.action] ?? log.action}
                       </Badge>
                     </TableCell>
                     <TableCell className="whitespace-nowrap">
-                      {ENTITY_LABEL[log.entityType] ?? log.entityType} #{log.entityId}
+                      {ENTITY_LABEL[log.entityType] ?? log.entityType} #
+                      {log.entityId}
                     </TableCell>
                     <TableCell className="whitespace-nowrap">
-                      {log.actorName ?? (log.actorId ? `#${log.actorId}` : 'hệ thống')}
+                      {log.actorName ??
+                        (log.actorId ? `#${log.actorId}` : 'hệ thống')}
                       {log.actorRole ? (
-                        <span className="ml-1 text-xs text-muted-foreground">{log.actorRole}</span>
+                        <span className="ml-1 text-xs text-muted-foreground">
+                          {log.actorRole}
+                        </span>
                       ) : null}
                     </TableCell>
-                    <TableCell className="max-w-52 truncate">{log.reason ?? '—'}</TableCell>
+                    <TableCell className="max-w-52 truncate">
+                      {log.reason ?? '—'}
+                    </TableCell>
                     <TableCell className="max-w-64 truncate text-xs text-muted-foreground">
                       {summarize(log.after)}
                     </TableCell>
@@ -271,7 +298,7 @@ export default function AuditLogTable() {
                       <TableCell colSpan={7} className="bg-muted/40">
                         <div className="grid gap-2 text-xs sm:grid-cols-2">
                           <div>
-                            <div className="mb-1 font-medium">{t("Trước")}</div>
+                            <div className="mb-1 font-medium">{t('Trước')}</div>
                             <pre className="overflow-x-auto rounded bg-background p-2">
                               {JSON.stringify(log.before ?? null, null, 2)}
                             </pre>
@@ -289,11 +316,17 @@ export default function AuditLogTable() {
                 </>
               ))}
               {!logs.length && isFetching && (
-                <SkeletonRows columns={7} label={t('Đang tải nhật ký thao tác…')} />
+                <SkeletonRows
+                  columns={7}
+                  label={t('Đang tải nhật ký thao tác…')}
+                />
               )}
               {!logs.length && !isFetching && (
                 <TableRow>
-                  <TableCell colSpan={7} className="py-6 text-center text-sm text-muted-foreground">
+                  <TableCell
+                    colSpan={7}
+                    className="py-6 text-center text-sm text-muted-foreground"
+                  >
                     Chưa có thao tác nhạy cảm nào được ghi
                   </TableCell>
                 </TableRow>
@@ -307,10 +340,20 @@ export default function AuditLogTable() {
             {totalItems} bản ghi · trang {page}/{totalPages}
           </span>
           <div className="flex gap-2">
-            <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={page <= 1}
+              onClick={() => setPage(page - 1)}
+            >
               <T>Trước</T>
             </Button>
-            <Button variant="outline" size="sm" disabled={page >= totalPages} onClick={() => setPage(page + 1)}>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={page >= totalPages}
+              onClick={() => setPage(page + 1)}
+            >
               Sau
             </Button>
           </div>

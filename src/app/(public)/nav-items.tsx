@@ -102,7 +102,7 @@ export default function NavItems({ className }: { className?: string }) {
       await logoutMutation.mutateAsync();
       setRole(undefined);
       // disconnectSocket();
-      toast.success(t("Đằng xuất thành công"));
+      toast.success(t('Đằng xuất thành công'));
       router.push('/');
     } catch (error: any) {
       handleErrorApi({
@@ -153,7 +153,9 @@ export default function NavItems({ className }: { className?: string }) {
       {role && (
         <AlertDialog>
           <AlertDialogTrigger asChild>
-            <div className={cn(className, 'cursor-pointer')}>{t('Đăng xuất')}</div>
+            <div className={cn(className, 'cursor-pointer')}>
+              {t('Đăng xuất')}
+            </div>
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>

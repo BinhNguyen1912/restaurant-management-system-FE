@@ -75,7 +75,9 @@ export default function LedgerJournal() {
     fromDate: fromDate || undefined,
     toDate: toDate || undefined,
     refType: refType || undefined,
-    accountCode: accountCode.trim() ? accountCode.trim().toUpperCase() : undefined,
+    accountCode: accountCode.trim()
+      ? accountCode.trim().toUpperCase()
+      : undefined,
     search: search.trim() || undefined,
   };
 
@@ -93,7 +95,9 @@ export default function LedgerJournal() {
 
   const toggle = (id: number) =>
     setExpanded((current) =>
-      current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
+      current.includes(id)
+        ? current.filter((item) => item !== id)
+        : [...current, id],
     );
 
   const resetFilters = () => {
@@ -115,9 +119,7 @@ export default function LedgerJournal() {
             ) : (
               <AlertTriangle className="h-5 w-5 text-destructive" />
             )}
-            {report?.ok
-              ? t('Sổ cái đang cân')
-              : t('Sổ cái đang lệch')}
+            {report?.ok ? t('Sổ cái đang cân') : t('Sổ cái đang lệch')}
           </CardTitle>
           <CardDescription>
             {/*
@@ -139,11 +141,19 @@ export default function LedgerJournal() {
                         amount: formatCurrency(report?.difference ?? 0),
                       })
                     : null,
-                  unbalanced > 0 ? t(': {count} bút toán ghi thiếu dòng', { count: unbalanced }) : null,
-                  missingEntry > 0
-                    ? t(': {count} khoản đã thu tiền nhưng chưa ghi vào sổ', { count: missingEntry })
+                  unbalanced > 0
+                    ? t(': {count} bút toán ghi thiếu dòng', {
+                        count: unbalanced,
+                      })
                     : null,
-                  t('. Xem chi tiết ở khung bên dưới rồi mở đúng bút toán trong nhật ký để xử lý.'),
+                  missingEntry > 0
+                    ? t(': {count} khoản đã thu tiền nhưng chưa ghi vào sổ', {
+                        count: missingEntry,
+                      })
+                    : null,
+                  t(
+                    '. Xem chi tiết ở khung bên dưới rồi mở đúng bút toán trong nhật ký để xử lý.',
+                  ),
                 ]
                   .filter(Boolean)
                   .join('')}
@@ -152,19 +162,25 @@ export default function LedgerJournal() {
         <CardContent className="grid gap-3">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-lg border p-3">
-              <div className="text-xs uppercase text-muted-foreground">{t("Tổng Nợ (Debit)")}</div>
+              <div className="text-xs uppercase text-muted-foreground">
+                {t('Tổng Nợ (Debit)')}
+              </div>
               <div className="text-xl font-semibold">
                 {formatCurrency(report?.totalDebit ?? 0)}
               </div>
             </div>
             <div className="rounded-lg border p-3">
-              <div className="text-xs uppercase text-muted-foreground">{t("Tổng Có (Credit)")}</div>
+              <div className="text-xs uppercase text-muted-foreground">
+                {t('Tổng Có (Credit)')}
+              </div>
               <div className="text-xl font-semibold">
                 {formatCurrency(report?.totalCredit ?? 0)}
               </div>
             </div>
             <div className="rounded-lg border p-3">
-              <div className="text-xs uppercase text-muted-foreground">{t("Chênh lệch")}</div>
+              <div className="text-xs uppercase text-muted-foreground">
+                {t('Chênh lệch')}
+              </div>
               <div
                 className={
                   (report?.difference ?? 0) === 0
@@ -176,7 +192,9 @@ export default function LedgerJournal() {
               </div>
             </div>
             <div className="rounded-lg border p-3">
-              <div className="text-xs uppercase text-muted-foreground">{t("Bút toán")}</div>
+              <div className="text-xs uppercase text-muted-foreground">
+                {t('Bút toán')}
+              </div>
               <div className="text-xl font-semibold">
                 {report?.postedEntries ?? 0}
                 <span className="text-sm font-normal text-muted-foreground">
@@ -195,7 +213,8 @@ export default function LedgerJournal() {
               <ul className="mt-1 list-inside list-disc text-muted-foreground">
                 {report.unbalancedEntries > 0 ? (
                   <li>
-                    <b>{report.unbalancedEntries}</b> bút toán lệch (Σ Nợ ≠ Σ Có hoặc &lt; 2 dòng)
+                    <b>{report.unbalancedEntries}</b> bút toán lệch (Σ Nợ ≠ Σ Có
+                    hoặc &lt; 2 dòng)
                   </li>
                 ) : null}
                 {report.staleDrafts > 0 ? (
@@ -205,7 +224,8 @@ export default function LedgerJournal() {
                 ) : null}
                 {report.paidPaymentsWithoutEntry > 0 ? (
                   <li>
-                    <b>{report.paidPaymentsWithoutEntry}</b> payment đã SUCCESS nhưng chưa có bút toán
+                    <b>{report.paidPaymentsWithoutEntry}</b> payment đã SUCCESS
+                    nhưng chưa có bút toán
                   </li>
                 ) : null}
               </ul>
@@ -217,7 +237,9 @@ export default function LedgerJournal() {
                     <span className="text-xs font-semibold uppercase text-muted-foreground">
                       {t('Tiền đã thu nhưng sổ chưa ghi')}
                     </span>
-                    <Badge variant="secondary">{(report.unpostedPayments ?? []).length}</Badge>
+                    <Badge variant="secondary">
+                      {(report.unpostedPayments ?? []).length}
+                    </Badge>
                   </div>
                   <Table>
                     <TableHeader>
@@ -225,7 +247,9 @@ export default function LedgerJournal() {
                         <TableHead className="w-16">#</TableHead>
                         <TableHead className="w-40">{t('Lúc thu')}</TableHead>
                         <TableHead className="w-28">{t('Hình thức')}</TableHead>
-                        <TableHead className="w-28 text-right">{t('Số tiền')}</TableHead>
+                        <TableHead className="w-28 text-right">
+                          {t('Số tiền')}
+                        </TableHead>
                         <TableHead className="w-24">{t('Đơn')}</TableHead>
                         <TableHead className="w-16" />
                       </TableRow>
@@ -233,14 +257,22 @@ export default function LedgerJournal() {
                     <TableBody>
                       {(report.unpostedPayments ?? []).map((row) => (
                         <TableRow key={row.id}>
-                          <TableCell className="tabular-nums text-muted-foreground">{row.id}</TableCell>
-                          <TableCell className="tabular-nums">{formatTime(row.paidAt)}</TableCell>
+                          <TableCell className="tabular-nums text-muted-foreground">
+                            {row.id}
+                          </TableCell>
+                          <TableCell className="tabular-nums">
+                            {formatTime(row.paidAt)}
+                          </TableCell>
                           <TableCell>{row.method ?? '—'}</TableCell>
                           <TableCell className="text-right font-medium tabular-nums">
                             {formatCurrency(row.amount)}
                           </TableCell>
                           <TableCell>
-                            {row.orderId ? `#${row.orderId}` : <span className="text-muted-foreground">—</span>}
+                            {row.orderId ? (
+                              `#${row.orderId}`
+                            ) : (
+                              <span className="text-muted-foreground">—</span>
+                            )}
                           </TableCell>
                           <TableCell>
                             {row.orderId ? (
@@ -276,7 +308,9 @@ export default function LedgerJournal() {
             </Button>
             {report?.checkedAt ? <>lúc {formatTime(report.checkedAt)}</> : null}
             {report && report.draftEntries > 0 ? (
-              <span className="text-amber-600">{report.draftEntries} bút toán DRAFT</span>
+              <span className="text-amber-600">
+                {report.draftEntries} bút toán DRAFT
+              </span>
             ) : null}
           </div>
         </CardContent>
@@ -284,10 +318,10 @@ export default function LedgerJournal() {
 
       <Card>
         <CardHeader>
-          <CardTitle>{t("Nhật ký bút toán (audit)")}</CardTitle>
+          <CardTitle>{t('Nhật ký bút toán (audit)')}</CardTitle>
           <CardDescription>
-            Bấm vào dòng để xem các dòng Nợ/Có của bút toán. Sổ cái là append-only: sai thì ghi
-            bút toán đảo, không sửa/xoá.
+            Bấm vào dòng để xem các dòng Nợ/Có của bút toán. Sổ cái là
+            append-only: sai thì ghi bút toán đảo, không sửa/xoá.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-3">
@@ -316,7 +350,7 @@ export default function LedgerJournal() {
               </div>
             </div>
             <div className="grid gap-1">
-              <Label htmlFor="refType">{t("Loại nghiệp vụ")}</Label>
+              <Label htmlFor="refType">{t('Loại nghiệp vụ')}</Label>
               <select
                 id="refType"
                 className="h-10 rounded-md border border-input bg-background px-2 text-sm"
@@ -326,7 +360,7 @@ export default function LedgerJournal() {
                   setPage(1);
                 }}
               >
-                <option value="">{t("Tất cả")}</option>
+                <option value="">{t('Tất cả')}</option>
                 {REF_TYPES.map((value) => (
                   <option key={value} value={value}>
                     {LEDGER_REF_TYPE_LABEL[value]}
@@ -335,7 +369,7 @@ export default function LedgerJournal() {
               </select>
             </div>
             <div className="grid gap-1">
-              <Label htmlFor="account">{t("Tài khoản (mã)")}</Label>
+              <Label htmlFor="account">{t('Tài khoản (mã)')}</Label>
               <Input
                 id="account"
                 placeholder="CASH, TAX_PAYABLE…"
@@ -348,7 +382,7 @@ export default function LedgerJournal() {
               />
             </div>
             <div className="grid min-w-[12rem] flex-1 gap-1">
-              <Label htmlFor="search">{t("Tìm")}</Label>
+              <Label htmlFor="search">{t('Tìm')}</Label>
               <Input
                 id="search"
                 placeholder="memo / eventKey / refId"
@@ -366,7 +400,8 @@ export default function LedgerJournal() {
 
           <div className="text-sm text-muted-foreground">
             {entries.data?.payload?.totalItems ?? 0} bút toán khớp lọc · tổng Nợ{' '}
-            {formatCurrency(totals?.debit ?? 0)} · tổng Có {formatCurrency(totals?.credit ?? 0)}
+            {formatCurrency(totals?.debit ?? 0)} · tổng Có{' '}
+            {formatCurrency(totals?.credit ?? 0)}
             {(totals?.difference ?? 0) !== 0 ? (
               <span className="text-destructive">
                 {' '}
@@ -379,13 +414,13 @@ export default function LedgerJournal() {
             <TableHeader>
               <TableRow>
                 <TableHead className="w-8" />
-                <TableHead>{t("Bút toán")}</TableHead>
-                <TableHead>{t("Ngày")}</TableHead>
-                <TableHead>{t("Nghiệp vụ")}</TableHead>
-                <TableHead>{t("Ghi chú")}</TableHead>
-                <TableHead className="text-right">{t("Nợ")}</TableHead>
-                <TableHead className="text-right">{t("Có")}</TableHead>
-                <TableHead>{t("Cân")}</TableHead>
+                <TableHead>{t('Bút toán')}</TableHead>
+                <TableHead>{t('Ngày')}</TableHead>
+                <TableHead>{t('Nghiệp vụ')}</TableHead>
+                <TableHead>{t('Ghi chú')}</TableHead>
+                <TableHead className="text-right">{t('Nợ')}</TableHead>
+                <TableHead className="text-right">{t('Có')}</TableHead>
+                <TableHead>{t('Cân')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -393,7 +428,10 @@ export default function LedgerJournal() {
                 <SkeletonRows columns={8} label={t('Đang tải nhật ký…')} />
               ) : rows.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={8} className="text-sm text-muted-foreground">
+                  <TableCell
+                    colSpan={8}
+                    className="text-sm text-muted-foreground"
+                  >
                     <T>Không có bút toán nào khớp bộ lọc</T>
                   </TableCell>
                 </TableRow>
@@ -414,7 +452,9 @@ export default function LedgerJournal() {
                             <ChevronRight className="h-4 w-4" />
                           )}
                         </TableCell>
-                        <TableCell className="font-mono text-xs">#{entry.id}</TableCell>
+                        <TableCell className="font-mono text-xs">
+                          #{entry.id}
+                        </TableCell>
                         <TableCell>{formatTime(entry.occurredAt)}</TableCell>
                         <TableCell>
                           {LEDGER_REF_TYPE_LABEL[entry.refType]}{' '}
@@ -456,11 +496,15 @@ export default function LedgerJournal() {
                             <Table>
                               <TableHeader>
                                 <TableRow>
-                                  <TableHead>{t("Tài khoản")}</TableHead>
-                                  <TableHead>{t("Diễn giải")}</TableHead>
-                                  <TableHead className="text-right">{t("Nợ")}</TableHead>
-                                  <TableHead className="text-right">{t("Có")}</TableHead>
-                                  <TableHead>{t("Tham chiếu")}</TableHead>
+                                  <TableHead>{t('Tài khoản')}</TableHead>
+                                  <TableHead>{t('Diễn giải')}</TableHead>
+                                  <TableHead className="text-right">
+                                    {t('Nợ')}
+                                  </TableHead>
+                                  <TableHead className="text-right">
+                                    {t('Có')}
+                                  </TableHead>
+                                  <TableHead>{t('Tham chiếu')}</TableHead>
                                 </TableRow>
                               </TableHeader>
                               <TableBody>
@@ -481,15 +525,22 @@ export default function LedgerJournal() {
                                         : ''}
                                     </TableCell>
                                     <TableCell className="text-xs text-muted-foreground">
-                                      {line.orderId ? `đơn #${line.orderId} ` : ''}
-                                      {line.paymentId ? `thanh toán #${line.paymentId}` : ''}
+                                      {line.orderId
+                                        ? `đơn #${line.orderId} `
+                                        : ''}
+                                      {line.paymentId
+                                        ? `thanh toán #${line.paymentId}`
+                                        : ''}
                                     </TableCell>
                                   </TableRow>
                                 ))}
                               </TableBody>
                             </Table>
                             <div className="mt-2 text-xs text-muted-foreground">
-                              eventKey: <span className="font-mono">{entry.idempotencyKey}</span>
+                              eventKey:{' '}
+                              <span className="font-mono">
+                                {entry.idempotencyKey}
+                              </span>
                             </div>
                           </TableCell>
                         </TableRow>

@@ -1,5 +1,11 @@
 import { Suspense } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import CategoryTable from '@/app/manage/categories/category-table';
 import { T } from '@/components/t';
 

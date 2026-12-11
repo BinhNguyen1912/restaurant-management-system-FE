@@ -172,11 +172,11 @@ export default function GuestsDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline">{t("Chọn khách")}</Button>
+        <Button variant="outline">{t('Chọn khách')}</Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[700px] max-h-full overflow-auto">
         <DialogHeader>
-          <DialogTitle>{t("Chọn khách hàng")}</DialogTitle>
+          <DialogTitle>{t('Chọn khách hàng')}</DialogTitle>
         </DialogHeader>
 
         <div className="w-full">
@@ -199,7 +199,7 @@ export default function GuestsDialog({
           {/* Table Filters */}
           <div className="flex items-center py-4 gap-2">
             <Input
-              placeholder={t("Tên hoặc ID")}
+              placeholder={t('Tên hoặc ID')}
               value={
                 (table.getColumn('name')?.getFilterValue() as string) ?? ''
               }
@@ -209,7 +209,7 @@ export default function GuestsDialog({
               className="w-[170px]"
             />
             <Input
-              placeholder={t("Tên bàn")}
+              placeholder={t('Tên bàn')}
               value={
                 (table.getColumn('tableNode')?.getFilterValue() as string) ?? ''
               }
@@ -242,7 +242,11 @@ export default function GuestsDialog({
               </TableHeader>
               <TableBody>
                 {isLoading ? (
-                  <SkeletonRows columns={columns.length} rows={4} label='Đang tải danh sách khách…' />
+                  <SkeletonRows
+                    columns={columns.length}
+                    rows={4}
+                    label="Đang tải danh sách khách…"
+                  />
                 ) : table.getRowModel().rows?.length ? (
                   table.getRowModel().rows.map((row) => (
                     <TableRow

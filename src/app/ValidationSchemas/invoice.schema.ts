@@ -59,7 +59,11 @@ export const invoiceSchema = z.object({
 
 export const issueInvoiceBodySchema = z.object({
   orderId: z.number(),
-  customerName: z.string().trim().min(1, 'Tên khách không được để trống').max(255),
+  customerName: z
+    .string()
+    .trim()
+    .min(1, 'Tên khách không được để trống')
+    .max(255),
   /** tuỳ chọn: khách vãng lai không có SĐT vẫn in được phiếu */
   customerPhone: z.string().trim().max(32).optional(),
   note: z.string().trim().max(255).optional(),
@@ -70,7 +74,9 @@ export const voidOrderItemBodySchema = z.object({
 });
 
 export type InvoiceType = z.infer<typeof invoiceSchema>;
-export type InvoiceBranchSnapshotType = z.infer<typeof invoiceBranchSnapshotSchema>;
+export type InvoiceBranchSnapshotType = z.infer<
+  typeof invoiceBranchSnapshotSchema
+>;
 export type InvoiceLineSnapshotType = z.infer<typeof invoiceLineSnapshotSchema>;
 export type IssueInvoiceBodyType = z.infer<typeof issueInvoiceBodySchema>;
 export type VoidOrderItemBodyType = z.infer<typeof voidOrderItemBodySchema>;

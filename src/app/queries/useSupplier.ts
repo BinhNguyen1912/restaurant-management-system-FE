@@ -25,7 +25,8 @@ export const useGetSuppliers = (query: SupplierListQueryType = {}) =>
 export const useCreateSupplier = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (body: CreateSupplierBodyType) => supplierApiRequest.create(body),
+    mutationFn: (body: CreateSupplierBodyType) =>
+      supplierApiRequest.create(body),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: KEY }),
   });
 };
@@ -33,7 +34,8 @@ export const useCreateSupplier = () => {
 export const useUpdateSupplier = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, body }: { id: number; body: UpdateSupplierBodyType }) => supplierApiRequest.update(id, body),
+    mutationFn: ({ id, body }: { id: number; body: UpdateSupplierBodyType }) =>
+      supplierApiRequest.update(id, body),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: KEY }),
   });
 };

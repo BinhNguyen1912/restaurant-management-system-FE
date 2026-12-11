@@ -12,8 +12,9 @@ export default function CustomersPage() {
         </h1>
         <p className="text-sm text-muted-foreground">
           <T>
-            Hồ sơ khách nhận diện bằng số điện thoại: số đơn, tổng chi, lần cuối tới và điểm thưởng. Một khách
-            là một hồ sơ trên mọi chi nhánh, nên khách quay lại chi nhánh khác vẫn được nhận ra.
+            Hồ sơ khách nhận diện bằng số điện thoại: số đơn, tổng chi, lần cuối
+            tới và điểm thưởng. Một khách là một hồ sơ trên mọi chi nhánh, nên
+            khách quay lại chi nhánh khác vẫn được nhận ra.
           </T>
         </p>
       </div>

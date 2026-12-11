@@ -51,7 +51,8 @@ const useInvalidate = () => {
 export const useCreatePurchaseOrder = () => {
   const invalidate = useInvalidate();
   return useMutation({
-    mutationFn: (body: CreatePurchaseOrderBodyType) => purchaseOrderApiRequest.create(body),
+    mutationFn: (body: CreatePurchaseOrderBodyType) =>
+      purchaseOrderApiRequest.create(body),
     onSuccess: invalidate,
   });
 };
@@ -59,8 +60,13 @@ export const useCreatePurchaseOrder = () => {
 export const useUpdatePurchaseOrder = () => {
   const invalidate = useInvalidate();
   return useMutation({
-    mutationFn: ({ id, body }: { id: number; body: UpdatePurchaseOrderBodyType }) =>
-      purchaseOrderApiRequest.update(id, body),
+    mutationFn: ({
+      id,
+      body,
+    }: {
+      id: number;
+      body: UpdatePurchaseOrderBodyType;
+    }) => purchaseOrderApiRequest.update(id, body),
     onSuccess: invalidate,
   });
 };
@@ -76,8 +82,13 @@ export const useConfirmPurchaseOrder = () => {
 export const useReceivePurchaseOrder = () => {
   const invalidate = useInvalidate();
   return useMutation({
-    mutationFn: ({ id, body }: { id: number; body: ReceivePurchaseOrderBodyType }) =>
-      purchaseOrderApiRequest.receive(id, body),
+    mutationFn: ({
+      id,
+      body,
+    }: {
+      id: number;
+      body: ReceivePurchaseOrderBodyType;
+    }) => purchaseOrderApiRequest.receive(id, body),
     onSuccess: invalidate,
   });
 };
@@ -85,7 +96,8 @@ export const useReceivePurchaseOrder = () => {
 export const useCancelPurchaseOrder = () => {
   const invalidate = useInvalidate();
   return useMutation({
-    mutationFn: ({ id, reason }: { id: number; reason?: string }) => purchaseOrderApiRequest.cancel(id, reason),
+    mutationFn: ({ id, reason }: { id: number; reason?: string }) =>
+      purchaseOrderApiRequest.cancel(id, reason),
     onSuccess: invalidate,
   });
 };
@@ -93,7 +105,8 @@ export const useCancelPurchaseOrder = () => {
 export const useClosePurchaseOrder = () => {
   const invalidate = useInvalidate();
   return useMutation({
-    mutationFn: ({ id, reason }: { id: number; reason: string }) => purchaseOrderApiRequest.close(id, reason),
+    mutationFn: ({ id, reason }: { id: number; reason: string }) =>
+      purchaseOrderApiRequest.close(id, reason),
     onSuccess: invalidate,
   });
 };

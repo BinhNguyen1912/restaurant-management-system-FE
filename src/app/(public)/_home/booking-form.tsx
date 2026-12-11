@@ -64,7 +64,15 @@ export default function BookingForm() {
     useState<PublicReservationResult | null>(null);
 
   const branches = usePublicBranches();
-  const branchList = branches.data?.payload?.data ?? [];
+  /*
+   * `useMemo` chứ không `?? []` trực tiếp: mảng rỗng mới ở mỗi lần render làm `useEffect`/`useMemo`
+   * bên dưới thấy dependency "đổi" liên tục, nên chúng chạy lại mọi render và (ở effect chọn chi
+   * nhánh) gọi `setBranchId` trong vòng lặp.
+   */
+  const branchList = useMemo(
+    () => branches.data?.payload?.data ?? [],
+    [branches.data],
+  );
 
   // Chọn chi nhánh đầu tiên một lần, để khách không phải bấm nếu quán chỉ có một cơ sở.
   useEffect(() => {
@@ -73,7 +81,10 @@ export default function BookingForm() {
   }, [branchId, branchList]);
 
   const availability = usePublicAvailability({ branchId, date, guestCount });
-  const slots = availability.data?.payload?.data ?? [];
+  const slots = useMemo(
+    () => availability.data?.payload?.data ?? [],
+    [availability.data],
+  );
 
   // Đổi ngày/chi nhánh/số khách thì khung giờ cũ không còn ý nghĩa — giữ lại là đặt nhầm giờ của
   // một ngày khác.

@@ -129,7 +129,7 @@ export default function Toolbar({
       <Dialog open={openConfirm} onOpenChange={setOpenConfirm}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{t("Xác nhận xóa tất cả bàn")}</DialogTitle>
+            <DialogTitle>{t('Xác nhận xóa tất cả bàn')}</DialogTitle>
             <DialogDescription>
               Bạn có chắc chắn muốn xóa tất cả bàn trong khu vực này? Hành động
               này không thể hoàn tác.

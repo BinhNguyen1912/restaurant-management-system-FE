@@ -17,7 +17,10 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { useCreateRole, useGetRoleListQuery } from '@/app/queries/useRole';
-import { rolePermissionApiRequest, RolePermissionItem } from '@/apiRequest/role';
+import {
+  rolePermissionApiRequest,
+  RolePermissionItem,
+} from '@/apiRequest/role';
 import { useI18n } from '@/i18n/locale-provider';
 import { getApiErrorMessage } from '@/lib/api-error';
 
@@ -28,7 +31,11 @@ import { getApiErrorMessage } from '@/lib/api-error';
  * vào sẽ thấy menu nhưng mọi request 403. Vì vậy có thêm "sao chép quyền từ vai trò khác" —
  * thực chất là đọc ma trận của vai trò mẫu rồi ghi đè sang vai trò mới (đúng API sẵn có).
  */
-export default function CreateRoleDialog({ onCreated }: { onCreated?: (roleId: number) => void }) {
+export default function CreateRoleDialog({
+  onCreated,
+}: {
+  onCreated?: (roleId: number) => void;
+}) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
@@ -76,7 +83,12 @@ export default function CreateRoleDialog({ onCreated }: { onCreated?: (roleId: n
           }),
         );
       } else {
-        toast.info(t('Đã tạo vai trò {role} — chưa có quyền nào, hãy tick ở bảng bên dưới', { role: normalised }));
+        toast.info(
+          t(
+            'Đã tạo vai trò {role} — chưa có quyền nào, hãy tick ở bảng bên dưới',
+            { role: normalised },
+          ),
+        );
       }
 
       setOpen(false);
@@ -135,9 +147,15 @@ export default function CreateRoleDialog({ onCreated }: { onCreated?: (roleId: n
               id="role-copy"
               className="h-9 w-full rounded-md border bg-background px-2 text-sm"
               value={copyFrom}
-              onChange={(event) => setCopyFrom(event.target.value ? Number(event.target.value) : '')}
+              onChange={(event) =>
+                setCopyFrom(
+                  event.target.value ? Number(event.target.value) : '',
+                )
+              }
             >
-              <option value="">{t('Không sao chép (bắt đầu với 0 quyền)')}</option>
+              <option value="">
+                {t('Không sao chép (bắt đầu với 0 quyền)')}
+              </option>
               {roles.map((role: any) => (
                 <option key={role.id} value={role.id}>
                   {role.name}

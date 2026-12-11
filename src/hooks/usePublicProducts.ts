@@ -26,7 +26,9 @@ const load = (locale: string): Promise<PublicProduct[]> => {
   const request = productsApiRequest
     .getListProduct()
     .then((res) => {
-      const active = (res.payload?.data ?? []).filter((item) => item.status === 'ACTIVE');
+      const active = (res.payload?.data ?? []).filter(
+        (item) => item.status === 'ACTIVE',
+      );
       cache.set(locale, active);
       return active;
     })

@@ -1,8 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import {
-  orderSplitApiRequest,
-} from '@/apiRequest/orderSplit';
+import { orderSplitApiRequest } from '@/apiRequest/orderSplit';
 import { CreateOrderSplitBody } from '@/app/ValidationSchemas/order-split.schema';
 
 const QUERY_KEY = ['order-split'];
@@ -14,7 +12,9 @@ const QUERY_KEY = ['order-split'];
  * unmount, thu ngân mất danh sách phần ngay giữa lúc thu. Bảng đơn chỉ cần làm mới khi trạng thái
  * đơn thật sự đổi — tức lúc thu xong phần cuối (xem `usePaySplitPartMutation`).
  */
-const refreshMoneyReports = (queryClient: ReturnType<typeof useQueryClient>) => {
+const refreshMoneyReports = (
+  queryClient: ReturnType<typeof useQueryClient>,
+) => {
   for (const queryKey of [
     QUERY_KEY,
     ['cash-shifts'],
@@ -41,7 +41,8 @@ export const useOpenOrderSplit = (guestId?: number) =>
 export const useCreateOrderSplitMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (body: CreateOrderSplitBody) => orderSplitApiRequest.create(body),
+    mutationFn: (body: CreateOrderSplitBody) =>
+      orderSplitApiRequest.create(body),
     onSuccess: () => refreshMoneyReports(queryClient),
   });
 };
@@ -49,8 +50,15 @@ export const useCreateOrderSplitMutation = () => {
 export const usePaySplitPartMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, partIndex, note }: { id: number; partIndex: number; note?: string }) =>
-      orderSplitApiRequest.payPart(id, partIndex, note),
+    mutationFn: ({
+      id,
+      partIndex,
+      note,
+    }: {
+      id: number;
+      partIndex: number;
+      note?: string;
+    }) => orderSplitApiRequest.payPart(id, partIndex, note),
     onSuccess: (response) => {
       refreshMoneyReports(queryClient);
       // Thu phần cuối thì các đơn chuyển PAID ⇒ lúc này mới làm mới bảng đơn

@@ -110,7 +110,7 @@ function Register() {
             <form
               onSubmit={registerForm.handleSubmit(onSubmit, (error) => {
                 console.warn(error);
-                toast.error(t("Đăng nhập thất bại"));
+                toast.error(t('Đăng nhập thất bại'));
               })}
               className="space-y-2 w-[400px] "
               noValidate
@@ -134,7 +134,7 @@ function Register() {
                   name="password"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("Mật khẩu")}</FormLabel>
+                      <FormLabel>{t('Mật khẩu')}</FormLabel>
                       <FormControl>
                         <Input {...field} type="password" />
                       </FormControl>
@@ -147,7 +147,7 @@ function Register() {
                   name="confirmPassword"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("Xác nhận mật khẩu")}</FormLabel>
+                      <FormLabel>{t('Xác nhận mật khẩu')}</FormLabel>
                       <FormControl>
                         <Input {...field} type="password" />
                       </FormControl>
@@ -161,7 +161,7 @@ function Register() {
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("Họ tên")}</FormLabel>
+                      <FormLabel>{t('Họ tên')}</FormLabel>
                       <FormControl>
                         <Input {...field} />
                       </FormControl>
@@ -175,7 +175,7 @@ function Register() {
                   name="code"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("Nhập mã code")}</FormLabel>
+                      <FormLabel>{t('Nhập mã code')}</FormLabel>
                       <FormControl>
                         <Input {...field} className="w-full" type="text" />
                       </FormControl>
@@ -205,7 +205,7 @@ function Register() {
             <div>
               <OTPDialog />
             </div>
-            <Button variant="link">{t("Đăng nhập với Google")}</Button>
+            <Button variant="link">{t('Đăng nhập với Google')}</Button>
           </div>
         </div>
       </div>

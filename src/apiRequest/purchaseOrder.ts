@@ -100,7 +100,12 @@ export type PurchaseOrderListQueryType = {
   limit?: number;
 };
 
-export type IngredientOptionType = { id: number; name: string; unitId: string; stock: number };
+export type IngredientOptionType = {
+  id: number;
+  name: string;
+  unitId: string;
+  stock: number;
+};
 
 const prefix = '/purchase-orders';
 
@@ -110,7 +115,9 @@ const unwrap = <T>(response: { payload: T | null }): T => {
 };
 
 /** bóc thẳng  của phản hồi một-thực-thể (chi tiết, tạo, sửa, nhận, huỷ, đóng) */
-const unwrapData = <T>(response: { payload: { message: string; data: T } | null }): T => {
+const unwrapData = <T>(response: {
+  payload: { message: string; data: T } | null;
+}): T => {
   if (response.payload === null) throw new Error('Error.EmptyPayload');
   return response.payload.data;
 };
@@ -125,32 +132,72 @@ export const purchaseOrderApiRequest = {
     if (query.limit) params.set('limit', String(query.limit));
     const suffix = params.toString() ? `?${params.toString()}` : '';
     return unwrap(
-      await http.get<{ message: string; data: PurchaseOrderType[]; total: number; page: number; limit: number }>(
-        `${prefix}${suffix}`,
-      ),
+      await http.get<{
+        message: string;
+        data: PurchaseOrderType[];
+        total: number;
+        page: number;
+        limit: number;
+      }>(`${prefix}${suffix}`),
     );
   },
   detail: async (id: number) =>
-    unwrapData(await http.get<{ message: string; data: PurchaseOrderType }>(`${prefix}/${id}`)),
+    unwrapData(
+      await http.get<{ message: string; data: PurchaseOrderType }>(
+        `${prefix}/${id}`,
+      ),
+    ),
   create: async (body: CreatePurchaseOrderBodyType) =>
-    unwrapData(await http.post<{ message: string; data: PurchaseOrderType }>(prefix, body)),
+    unwrapData(
+      await http.post<{ message: string; data: PurchaseOrderType }>(
+        prefix,
+        body,
+      ),
+    ),
   update: async (id: number, body: UpdatePurchaseOrderBodyType) =>
-    unwrapData(await http.put<{ message: string; data: PurchaseOrderType }>(`${prefix}/${id}`, body)),
+    unwrapData(
+      await http.put<{ message: string; data: PurchaseOrderType }>(
+        `${prefix}/${id}`,
+        body,
+      ),
+    ),
   confirm: async (id: number) =>
-    unwrapData(await http.post<{ message: string; data: PurchaseOrderType }>(`${prefix}/${id}/confirm`, {})),
+    unwrapData(
+      await http.post<{ message: string; data: PurchaseOrderType }>(
+        `${prefix}/${id}/confirm`,
+        {},
+      ),
+    ),
   receive: async (id: number, body: ReceivePurchaseOrderBodyType) =>
-    unwrapData(await http.post<{ message: string; data: PurchaseOrderType }>(`${prefix}/${id}/receipts`, body)),
+    unwrapData(
+      await http.post<{ message: string; data: PurchaseOrderType }>(
+        `${prefix}/${id}/receipts`,
+        body,
+      ),
+    ),
   cancel: async (id: number, reason?: string) =>
-    unwrapData(await http.post<{ message: string; data: PurchaseOrderType }>(`${prefix}/${id}/cancel`, { reason })),
+    unwrapData(
+      await http.post<{ message: string; data: PurchaseOrderType }>(
+        `${prefix}/${id}/cancel`,
+        { reason },
+      ),
+    ),
   close: async (id: number, reason: string) =>
-    unwrapData(await http.post<{ message: string; data: PurchaseOrderType }>(`${prefix}/${id}/close`, { reason })),
+    unwrapData(
+      await http.post<{ message: string; data: PurchaseOrderType }>(
+        `${prefix}/${id}/close`,
+        { reason },
+      ),
+    ),
   /**
    * Nguyên liệu cho ô chọn dòng hàng. `limit=500`: mặc định BE là 10, và một danh mục 31 nguyên liệu
    * mà ô chọn chỉ có 10 dòng thì người dùng tưởng quán thiếu nguyên liệu (đúng lỗi đã gặp ở vé #06).
    */
   ingredientOptions: async () =>
     unwrap(
-      await http.get<{ data: IngredientOptionType[] }>('/ingredients?limit=500'),
+      await http.get<{ data: IngredientOptionType[] }>(
+        '/ingredients?limit=500',
+      ),
     ),
 };
 

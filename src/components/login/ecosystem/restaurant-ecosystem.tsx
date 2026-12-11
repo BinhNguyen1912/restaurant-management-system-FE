@@ -1,20 +1,20 @@
-'use client'
+'use client';
 
-import { useMemo, useRef, useState } from 'react'
-import { House } from 'lucide-react'
+import { useMemo, useRef, useState } from 'react';
+import { House } from 'lucide-react';
 
-import { T } from '@/components/t'
+import { T } from '@/components/t';
 import {
   ECOSYSTEM_MODULES,
   ECOSYSTEM_RING_RADIUS_PERCENT,
   WORKFLOW,
   WORKFLOW_SPIN_MS,
   type EcosystemModuleKey,
-} from '@/components/login/ecosystem/ecosystem-config'
-import { EcosystemConnections } from '@/components/login/ecosystem/ecosystem-connections'
-import { useEcosystemWorkflow } from '@/components/login/ecosystem/use-ecosystem-workflow'
-import { useParallax } from '@/components/login/ecosystem/use-parallax'
-import '@/components/login/ecosystem/ecosystem-motion.css'
+} from '@/components/login/ecosystem/ecosystem-config';
+import { EcosystemConnections } from '@/components/login/ecosystem/ecosystem-connections';
+import { useEcosystemWorkflow } from '@/components/login/ecosystem/use-ecosystem-workflow';
+import { useParallax } from '@/components/login/ecosystem/use-parallax';
+import '@/components/login/ecosystem/ecosystem-motion.css';
 
 /**
  * Banner chú thích của nghiệp vụ đang sáng.
@@ -31,29 +31,29 @@ function WorkflowBanner({
   rotation,
   transitionMs = 0,
 }: {
-  module: (typeof ECOSYSTEM_MODULES)[number]
-  rotation: number
-  transitionMs?: number
+  module: (typeof ECOSYSTEM_MODULES)[number];
+  rotation: number;
+  transitionMs?: number;
 }) {
-  const { Icon } = module
-  const rad = ((module.angleDeg + rotation) * Math.PI) / 180
-  const cx = 50 + ECOSYSTEM_RING_RADIUS_PERCENT * Math.cos(rad)
-  const cy = 50 + ECOSYSTEM_RING_RADIUS_PERCENT * Math.sin(rad)
+  const { Icon } = module;
+  const rad = ((module.angleDeg + rotation) * Math.PI) / 180;
+  const cx = 50 + ECOSYSTEM_RING_RADIUS_PERCENT * Math.cos(rad);
+  const cy = 50 + ECOSYSTEM_RING_RADIUS_PERCENT * Math.sin(rad);
 
   // A wider ring leaves less vertical room: keep descriptions on fewer lines.
-  const width = 'clamp(180px, 18vw, 260px)'
-  const clampPx = width
-  const left = `clamp(calc(${clampPx} / 2), ${cx}%, calc(100% - ${clampPx} / 2))`
+  const width = 'clamp(180px, 18vw, 260px)';
+  const clampPx = width;
+  const left = `clamp(calc(${clampPx} / 2), ${cx}%, calc(100% - ${clampPx} / 2))`;
 
   /**
    * Icon ở nửa trên đặt banner phía trên (ra ngoài vòng), nửa dưới đặt phía dưới.
    * `offset` = nửa icon + khe, để banner bắt đầu ngoài mép icon chứ không đè lên nó.
    */
-  const above = Math.sin(rad) < 0
-  const offset = 46
+  const above = Math.sin(rad) < 0;
+  const offset = 46;
   const vertical = above
     ? { bottom: `calc(${100 - cy}% + ${offset}px)` }
-    : { top: `calc(${cy}% + ${offset}px)` }
+    : { top: `calc(${cy}% + ${offset}px)` };
 
   /**
    * Banner phải ĐI CÙNG icon trong pha quay, không nhảy trước tới đích.
@@ -62,16 +62,25 @@ function WorkflowBanner({
    * vị trí tức thì thì chú thích đứng ở đích trong khi icon còn đang trên đường — đúng kiểu "lệch nhau".
    * Vì vậy nó chuyển vị bằng đúng quãng thời gian và cùng đường cong với vành.
    */
-  const motion = transitionMs > 0
-    ? { transition: `left ${transitionMs}ms cubic-bezier(0.33, 0, 0.2, 1), top ${transitionMs}ms cubic-bezier(0.33, 0, 0.2, 1), bottom ${transitionMs}ms cubic-bezier(0.33, 0, 0.2, 1)` }
-    : undefined
+  const motion =
+    transitionMs > 0
+      ? {
+          transition: `left ${transitionMs}ms cubic-bezier(0.33, 0, 0.2, 1), top ${transitionMs}ms cubic-bezier(0.33, 0, 0.2, 1), bottom ${transitionMs}ms cubic-bezier(0.33, 0, 0.2, 1)`,
+        }
+      : undefined;
 
   return (
     <span
       data-testid="login-workflow-banner"
       data-module-key={module.key}
       className="eco-banner pointer-events-none absolute z-50 rounded-xl border border-[#e5e5e5]/35 bg-[#171717]/95 px-3 py-2 text-left leading-snug text-[#e5e5e5] shadow-[0_14px_32px_rgba(0,0,0,0.7)] backdrop-blur-md text-[clamp(10.5px,1.05vw,13px)]"
-      style={{ width, left, marginLeft: `calc(${width} / -2)`, ...vertical, ...motion }}
+      style={{
+        width,
+        left,
+        marginLeft: `calc(${width} / -2)`,
+        ...vertical,
+        ...motion,
+      }}
       role="status"
       aria-live="polite"
     >
@@ -80,11 +89,13 @@ function WorkflowBanner({
           className="h-[clamp(12px,1.15vw,15px)] w-[clamp(12px,1.15vw,15px)] shrink-0 stroke-[2.1] text-[#fafafa]"
           aria-hidden
         />
-        <span className="font-bold tracking-wide text-[#fafafa]">{module.label}</span>
+        <span className="font-bold tracking-wide text-[#fafafa]">
+          {module.label}
+        </span>
       </span>
       <span className="block text-[#d4d4d4]">{module.description}</span>
     </span>
-  )
+  );
 }
 
 /**
@@ -96,7 +107,7 @@ function CenterHubGlyph() {
       className="h-[clamp(30px,4.4vw,48px)] w-[clamp(30px,4.4vw,48px)] stroke-[1.85] text-[#fafafa]"
       aria-hidden
     />
-  )
+  );
 }
 
 /**
@@ -113,17 +124,19 @@ function CenterHubGlyph() {
  * icon ở đỉnh sẽ nằm nghiêng đúng bằng góc quay của vành.
  */
 export function RestaurantEcosystem({ className }: { className?: string }) {
-  const [hovered, setHovered] = useState<EcosystemModuleKey | null>(null)
-  const [pausedRotation, setPausedRotation] = useState<number | null>(null)
-  const ringRef = useRef<HTMLDivElement>(null)
+  const [hovered, setHovered] = useState<EcosystemModuleKey | null>(null);
+  const [pausedRotation, setPausedRotation] = useState<number | null>(null);
+  const ringRef = useRef<HTMLDivElement>(null);
   const { active, target, rotation, visited, spinning } = useEcosystemWorkflow({
     enabled: !hovered,
     pausedRotation,
-  })
-  const frameRef = useParallax<HTMLDivElement>({ strength: 1 })
+  });
+  const frameRef = useParallax<HTMLDivElement>({ strength: 1 });
 
-  const activeKey = hovered ?? active
-  const visitedKeys = hovered ? WORKFLOW.slice(0, WORKFLOW.indexOf(hovered) + 1) : visited
+  const activeKey = hovered ?? active;
+  const visitedKeys = hovered
+    ? WORKFLOW.slice(0, WORKFLOW.indexOf(hovered) + 1)
+    : visited;
   /**
    * Banner giữ module của NHỊP HIỆN TẠI (`target`), không phải module đang sáng.
    *
@@ -132,22 +145,24 @@ export function RestaurantEcosystem({ className }: { className?: string }) {
    * nó đổi một lần khi chuyển nghiệp vụ, không phải mỗi lần vành nhích.
    */
   const bannerModule = useMemo(() => {
-    const key = hovered ?? (spinning ? target : active)
-    return ECOSYSTEM_MODULES.find((m) => m.key === key) ?? null
-  }, [hovered, spinning, target, active])
+    const key = hovered ?? (spinning ? target : active);
+    return ECOSYSTEM_MODULES.find((m) => m.key === key) ?? null;
+  }, [hovered, spinning, target, active]);
 
   // Freeze the rendered angle, not the transition's destination: moving hit targets on
   // pointer enter causes an enter/leave loop under a stationary cursor.
   const holdModule = (key: EcosystemModuleKey) => {
-    if (!ringRef.current) return
-    const matrix = new DOMMatrixReadOnly(getComputedStyle(ringRef.current).transform)
-    const angle = (Math.atan2(matrix.b, matrix.a) * 180) / Math.PI
+    if (!ringRef.current) return;
+    const matrix = new DOMMatrixReadOnly(
+      getComputedStyle(ringRef.current).transform,
+    );
+    const angle = (Math.atan2(matrix.b, matrix.a) * 180) / Math.PI;
     // Preserve accumulated turns to avoid an extra revolution when resuming.
-    setPausedRotation(angle + 360 * Math.round((rotation - angle) / 360))
-    setHovered(key)
-  }
-  const ringRotation = hovered ? pausedRotation ?? rotation : rotation
-  const ringMoving = spinning && !hovered
+    setPausedRotation(angle + 360 * Math.round((rotation - angle) / 360));
+    setHovered(key);
+  };
+  const ringRotation = hovered ? (pausedRotation ?? rotation) : rotation;
+  const ringMoving = spinning && !hovered;
 
   /**
    * `prefers-reduced-motion`: CSS tắt quay + rung. Nhịp "icon nào đang được kể" VẪN giữ, và banner
@@ -156,7 +171,9 @@ export function RestaurantEcosystem({ className }: { className?: string }) {
    */
 
   return (
-    <div className={`flex w-full flex-col items-center justify-center ${className ?? ''}`}>
+    <div
+      className={`flex w-full flex-col items-center justify-center ${className ?? ''}`}
+    >
       <div
         ref={frameRef}
         data-testid="login-ecosystem"
@@ -188,9 +205,9 @@ export function RestaurantEcosystem({ className }: { className?: string }) {
           }}
         >
           {ECOSYSTEM_MODULES.map((module) => {
-            const { Icon } = module
-            const isActive = activeKey === module.key
-            const isDimmed = Boolean(activeKey) && !isActive
+            const { Icon } = module;
+            const isActive = activeKey === module.key;
+            const isDimmed = Boolean(activeKey) && !isActive;
 
             return (
               <div
@@ -250,7 +267,7 @@ export function RestaurantEcosystem({ className }: { className?: string }) {
                   </div>
                 </div>
               </div>
-            )
+            );
           })}
         </div>
 
@@ -294,5 +311,5 @@ export function RestaurantEcosystem({ className }: { className?: string }) {
         )}
       </div>
     </div>
-  )
+  );
 }

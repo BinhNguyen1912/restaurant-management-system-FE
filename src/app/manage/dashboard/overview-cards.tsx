@@ -1,6 +1,14 @@
 'use client';
 
-import { ArrowDownRight, ArrowUpRight, Minus, Receipt, RotateCcw, TrendingDown, TrendingUp } from 'lucide-react';
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  Minus,
+  Receipt,
+  RotateCcw,
+  TrendingDown,
+  TrendingUp,
+} from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useDashboardOverview } from '@/app/queries/useIndicator';
 import { useI18n } from '@/i18n/locale-provider';
@@ -11,7 +19,13 @@ const money = (value: number, locale: string) =>
   `${Math.round(value).toLocaleString(locale === 'en' ? 'en-US' : 'vi-VN')}đ`;
 
 /** % thay đổi: tăng xanh, giảm đỏ, không đổi xám; null = kỳ trước chưa có số */
-function ChangeBadge({ value, label }: { value: number | null; label: string }) {
+function ChangeBadge({
+  value,
+  label,
+}: {
+  value: number | null;
+  label: string;
+}) {
   const { t } = useI18n();
   if (value === null) {
     return (
@@ -45,14 +59,24 @@ function ChangeBadge({ value, label }: { value: number | null; label: string }) 
  * Số lấy từ `GET /dashboard/overview` (đọc projection từ sổ cái) — cùng nguồn với báo cáo doanh thu,
  * nên không bao giờ lệch với trang Báo cáo. Gọi **một** request cho cả kỳ hiện tại và 2 kỳ so sánh.
  */
-export default function OverviewCards({ fromDate, toDate }: { fromDate?: string; toDate?: string }) {
+export default function OverviewCards({
+  fromDate,
+  toDate,
+}: {
+  fromDate?: string;
+  toDate?: string;
+}) {
   const { t, locale } = useI18n();
   const { data, isLoading } = useDashboardOverview({ fromDate, toDate });
   const overview = data?.payload?.data;
 
   // Đang tải: một thanh đúng cỡ con số, để cột số không nhảy khi dữ liệu về
   const value = (input?: number) =>
-    isLoading ? <Skeleton line width={96} height={16} /> : money(input ?? 0, locale);
+    isLoading ? (
+      <Skeleton line width={96} height={16} />
+    ) : (
+      money(input ?? 0, locale)
+    );
 
   return (
     <div className="grid gap-4" data-testid="dashboard-overview">
@@ -65,7 +89,9 @@ export default function OverviewCards({ fromDate, toDate }: { fromDate?: string;
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold tabular-nums">{value(overview?.gross)}</p>
+            <p className="text-2xl font-bold tabular-nums">
+              {value(overview?.gross)}
+            </p>
             <p className="text-xs text-muted-foreground">
               {t('Sau thuế')}: {value(overview?.grandTotal)}
             </p>
@@ -81,7 +107,11 @@ export default function OverviewCards({ fromDate, toDate }: { fromDate?: string;
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold tabular-nums">
-              {isLoading ? <Skeleton line width={40} height={16} /> : (overview?.orderCount ?? 0)}
+              {isLoading ? (
+                <Skeleton line width={40} height={16} />
+              ) : (
+                (overview?.orderCount ?? 0)
+              )}
             </p>
             <p className="text-xs text-muted-foreground">
               {t('Thuế')}: {value(overview?.tax)}
@@ -97,7 +127,9 @@ export default function OverviewCards({ fromDate, toDate }: { fromDate?: string;
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold tabular-nums">{value(overview?.refund)}</p>
+            <p className="text-2xl font-bold tabular-nums">
+              {value(overview?.refund)}
+            </p>
             <p className="text-xs text-muted-foreground">
               {t('Sau thuế')}: {value(overview?.refund)}
             </p>
@@ -112,7 +144,9 @@ export default function OverviewCards({ fromDate, toDate }: { fromDate?: string;
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-bold tabular-nums">{value(overview?.net)}</p>
+            <p className="text-2xl font-bold tabular-nums">
+              {value(overview?.net)}
+            </p>
             <p className="text-xs text-muted-foreground">
               {t('Không gồm thuế và tip')}
             </p>

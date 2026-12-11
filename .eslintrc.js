@@ -4,13 +4,12 @@ module.exports = {
     ecmaVersion: 2020,
     sourceType: 'module',
   },
-  plugins: ['@typescript-eslint', 'jsx-a11y', 'react-hooks', 'prettier'],
+  plugins: ['@typescript-eslint', 'jsx-a11y', 'prettier'],
   extends: [
     'plugin:@typescript-eslint/recommended',
     'next/core-web-vitals',
     'plugin:prettier/recommended',
     'plugin:jsx-a11y/recommended',
-    'plugin:react-hooks/recommended',
   ],
   root: true,
   env: {

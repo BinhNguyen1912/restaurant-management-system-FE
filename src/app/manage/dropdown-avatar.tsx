@@ -68,9 +68,9 @@ export default function DropdownAvatar() {
             <T>Cài đặt</T>
           </Link>
         </DropdownMenuItem>
-        <DropdownMenuItem>{t("Hỗ trợ")}</DropdownMenuItem>
+        <DropdownMenuItem>{t('Hỗ trợ')}</DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={logout}>{t("Đăng xuất")}</DropdownMenuItem>
+        <DropdownMenuItem onClick={logout}>{t('Đăng xuất')}</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

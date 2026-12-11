@@ -235,7 +235,7 @@ const menuItems = [
   },
 ];
 
-export type MenuItem = (typeof menuItems)[number]
+export type MenuItem = (typeof menuItems)[number];
 
 /**
  * Menu sinh theo **QUYỀN**, không theo tên role.
@@ -248,25 +248,42 @@ export function visibleMenu(
   permissions: { module: string; method: string }[] | undefined,
   roleName: string | undefined,
 ) {
-  const granted = new Set((permissions ?? []).map((item) => `${item.module}:${item.method.toUpperCase()}`))
+  const granted = new Set(
+    (permissions ?? []).map(
+      (item) => `${item.module}:${item.method.toUpperCase()}`,
+    ),
+  );
   return menuItems.filter((item) => {
-    const rule = item as { permission?: { module: string; method: string }; onlyAdmin?: boolean }
-    if (rule.onlyAdmin && roleName !== 'ADMIN') return false
-    if (!rule.permission) return true
-    return granted.has(`${rule.permission.module}:${rule.permission.method.toUpperCase()}`)
-  })
+    const rule = item as {
+      permission?: { module: string; method: string };
+      onlyAdmin?: boolean;
+    };
+    if (rule.onlyAdmin && roleName !== 'ADMIN') return false;
+    if (!rule.permission) return true;
+    return granted.has(
+      `${rule.permission.module}:${rule.permission.method.toUpperCase()}`,
+    );
+  });
 }
 
 /** Thứ tự nhóm trên navbar: khai báo tường minh, không phụ thuộc thứ tự item ở trên */
-const GROUP_ORDER = ['Tổng quan', 'Bán hàng', 'Thực đơn', 'Tài chính', 'Vận hành']
+const GROUP_ORDER = [
+  'Tổng quan',
+  'Bán hàng',
+  'Thực đơn',
+  'Tài chính',
+  'Vận hành',
+];
 
 /** Gom mục theo `group`; nhóm không có item nào (đã lọc theo quyền) thì bỏ */
 export const groupMenu = (items: MenuItem[]) =>
-  GROUP_ORDER.map((label) => ({ label, items: items.filter((item) => item.group === label) })).filter(
-    (group) => group.items.length > 0,
-  )
+  GROUP_ORDER.map((label) => ({
+    label,
+    items: items.filter((item) => item.group === label),
+  })).filter((group) => group.items.length > 0);
 
 /** Toàn bộ nhóm (chưa lọc quyền) — dùng cho chỗ không có thông tin người dùng */
-export const menuGroups: { label: string; items: MenuItem[] }[] = groupMenu(menuItems)
+export const menuGroups: { label: string; items: MenuItem[] }[] =
+  groupMenu(menuItems);
 
 export default menuItems;

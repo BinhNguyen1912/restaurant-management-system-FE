@@ -31,22 +31,34 @@ export const decode = (token: string): TokenPayload => {
  * Nơi gọi dùng hàm này khi chỉ cần "đọc nếu đọc được" (khôi phục phiên, kiểm hạn token); chỗ nào
  * thực sự cần token hợp lệ thì vẫn dùng `decode` để lỗi không bị bỏ qua.
  */
-export const tryDecode = (token: string | null | undefined): TokenPayload | null => {
+export const tryDecode = (
+  token: string | null | undefined,
+): TokenPayload | null => {
   if (!token) return null;
   const parts = token.split('.');
   if (parts.length !== 3) return null;
 
   const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
-  const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
+  const padded = base64.padEnd(
+    base64.length + ((4 - (base64.length % 4)) % 4),
+    '=',
+  );
 
   const json =
     typeof atob === 'function'
       ? atob(padded)
       : // fallback Node (script/test) — Buffer không có ở Edge nên phải guard
         // eslint-disable-next-line @typescript-eslint/no-var-requires
-        (globalThis as unknown as { Buffer: { from: (s: string, e: string) => { toString: (e: string) => string } } })
-          .Buffer.from(padded, 'base64')
-          .toString('binary');
+        (
+          globalThis as unknown as {
+            Buffer: {
+              from: (
+                s: string,
+                e: string,
+              ) => { toString: (e: string) => string };
+            };
+          }
+        ).Buffer.from(padded, 'base64').toString('binary');
 
   // atob trả chuỗi binary -> phải decode UTF-8 để không hỏng tên tiếng Việt
   const bytes = Uint8Array.from(json, (char) => char.charCodeAt(0));

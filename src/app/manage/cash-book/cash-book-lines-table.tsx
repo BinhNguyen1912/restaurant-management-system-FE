@@ -3,7 +3,14 @@
 import { useState } from 'react';
 import { ArrowDownLeft, ArrowUpRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { useGetCashBookLines } from '@/app/queries/useLedgerEntry';
 import { SkeletonRows } from '@/components/ui/skeleton';
 import { useI18n } from '@/i18n/locale-provider';
@@ -44,7 +51,9 @@ export default function CashBookLinesTable({
 
   const payload = data?.payload?.data;
   const lines = payload?.lines ?? [];
-  const totalPages = payload ? Math.max(1, Math.ceil(payload.totalItems / payload.limit)) : 1;
+  const totalPages = payload
+    ? Math.max(1, Math.ceil(payload.totalItems / payload.limit))
+    : 1;
 
   const money = (value: number) =>
     `${Math.round(value).toLocaleString(locale === 'en' ? 'en-US' : 'vi-VN')}đ`;
@@ -66,15 +75,17 @@ export default function CashBookLinesTable({
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
             <span>
               {t('Tổng thu (cả kỳ)')}:{' '}
-              <span className="font-semibold text-emerald-600">{money(payload.inflow)}</span>
+              <span className="font-semibold text-emerald-600">
+                {money(payload.inflow)}
+              </span>
             </span>
             <span>
               {t('Tổng chi (cả kỳ)')}:{' '}
-              <span className="font-semibold text-rose-600">{money(payload.outflow)}</span>
+              <span className="font-semibold text-rose-600">
+                {money(payload.outflow)}
+              </span>
             </span>
-            <span>
-              {t('{count} dòng', { count: payload.totalItems })}
-            </span>
+            <span>{t('{count} dòng', { count: payload.totalItems })}</span>
           </p>
         )}
       </div>
@@ -87,21 +98,34 @@ export default function CashBookLinesTable({
               <TableHead className="w-[110px]">{t('Loại')}</TableHead>
               <TableHead className="w-[110px]">{t('Quỹ')}</TableHead>
               <TableHead>{t('Diễn giải')}</TableHead>
-              <TableHead className="w-[140px] text-right">{t('Số tiền')}</TableHead>
+              <TableHead className="w-[140px] text-right">
+                {t('Số tiền')}
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {isLoading && <SkeletonRows columns={5} label={t('Đang tải chi tiết phát sinh…')} />}
+            {isLoading && (
+              <SkeletonRows
+                columns={5}
+                label={t('Đang tải chi tiết phát sinh…')}
+              />
+            )}
             {isError && (
               <TableRow>
-                <TableCell colSpan={5} className="text-center text-sm text-destructive">
+                <TableCell
+                  colSpan={5}
+                  className="text-center text-sm text-destructive"
+                >
                   {t('Không tải được chi tiết phát sinh')}
                 </TableCell>
               </TableRow>
             )}
             {!isLoading && !isError && lines.length === 0 && (
               <TableRow>
-                <TableCell colSpan={5} className="py-6 text-center text-sm text-muted-foreground">
+                <TableCell
+                  colSpan={5}
+                  className="py-6 text-center text-sm text-muted-foreground"
+                >
                   {t('Chưa có phát sinh nào trong kỳ này')}
                 </TableCell>
               </TableRow>
@@ -110,7 +134,9 @@ export default function CashBookLinesTable({
               const isInflow = line.direction === 'DEBIT';
               return (
                 <TableRow key={line.id}>
-                  <TableCell className="tabular-nums text-xs">{dateTime(line.occurredAt)}</TableCell>
+                  <TableCell className="tabular-nums text-xs">
+                    {dateTime(line.occurredAt)}
+                  </TableCell>
                   <TableCell>
                     <span
                       className={cn(
@@ -118,14 +144,20 @@ export default function CashBookLinesTable({
                         isInflow ? 'text-emerald-600' : 'text-rose-600',
                       )}
                     >
-                      {isInflow ? <ArrowDownLeft className="h-3 w-3" /> : <ArrowUpRight className="h-3 w-3" />}
+                      {isInflow ? (
+                        <ArrowDownLeft className="h-3 w-3" />
+                      ) : (
+                        <ArrowUpRight className="h-3 w-3" />
+                      )}
                       {isInflow ? t('Thu') : t('Chi')}
                     </span>
                   </TableCell>
                   <TableCell className="text-xs">{line.accountName}</TableCell>
                   <TableCell className="text-sm">
                     {line.memo ?? line.refType}
-                    <span className="ml-2 font-mono text-[10px] text-muted-foreground">{line.refType}</span>
+                    <span className="ml-2 font-mono text-[10px] text-muted-foreground">
+                      {line.refType}
+                    </span>
                   </TableCell>
                   <TableCell
                     className={cn(
@@ -146,7 +178,10 @@ export default function CashBookLinesTable({
       {totalPages > 1 && (
         <div className="flex items-center justify-between text-xs text-muted-foreground">
           <span>
-            {t('Trang {page}/{total}', { page: payload?.page ?? 1, total: totalPages })}
+            {t('Trang {page}/{total}', {
+              page: payload?.page ?? 1,
+              total: totalPages,
+            })}
           </span>
           <div className="flex gap-2">
             <Button

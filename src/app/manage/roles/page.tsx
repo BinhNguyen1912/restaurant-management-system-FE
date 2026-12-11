@@ -1,5 +1,11 @@
 import { Suspense } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import RolesPanel from '@/app/manage/roles/roles-panel';
 import { T } from '@/components/t';
 

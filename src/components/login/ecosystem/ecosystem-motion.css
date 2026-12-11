@@ -46,7 +46,8 @@
 }
 
 .eco-float {
-  animation: eco-float var(--float-duration, 5.8s) ease-in-out infinite alternate;
+  animation: eco-float var(--float-duration, 5.8s) ease-in-out infinite
+    alternate;
   animation-delay: var(--float-delay, 0s);
   will-change: transform;
 }
@@ -275,11 +276,19 @@
 /* ------------------------------- parallax ------------------------------ */
 
 .eco-parallax-near {
-  transform: translate3d(calc(var(--parallax-x, 0) * 5px), calc(var(--parallax-y, 0) * 5px), 0);
+  transform: translate3d(
+    calc(var(--parallax-x, 0) * 5px),
+    calc(var(--parallax-y, 0) * 5px),
+    0
+  );
 }
 
 .eco-parallax-far {
-  transform: translate3d(calc(var(--parallax-x, 0) * 2.5px), calc(var(--parallax-y, 0) * 2.5px), 0);
+  transform: translate3d(
+    calc(var(--parallax-x, 0) * 2.5px),
+    calc(var(--parallax-y, 0) * 2.5px),
+    0
+  );
 }
 
 /* ------------------------------ companion ------------------------------ */

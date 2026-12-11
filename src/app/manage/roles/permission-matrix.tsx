@@ -6,12 +6,18 @@ import { Lock, Save, ShieldCheck } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { useGetRolePermissions, useSaveRolePermissions } from '@/app/queries/useRolePermission';
+import {
+  useGetRolePermissions,
+  useSaveRolePermissions,
+} from '@/app/queries/useRolePermission';
 import { useI18n } from '@/i18n/locale-provider';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { cn } from '@/lib/utils';
 import { Loading, Skeleton } from '@/components/ui/skeleton';
-import { FEATURE_GROUPS, moduleLabel } from '@/app/manage/roles/permission-labels';
+import {
+  FEATURE_GROUPS,
+  moduleLabel,
+} from '@/app/manage/roles/permission-labels';
 
 const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const;
 
@@ -21,18 +27,31 @@ const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const;
  * Ô có số nghĩa là module đó có bấy nhiêu route với method đó; bấm để bật/tắt **toàn bộ** nhóm đó
  * (bật từng route lẻ thì không ai dùng nổi 168 route). Lưu gửi **danh sách đầy đủ** quyền muốn có.
  */
-export default function PermissionMatrix({ roleId, roleName }: { roleId: number; roleName: string }) {
+export default function PermissionMatrix({
+  roleId,
+  roleName,
+}: {
+  roleId: number;
+  roleName: string;
+}) {
   const { t } = useI18n();
   const { data, isLoading } = useGetRolePermissions(roleId);
   const save = useSaveRolePermissions(roleId);
   const [selected, setSelected] = useState<Set<number>>(new Set());
 
   const role = data?.payload?.data.role;
-  const permissions = useMemo(() => data?.payload?.data.permissions ?? [], [data]);
+  const permissions = useMemo(
+    () => data?.payload?.data.permissions ?? [],
+    [data],
+  );
   const isLocked = role?.isLocked ?? roleName === 'ADMIN';
 
   useEffect(() => {
-    setSelected(new Set(permissions.filter((item) => item.granted).map((item) => item.id)));
+    setSelected(
+      new Set(
+        permissions.filter((item) => item.granted).map((item) => item.id),
+      ),
+    );
   }, [permissions]);
 
   // module -> method -> danh sách permission id
@@ -55,7 +74,9 @@ export default function PermissionMatrix({ roleId, roleName }: { roleId: number;
    */
   const featureGroups = useMemo(() => {
     const known = new Set(FEATURE_GROUPS.flatMap((group) => group.modules));
-    const unknown = Array.from(byModule.keys()).filter((module) => module && !known.has(module)).sort();
+    const unknown = Array.from(byModule.keys())
+      .filter((module) => module && !known.has(module))
+      .sort();
     const groups = FEATURE_GROUPS.map((group) => ({
       label: group.label,
       modules: group.modules.filter((module) => byModule.has(module)),
@@ -69,7 +90,9 @@ export default function PermissionMatrix({ roleId, roleName }: { roleId: number;
     setSelected((current) => {
       const next = new Set(current);
       const allGranted = ids.every((id) => next.has(id));
-      ids.forEach((id: number) => (allGranted ? next.delete(id) : next.add(id)));
+      ids.forEach((id: number) =>
+        allGranted ? next.delete(id) : next.add(id),
+      );
       return next;
     });
   };
@@ -80,7 +103,9 @@ export default function PermissionMatrix({ roleId, roleName }: { roleId: number;
 
   /** id của mọi quyền trong 1 nhóm tính năng (để bật/tắt cả nhóm) */
   const groupIds = (modules: string[]) =>
-    modules.flatMap((module) => Array.from(byModule.get(module)?.values() ?? []).flat());
+    modules.flatMap((module) =>
+      Array.from(byModule.get(module)?.values() ?? []).flat(),
+    );
 
   const submit = async () => {
     try {
@@ -146,8 +171,13 @@ export default function PermissionMatrix({ roleId, roleName }: { roleId: number;
                 return (
                   <Fragment key={group.label}>
                     <tr className="bg-muted/50">
-                      <td className="py-1.5 pr-3 font-semibold">{group.label}</td>
-                      <td colSpan={METHODS.length} className="px-2 py-1.5 text-right">
+                      <td className="py-1.5 pr-3 font-semibold">
+                        {group.label}
+                      </td>
+                      <td
+                        colSpan={METHODS.length}
+                        className="px-2 py-1.5 text-right"
+                      >
                         <button
                           type="button"
                           disabled={isLocked}
@@ -171,22 +201,35 @@ export default function PermissionMatrix({ roleId, roleName }: { roleId: number;
                       return (
                         <tr key={module} className="border-b last:border-0">
                           <td className="py-1.5 pr-3">
-                            <span className="text-sm">{moduleLabel(module)}</span>
-                            <span className="ml-2 font-mono text-[10px] text-muted-foreground">{module}</span>
+                            <span className="text-sm">
+                              {moduleLabel(module)}
+                            </span>
+                            <span className="ml-2 font-mono text-[10px] text-muted-foreground">
+                              {module}
+                            </span>
                           </td>
                           {METHODS.map((method) => {
                             const methodIds = byMethod.get(method) ?? [];
                             if (!methodIds.length) {
                               return (
-                                <td key={method} className="px-2 py-1.5 text-center text-muted-foreground/40">
+                                <td
+                                  key={method}
+                                  className="px-2 py-1.5 text-center text-muted-foreground/40"
+                                >
                                   ·
                                 </td>
                               );
                             }
-                            const grantedCount = methodIds.filter((id) => selected.has(id)).length;
-                            const methodAllGranted = grantedCount === methodIds.length;
+                            const grantedCount = methodIds.filter((id) =>
+                              selected.has(id),
+                            ).length;
+                            const methodAllGranted =
+                              grantedCount === methodIds.length;
                             return (
-                              <td key={method} className="px-1 py-1 text-center">
+                              <td
+                                key={method}
+                                className="px-1 py-1 text-center"
+                              >
                                 <button
                                   type="button"
                                   disabled={isLocked}
@@ -202,7 +245,9 @@ export default function PermissionMatrix({ roleId, roleName }: { roleId: number;
                                     isLocked && 'cursor-not-allowed opacity-70',
                                   )}
                                 >
-                                  {grantedCount > 0 ? grantedCount : methodIds.length}
+                                  {grantedCount > 0
+                                    ? grantedCount
+                                    : methodIds.length}
                                 </button>
                               </td>
                             );
@@ -217,9 +262,7 @@ export default function PermissionMatrix({ roleId, roleName }: { roleId: number;
           </table>
         )}
         <p className="mt-3 text-xs text-muted-foreground">
-          {t(
-            'Ô xanh: đủ · ô vàng: một phần. Bấm để bật/tắt cả nhóm.',
-          )}
+          {t('Ô xanh: đủ · ô vàng: một phần. Bấm để bật/tắt cả nhóm.')}
         </p>
       </CardContent>
     </Card>

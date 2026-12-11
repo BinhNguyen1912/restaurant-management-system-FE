@@ -1,9 +1,9 @@
-'use client'
+'use client';
 
-import * as React from 'react'
-import { CloudUpload, ImagePlus, Loader2, X } from 'lucide-react'
+import * as React from 'react';
+import { CloudUpload, ImagePlus, Loader2, X } from 'lucide-react';
 
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/ui/button';
 import {
   Empty,
   EmptyContent,
@@ -11,8 +11,8 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from '@/components/ui/empty'
-import { cn } from '@/lib/utils'
+} from '@/components/ui/empty';
+import { cn } from '@/lib/utils';
 
 /**
  * Ô chọn ảnh có xem trước, dựng theo mẫu REUI `c-empty-6`.
@@ -28,40 +28,40 @@ import { cn } from '@/lib/utils'
  */
 export type ImageUploadValue = {
   /** URL đã có trên hệ thống (ảnh cũ khi sửa) — không xoá được khỏi server ở đây. */
-  url?: string
+  url?: string;
   /** File người dùng vừa chọn, chưa upload. */
-  file?: File
-}
+  file?: File;
+};
 
 export type ImageUploadProps = {
   /** Ảnh đang có: URL sẵn có và/hoặc file vừa chọn. */
-  value?: ImageUploadValue[]
+  value?: ImageUploadValue[];
   /** File mới được chọn (đã lọc theo `accept`/`maxSizeMb`). */
-  onFilesChange?: (files: File[]) => void
+  onFilesChange?: (files: File[]) => void;
   /** Xoá một ảnh theo vị trí trong `value`. */
-  onRemove?: (index: number) => void
-  multiple?: boolean
-  maxFiles?: number
+  onRemove?: (index: number) => void;
+  multiple?: boolean;
+  maxFiles?: number;
   /** Dung lượng tối đa mỗi ảnh, tính bằng MB. */
-  maxSizeMb?: number
-  accept?: string
-  disabled?: boolean
+  maxSizeMb?: number;
+  accept?: string;
+  disabled?: boolean;
   /** Đang upload lên server: hiện vòng xoay và chặn chọn thêm. */
-  uploading?: boolean
+  uploading?: boolean;
   /** Lỗi hiển thị dưới ô chọn (thường là lỗi BE trả về). */
-  error?: string | null
+  error?: string | null;
   /** Câu mô tả dưới tiêu đề; mặc định nói rõ kéo-thả và định dạng cho phép. */
-  hint?: string
-  className?: string
-  id?: string
-}
+  hint?: string;
+  className?: string;
+  id?: string;
+};
 
 const MIME_LABEL: Record<string, string> = {
   'image/*': 'PNG, JPG, WEBP',
-}
+};
 
 /** Kích thước tối đa mặc định: 5MB, đúng bằng giới hạn BE đang áp cho ảnh món. */
-const DEFAULT_MAX_MB = 5
+const DEFAULT_MAX_MB = 5;
 
 export function ImageUpload({
   value = [],
@@ -78,74 +78,87 @@ export function ImageUpload({
   className,
   id,
 }: ImageUploadProps) {
-  const inputRef = React.useRef<HTMLInputElement>(null)
-  const [dragging, setDragging] = React.useState(false)
-  const [localError, setLocalError] = React.useState<string | null>(null)
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  const [dragging, setDragging] = React.useState(false);
+  const [localError, setLocalError] = React.useState<string | null>(null);
   // Blob URL do component này tạo ra, để thu hồi đúng lúc.
-  const ownedUrls = React.useRef(new Set<string>())
+  const ownedUrls = React.useRef(new Set<string>());
 
   React.useEffect(() => {
-    const urls = ownedUrls.current
+    const urls = ownedUrls.current;
     return () => {
-      urls.forEach((url) => URL.revokeObjectURL(url))
-      urls.clear()
-    }
-  }, [])
+      urls.forEach((url) => URL.revokeObjectURL(url));
+      urls.clear();
+    };
+  }, []);
 
   const previews = React.useMemo(
     () =>
       value.map((item, index) => {
-        if (item.url) return { src: item.url, name: item.file?.name ?? `Ảnh ${index + 1}`, owned: false }
+        if (item.url)
+          return {
+            src: item.url,
+            name: item.file?.name ?? `Ảnh ${index + 1}`,
+            owned: false,
+          };
         if (item.file) {
-          const src = URL.createObjectURL(item.file)
-          ownedUrls.current.add(src)
-          return { src, name: item.file.name, owned: true }
+          const src = URL.createObjectURL(item.file);
+          ownedUrls.current.add(src);
+          return { src, name: item.file.name, owned: true };
         }
-        return { src: '', name: `Ảnh ${index + 1}`, owned: false }
+        return { src: '', name: `Ảnh ${index + 1}`, owned: false };
       }),
     [value],
-  )
+  );
 
   // Thu hồi URL của những file đã bị bỏ khỏi `value` (xoá ảnh, hoặc đã upload xong và thay bằng URL).
   React.useEffect(() => {
-    const live = new Set(previews.filter((p) => p.owned).map((p) => p.src))
+    const live = new Set(previews.filter((p) => p.owned).map((p) => p.src));
     ownedUrls.current.forEach((url) => {
       if (!live.has(url)) {
-        URL.revokeObjectURL(url)
-        ownedUrls.current.delete(url)
+        URL.revokeObjectURL(url);
+        ownedUrls.current.delete(url);
       }
-    })
-  }, [previews])
+    });
+  }, [previews]);
 
-  const room = multiple ? Math.max(maxFiles - value.length, 0) : 1
-  const full = room === 0
-  const blocked = disabled || uploading || full
+  const room = multiple ? Math.max(maxFiles - value.length, 0) : 1;
+  const full = room === 0;
+  const blocked = disabled || uploading || full;
 
   function accept_(files: FileList | null) {
-    if (!files?.length) return
-    setLocalError(null)
-    const picked = Array.from(files)
-    const wrongType = picked.filter((f) => !f.type.startsWith('image/'))
-    const tooBig = picked.filter((f) => f.size > maxSizeMb * 1024 * 1024)
+    if (!files?.length) return;
+    setLocalError(null);
+    const picked = Array.from(files);
+    const wrongType = picked.filter((f) => !f.type.startsWith('image/'));
+    const tooBig = picked.filter((f) => f.size > maxSizeMb * 1024 * 1024);
     if (wrongType.length) {
-      setLocalError(`Chỉ nhận ảnh. Tệp không hợp lệ: ${wrongType.map((f) => f.name).join(', ')}`)
-      return
+      setLocalError(
+        `Chỉ nhận ảnh. Tệp không hợp lệ: ${wrongType.map((f) => f.name).join(', ')}`,
+      );
+      return;
     }
     if (tooBig.length) {
-      setLocalError(`Ảnh vượt quá ${maxSizeMb}MB: ${tooBig.map((f) => f.name).join(', ')}`)
-      return
+      setLocalError(
+        `Ảnh vượt quá ${maxSizeMb}MB: ${tooBig.map((f) => f.name).join(', ')}`,
+      );
+      return;
     }
-    const selected = multiple ? picked.slice(0, room) : picked.slice(0, 1)
+    const selected = multiple ? picked.slice(0, room) : picked.slice(0, 1);
     if (picked.length > selected.length) {
-      setLocalError(`Chỉ chọn được thêm ${selected.length} ảnh (tối đa ${maxFiles}).`)
+      setLocalError(
+        `Chỉ chọn được thêm ${selected.length} ảnh (tối đa ${maxFiles}).`,
+      );
     }
-    onFilesChange?.(selected)
+    onFilesChange?.(selected);
     // Cho phép chọn lại đúng tệp vừa xoá (input giữ nguyên value thì onChange không bắn lại).
-    if (inputRef.current) inputRef.current.value = ''
+    if (inputRef.current) inputRef.current.value = '';
   }
 
-  const shownError = localError ?? error ?? null
-  const formatHint = hint ?? `${MIME_LABEL[accept] ?? 'PNG, JPG, WEBP'} · tối đa ${maxSizeMb}MB mỗi ảnh`
+  const shownError = localError ?? error ?? null;
+  const formatHint =
+    hint ??
+    `${MIME_LABEL[accept] ?? 'PNG, JPG, WEBP'} · tối đa ${maxSizeMb}MB mỗi ảnh`;
 
   return (
     <div className={cn('space-y-3', className)}>
@@ -169,7 +182,11 @@ export function ImageUpload({
             >
               {preview.src ? (
                 // eslint-disable-next-line @next/next/no-img-element -- blob: preview cannot go through next/image
-                <img src={preview.src} alt={preview.name} className="h-full w-full object-cover" />
+                <img
+                  src={preview.src}
+                  alt={preview.name}
+                  className="h-full w-full object-cover"
+                />
               ) : (
                 <span className="text-muted-foreground flex h-full items-center justify-center text-xs">
                   {preview.name}
@@ -202,15 +219,15 @@ export function ImageUpload({
           )}
           onClick={() => inputRef.current?.click()}
           onDragOver={(event) => {
-            if (blocked) return
-            event.preventDefault()
-            setDragging(true)
+            if (blocked) return;
+            event.preventDefault();
+            setDragging(true);
           }}
           onDragLeave={() => setDragging(false)}
           onDrop={(event) => {
-            event.preventDefault()
-            setDragging(false)
-            if (!blocked) accept_(event.dataTransfer.files)
+            event.preventDefault();
+            setDragging(false);
+            if (!blocked) accept_(event.dataTransfer.files);
           }}
           aria-busy={uploading || undefined}
         >
@@ -223,22 +240,36 @@ export function ImageUpload({
               )}
             </EmptyMedia>
             <EmptyTitle>
-              {uploading ? 'Đang tải ảnh lên…' : value.length > 0 ? 'Thêm ảnh' : 'Tải ảnh lên'}
+              {uploading
+                ? 'Đang tải ảnh lên…'
+                : value.length > 0
+                  ? 'Thêm ảnh'
+                  : 'Tải ảnh lên'}
             </EmptyTitle>
             <EmptyDescription>
-              {uploading ? 'Vui lòng đợi trong giây lát.' : 'Kéo thả ảnh vào đây, hoặc bấm để chọn.'}
+              {uploading
+                ? 'Vui lòng đợi trong giây lát.'
+                : 'Kéo thả ảnh vào đây, hoặc bấm để chọn.'}
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
-            <Button type="button" variant="outline" size="sm" disabled={blocked} onClick={(event) => {
-              // Nút nằm trong vùng bấm của khung: chặn để không mở hộp chọn hai lần.
-              event.stopPropagation()
-              inputRef.current?.click()
-            }}>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={blocked}
+              onClick={(event) => {
+                // Nút nằm trong vùng bấm của khung: chặn để không mở hộp chọn hai lần.
+                event.stopPropagation();
+                inputRef.current?.click();
+              }}
+            >
               <ImagePlus className="size-4" aria-hidden />
               Chọn ảnh
             </Button>
-            <EmptyDescription className="text-xs">{formatHint}</EmptyDescription>
+            <EmptyDescription className="text-xs">
+              {formatHint}
+            </EmptyDescription>
           </EmptyContent>
         </Empty>
       )}
@@ -249,7 +280,7 @@ export function ImageUpload({
         </p>
       )}
     </div>
-  )
+  );
 }
 
-export default ImageUpload
+export default ImageUpload;

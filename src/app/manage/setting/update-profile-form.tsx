@@ -75,7 +75,7 @@ export default function UpdateProfileForm() {
         const upload = await mediaApiRequest.upload(formData);
         const uploadedUrl = upload.payload?.data?.[0]?.url;
         if (!uploadedUrl) {
-          toast.error(t("Upload ảnh đại diện thất bại"));
+          toast.error(t('Upload ảnh đại diện thất bại'));
           return;
         }
         body = {
@@ -84,7 +84,7 @@ export default function UpdateProfileForm() {
         };
       }
       const resuft = await updateMutation.mutateAsync(body);
-      toast.success(t("Cập nhật trang cá nhân thành công"));
+      toast.success(t('Cập nhật trang cá nhân thành công'));
       refetch();
     } catch (error) {
       handleErrorApi({
@@ -105,7 +105,7 @@ export default function UpdateProfileForm() {
         <Card x-chunk="dashboard-07-chunk-0">
           <div className="flex items-center justify-between pr-3">
             <CardHeader>
-              <CardTitle>{t("Thông tin cá nhân")}</CardTitle>
+              <CardTitle>{t('Thông tin cá nhân')}</CardTitle>
             </CardHeader>
             <Badge variant={'outline'} className="text-md">
               {getVietNameseRole(role as roleNameType)}
@@ -122,19 +122,26 @@ export default function UpdateProfileForm() {
                   <FormItem>
                     <div className="flex flex-wrap items-start gap-3">
                       <Avatar className="aspect-square h-[100px] w-[100px] rounded-md object-cover">
-                        <AvatarImage src={previewAvatar ?? undefined} alt={name} />
+                        <AvatarImage
+                          src={previewAvatar ?? undefined}
+                          alt={name}
+                        />
                         <AvatarFallback className="rounded-none">
                           {name}
                         </AvatarFallback>
                       </Avatar>
                       <ImageUpload
                         className="w-full max-w-xs"
-                        value={file ? [{ file }] : avatar ? [{ url: avatar }] : []}
+                        value={
+                          file ? [{ file }] : avatar ? [{ url: avatar }] : []
+                        }
                         onFilesChange={(files) => {
                           const picked = files[0];
                           if (!picked) return;
                           setFile(picked);
-                          field.onChange('http://localhost:3000/' + picked.name);
+                          field.onChange(
+                            'http://localhost:3000/' + picked.name,
+                          );
                         }}
                         onRemove={() => {
                           setFile(undefined);
@@ -153,7 +160,7 @@ export default function UpdateProfileForm() {
                 render={({ field }) => (
                   <FormItem>
                     <div className="grid gap-3">
-                      <Label htmlFor="name">{t("Tên")}</Label>
+                      <Label htmlFor="name">{t('Tên')}</Label>
                       <Input
                         id="name"
                         type="text"
@@ -171,7 +178,7 @@ export default function UpdateProfileForm() {
                 render={({ field }) => (
                   <FormItem>
                     <div className="grid gap-3">
-                      <Label htmlFor="phoneNumber">{t("Số điện thoại")}</Label>
+                      <Label htmlFor="phoneNumber">{t('Số điện thoại')}</Label>
                       <Input
                         id="phoneNumber"
                         type="text"

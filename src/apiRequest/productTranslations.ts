@@ -16,7 +16,10 @@ export type ProductTranslationBodyType = {
 };
 
 export const productTranslationApiRequest = {
-  create: (body: ProductTranslationBodyType) => http.post<ProductTranslationType>('/product-translation', body),
-  update: (id: number, body: Partial<Omit<ProductTranslationBodyType, 'productId' | 'languageId'>>) =>
-    http.put<ProductTranslationType>(`/product-translation/${id}`, body),
+  create: (body: ProductTranslationBodyType) =>
+    http.post<ProductTranslationType>('/product-translation', body),
+  update: (
+    id: number,
+    body: Partial<Omit<ProductTranslationBodyType, 'productId' | 'languageId'>>,
+  ) => http.put<ProductTranslationType>(`/product-translation/${id}`, body),
 };

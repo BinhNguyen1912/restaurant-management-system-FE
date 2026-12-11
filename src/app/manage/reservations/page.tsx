@@ -25,7 +25,8 @@ export default function ReservationsPage() {
           </CardTitle>
           <CardDescription>
             <T>
-              Ai sắp tới, ai đang ngồi, ai không tới — và bấm đúng hành động cho trạng thái đó.
+              Ai sắp tới, ai đang ngồi, ai không tới — và bấm đúng hành động cho
+              trạng thái đó.
             </T>
           </CardDescription>
         </CardHeader>

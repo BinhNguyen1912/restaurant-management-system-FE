@@ -18,8 +18,15 @@ export type CategoryTranslationBodyType = {
 export const categoryTranslationApiRequest = {
   /** bản dịch hiện có của 1 danh mục (cần id để sửa) */
   list: (categoryId: number) =>
-    http.get<{ message: string; data: CategoryTranslationType[] }>(`/category-translation?categoryId=${categoryId}`),
-  create: (body: CategoryTranslationBodyType) => http.post<CategoryTranslationType>('/category-translation', body),
-  update: (id: number, body: Partial<Omit<CategoryTranslationBodyType, 'categoryId' | 'languageId'>>) =>
-    http.put<CategoryTranslationType>(`/category-translation/${id}`, body),
+    http.get<{ message: string; data: CategoryTranslationType[] }>(
+      `/category-translation?categoryId=${categoryId}`,
+    ),
+  create: (body: CategoryTranslationBodyType) =>
+    http.post<CategoryTranslationType>('/category-translation', body),
+  update: (
+    id: number,
+    body: Partial<
+      Omit<CategoryTranslationBodyType, 'categoryId' | 'languageId'>
+    >,
+  ) => http.put<CategoryTranslationType>(`/category-translation/${id}`, body),
 };

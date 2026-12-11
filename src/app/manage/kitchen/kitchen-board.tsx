@@ -20,7 +20,11 @@ import { Button } from '@/components/ui/button';
 import { Loading, Skeleton } from '@/components/ui/skeleton';
 import { useI18n } from '@/i18n/locale-provider';
 import { getApiErrorMessage } from '@/lib/api-error';
-import { useGetKitchenSnapshot, useServeOrder, useUpdateKitchenItemStatus } from '@/app/queries/useKitchen';
+import {
+  useGetKitchenSnapshot,
+  useServeOrder,
+  useUpdateKitchenItemStatus,
+} from '@/app/queries/useKitchen';
 import { printKitchenCard } from '@/app/manage/orders/kitchen-ticket';
 
 type ColumnKey = 'PENDING' | 'COOKING' | 'READY';
@@ -67,7 +71,9 @@ const groupByOrder = (items: KitchenItemType[]): KitchenCard[] => {
   return Array.from(byOrder.entries())
     .map(([orderId, rows]) => {
       const sorted = [...rows].sort(
-        (left, right) => new Date(left.sentToKitchenAt).getTime() - new Date(right.sentToKitchenAt).getTime(),
+        (left, right) =>
+          new Date(left.sentToKitchenAt).getTime() -
+          new Date(right.sentToKitchenAt).getTime(),
       );
       return {
         orderId,
@@ -79,7 +85,11 @@ const groupByOrder = (items: KitchenItemType[]): KitchenCard[] => {
         column: columnOf(sorted),
       } satisfies KitchenCard;
     })
-    .sort((left, right) => new Date(left.oldestSentAt).getTime() - new Date(right.oldestSentAt).getTime());
+    .sort(
+      (left, right) =>
+        new Date(left.oldestSentAt).getTime() -
+        new Date(right.oldestSentAt).getTime(),
+    );
 };
 
 /**
@@ -155,9 +165,14 @@ export default function KitchenBoard({
       if (incoming.length === 0) return;
       setItems((previous) => {
         const known = new Set(previous.map((item) => item.id));
-        const merged = [...previous, ...incoming.filter((item) => !known.has(item.id))];
+        const merged = [
+          ...previous,
+          ...incoming.filter((item) => !known.has(item.id)),
+        ];
         return merged.sort(
-          (left, right) => new Date(left.sentToKitchenAt).getTime() - new Date(right.sentToKitchenAt).getTime(),
+          (left, right) =>
+            new Date(left.sentToKitchenAt).getTime() -
+            new Date(right.sentToKitchenAt).getTime(),
         );
       });
     };
@@ -165,7 +180,9 @@ export default function KitchenBoard({
     const onStatus = (payload: { item?: KitchenItemType }) => {
       const item = payload?.item;
       if (!item) return;
-      setItems((previous) => previous.map((row) => (row.id === item.id ? item : row)));
+      setItems((previous) =>
+        previous.map((row) => (row.id === item.id ? item : row)),
+      );
     };
 
     /**
@@ -174,13 +191,16 @@ export default function KitchenBoard({
      * đơn — tải lại snapshot là cách duy nhất không để sót dòng nào.
      */
     const onSettled = (payload: { orderIds?: number[] }) => {
-      if (!Array.isArray(payload?.orderIds) || payload.orderIds.length === 0) return;
+      if (!Array.isArray(payload?.orderIds) || payload.orderIds.length === 0)
+        return;
       void refetchRef.current();
     };
 
     const onVoided = (payload: { itemId?: number }) => {
       if (!payload?.itemId) return;
-      setItems((previous) => previous.filter((row) => row.id !== payload.itemId));
+      setItems((previous) =>
+        previous.filter((row) => row.id !== payload.itemId),
+      );
     };
 
     socket.on('connect', onConnect);
@@ -203,7 +223,10 @@ export default function KitchenBoard({
     };
   }, [socket, roomId]);
 
-  const advance = async (item: KitchenItemType, status: KitchenItemStatusType) => {
+  const advance = async (
+    item: KitchenItemType,
+    status: KitchenItemStatusType,
+  ) => {
     try {
       await updateStatus.mutateAsync({ itemId: item.id, status });
     } catch (error) {
@@ -218,7 +241,10 @@ export default function KitchenBoard({
    * nhận loạt sự kiện lệch thứ tự và nháy qua lại giữa hai cột. Món nào lỗi thì báo và dừng — báo
    * "xong cả bàn" khi còn dòng chưa ghi được là nói dối người bưng bê.
    */
-  const advanceOrder = async (card: KitchenCard, status: KitchenItemStatusType) => {
+  const advanceOrder = async (
+    card: KitchenCard,
+    status: KitchenItemStatusType,
+  ) => {
     const targets = card.items.filter((item) => {
       if (status === 'COOKING') return item.kitchenStatus === 'PENDING';
       return item.kitchenStatus !== 'READY';
@@ -298,7 +324,9 @@ export default function KitchenBoard({
         <div>
           <h1 className="text-lg font-semibold">{t('Màn hình bếp')}</h1>
           <p className="text-sm text-muted-foreground">
-            {t('Mỗi thẻ là một đơn. Bấm nhận làm rồi bấm xong; huỷ món thì dòng biến mất ngay.')}
+            {t(
+              'Mỗi thẻ là một đơn. Bấm nhận làm rồi bấm xong; huỷ món thì dòng biến mất ngay.',
+            )}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -307,7 +335,11 @@ export default function KitchenBoard({
             data-testid="kitchen-connection"
             className="gap-1"
           >
-            {connected ? <Wifi className="h-3 w-3" /> : <WifiOff className="h-3 w-3" />}
+            {connected ? (
+              <Wifi className="h-3 w-3" />
+            ) : (
+              <WifiOff className="h-3 w-3" />
+            )}
             {connected ? t('Đang kết nối') : t('Mất kết nối')}
           </Badge>
           <Button
@@ -317,7 +349,11 @@ export default function KitchenBoard({
             onClick={() => void snapshot.refetch()}
             disabled={snapshot.isFetching}
           >
-            <RefreshCw className={snapshot.isFetching ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} />
+            <RefreshCw
+              className={
+                snapshot.isFetching ? 'h-4 w-4 animate-spin' : 'h-4 w-4'
+              }
+            />
             <span className="ml-1">{t('Tải lại')}</span>
           </Button>
         </div>
@@ -335,8 +371,12 @@ export default function KitchenBoard({
             >
               <header className="flex items-center justify-between border-b px-3 py-2">
                 <span className="flex items-center gap-2 text-sm font-semibold">
-                  {column.status === 'COOKING' ? <ChefHat className="h-4 w-4" /> : null}
-                  {column.status === 'READY' ? <Check className="h-4 w-4" /> : null}
+                  {column.status === 'COOKING' ? (
+                    <ChefHat className="h-4 w-4" />
+                  ) : null}
+                  {column.status === 'READY' ? (
+                    <Check className="h-4 w-4" />
+                  ) : null}
                   {t(column.labelKey)}
                 </span>
                 <Badge variant="secondary">{rows.length}</Badge>
@@ -350,12 +390,16 @@ export default function KitchenBoard({
                   </Loading>
                 )}
                 {!snapshot.isLoading && rows.length === 0 && (
-                  <p className="px-1 py-6 text-center text-xs text-muted-foreground">{t('Chưa có đơn')}</p>
+                  <p className="px-1 py-6 text-center text-xs text-muted-foreground">
+                    {t('Chưa có đơn')}
+                  </p>
                 )}
                 {rows.map((card) => {
                   const waiting = minutesWaiting(card.oldestSentAt);
                   const busy = busyOrderId === card.orderId;
-                  const doneCount = card.items.filter((item) => item.kitchenStatus === 'READY').length;
+                  const doneCount = card.items.filter(
+                    (item) => item.kitchenStatus === 'READY',
+                  ).length;
                   const late = waiting >= 15 && card.column !== 'READY';
 
                   return (
@@ -374,7 +418,9 @@ export default function KitchenBoard({
                             </span>
                           </p>
                           {card.guestName ? (
-                            <p className="truncate text-xs text-muted-foreground">{card.guestName}</p>
+                            <p className="truncate text-xs text-muted-foreground">
+                              {card.guestName}
+                            </p>
                           ) : null}
                         </div>
                         <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
@@ -383,14 +429,24 @@ export default function KitchenBoard({
                       </div>
 
                       {/* ĐẦY ĐỦ món của đơn: bếp phải thấy cả bàn, không phải một dòng */}
-                      <ul className="mt-2 space-y-1" data-testid={`kitchen-card-items-${card.orderId}`}>
+                      <ul
+                        className="mt-2 space-y-1"
+                        data-testid={`kitchen-card-items-${card.orderId}`}
+                      >
                         {card.items.map((item) => (
-                          <li key={item.id} className="flex items-center justify-between gap-2">
+                          <li
+                            key={item.id}
+                            className="flex items-center justify-between gap-2"
+                          >
                             <span className="min-w-0 truncate">
-                              <span className="tabular-nums font-medium">{item.quantity}×</span>{' '}
+                              <span className="tabular-nums font-medium">
+                                {item.quantity}×
+                              </span>{' '}
                               {item.productName}
                               {item.skuValue ? (
-                                <span className="ml-1 text-[11px] text-muted-foreground">{item.skuValue}</span>
+                                <span className="ml-1 text-[11px] text-muted-foreground">
+                                  {item.skuValue}
+                                </span>
                               ) : null}
                             </span>
                             {item.kitchenStatus === 'PENDING' ? (
@@ -424,9 +480,13 @@ export default function KitchenBoard({
 
                       <div className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground">
                         <span>
-                          {t('{done}/{total} món xong', { done: doneCount, total: card.items.length })}
+                          {t('{done}/{total} món xong', {
+                            done: doneCount,
+                            total: card.items.length,
+                          })}
                         </span>
-                        {card.orderStatus === 'PAID' || card.orderStatus === 'CANCELLED' ? (
+                        {card.orderStatus === 'PAID' ||
+                        card.orderStatus === 'CANCELLED' ? (
                           <Badge variant="outline">{card.orderStatus}</Badge>
                         ) : null}
                       </div>
@@ -440,7 +500,11 @@ export default function KitchenBoard({
                             disabled={busy || updateStatus.isPending}
                             onClick={() => void advanceOrder(card, 'COOKING')}
                           >
-                            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
+                            {busy ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              <ArrowRight className="h-4 w-4" />
+                            )}
                             <span className="ml-1">{t('Nhận cả đơn')}</span>
                           </Button>
                         )}
@@ -452,7 +516,11 @@ export default function KitchenBoard({
                             disabled={busy || updateStatus.isPending}
                             onClick={() => void advanceOrder(card, 'READY')}
                           >
-                            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+                            {busy ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              <Check className="h-4 w-4" />
+                            )}
                             <span className="ml-1">{t('Xong cả đơn')}</span>
                           </Button>
                         )}
@@ -464,7 +532,11 @@ export default function KitchenBoard({
                             disabled={busy || serveMutation.isPending}
                             onClick={() => void serve(card)}
                           >
-                            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+                            {busy ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              <Check className="h-4 w-4" />
+                            )}
                             <span className="ml-1">{t('Đã lên món')}</span>
                           </Button>
                         )}

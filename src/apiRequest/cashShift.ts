@@ -14,7 +14,9 @@ const prefix = '/cash-shifts';
 export const cashShiftApiRequest = {
   /** Ca đang mở của chi nhánh; `payload` là null khi chưa mở ca */
   current: () => http.get<CashShiftDetailTypeRes | null>(`${prefix}/current`),
-  list: (query: { page?: number; limit?: number; status?: 'OPEN' | 'CLOSED' } = {}) => {
+  list: (
+    query: { page?: number; limit?: number; status?: 'OPEN' | 'CLOSED' } = {},
+  ) => {
     const searchParams = new URLSearchParams();
     if (query.page) searchParams.set('page', String(query.page));
     if (query.limit) searchParams.set('limit', String(query.limit));

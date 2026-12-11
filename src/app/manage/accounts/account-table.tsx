@@ -121,11 +121,16 @@ export const columns: ColumnDef<AccountItem>[] = [
     accessorKey: 'branch',
     header: tr('Chi nhánh'),
     cell: ({ row }) => {
-      const branch = row.original.branch as { name: string; code: string } | null | undefined;
+      const branch = row.original.branch as
+        | { name: string; code: string }
+        | null
+        | undefined;
       return branch ? (
         <div className="grid gap-0.5">
           <span>{branch.name}</span>
-          <span className="font-mono text-xs text-muted-foreground">{branch.code}</span>
+          <span className="font-mono text-xs text-muted-foreground">
+            {branch.code}
+          </span>
         </div>
       ) : (
         <span className="text-muted-foreground">{tr('Chưa gán')}</span>
@@ -179,10 +184,14 @@ export const columns: ColumnDef<AccountItem>[] = [
           <DropdownMenuContent align="end">
             <DropdownMenuLabel>Actions</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={openEditEmployee}>{tr("Sửa")}</DropdownMenuItem>
+            <DropdownMenuItem onClick={openEditEmployee}>
+              {tr('Sửa')}
+            </DropdownMenuItem>
             {/* bấm thẳng sang trang Phân quyền, mở đúng vai trò của nhân viên này */}
             <DropdownMenuItem asChild>
-              <Link href={`/manage/roles?role=${(row.original as any).roleId ?? ''}`}>
+              <Link
+                href={`/manage/roles?role=${(row.original as any).roleId ?? ''}`}
+              >
                 {tr('Phân quyền')}
               </Link>
             </DropdownMenuItem>
@@ -210,7 +219,7 @@ function AlertDialogDeleteAccount({
       try {
         const resuft = await mutateAsync(employeeDelete.id);
         setEmployeeDelete(null);
-        toast.success(tr("Xóa thành công"));
+        toast.success(tr('Xóa thành công'));
       } catch (error) {
         throw error;
       }
@@ -227,7 +236,7 @@ function AlertDialogDeleteAccount({
     >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{tr("Xóa nhân viên?")}</AlertDialogTitle>
+          <AlertDialogTitle>{tr('Xóa nhân viên?')}</AlertDialogTitle>
           <AlertDialogDescription>
             Tài khoản{' '}
             <span className="bg-foreground text-primary-foreground rounded px-1">
@@ -375,7 +384,10 @@ export default function AccountTable() {
             </TableHeader>
             <TableBody>
               {listAccounts.isPending ? (
-                <SkeletonRows columns={columns.length} label={tr('Đang tải danh sách nhân viên…')} />
+                <SkeletonRows
+                  columns={columns.length}
+                  label={tr('Đang tải danh sách nhân viên…')}
+                />
               ) : table.getRowModel().rows?.length ? (
                 table.getRowModel().rows.map((row) => (
                   <TableRow

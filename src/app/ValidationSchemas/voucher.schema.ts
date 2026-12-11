@@ -40,12 +40,15 @@ export const CreateVoucherBody = z
     }
     if (
       data.usageLimit &&
-      (!/^\d+$/.test(data.usageLimit) || Number(data.usageLimit) < 1 || Number(data.usageLimit) > 1_000_000)
+      (!/^\d+$/.test(data.usageLimit) ||
+        Number(data.usageLimit) < 1 ||
+        Number(data.usageLimit) > 1_000_000)
     ) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['usageLimit'],
-        message: 'Số lượt phải là số nguyên dương, tối đa 1.000.000 (để trống = không giới hạn)',
+        message:
+          'Số lượt phải là số nguyên dương, tối đa 1.000.000 (để trống = không giới hạn)',
       });
     }
   });

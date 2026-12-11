@@ -1,6 +1,10 @@
 import http from '@/lib/http';
 
-export type StockVarianceReasonType = 'LOST' | 'DAMAGED' | 'BROKEN' | 'WRONG_ENTRY';
+export type StockVarianceReasonType =
+  | 'LOST'
+  | 'DAMAGED'
+  | 'BROKEN'
+  | 'WRONG_ENTRY';
 export type StocktakeStatusType = 'OPEN' | 'CLOSED' | 'CANCELLED';
 
 export type StocktakeLineType = {
@@ -106,32 +110,51 @@ const prefix = '/stocktakes';
 const toQueryString = (query: Record<string, string | number | undefined>) => {
   const searchParams = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) {
-    if (value !== undefined && value !== '') searchParams.set(key, String(value));
+    if (value !== undefined && value !== '')
+      searchParams.set(key, String(value));
   }
   const qs = searchParams.toString();
   return qs ? `?${qs}` : '';
 };
 
 /** `http` trả `{ status, payload }`; màn hình chỉ cần payload nên bóc ngay tại đây */
-const unwrap = <T,>(response: { payload: T | null }): T => {
+const unwrap = <T>(response: { payload: T | null }): T => {
   if (response.payload === null) throw new Error('Error.EmptyResponse');
   return response.payload;
 };
 
 export const stocktakeApiRequest = {
   list: async (query: StocktakeQueryType = {}) =>
-    unwrap(await http.get<StocktakeListType>(`${prefix}${toQueryString(query)}`)),
-  detail: async (id: number) => unwrap(await http.get<StocktakeSessionType>(`${prefix}/${id}`)),
+    unwrap(
+      await http.get<StocktakeListType>(`${prefix}${toQueryString(query)}`),
+    ),
+  detail: async (id: number) =>
+    unwrap(await http.get<StocktakeSessionType>(`${prefix}/${id}`)),
   /** Mở phiên: BE chụp tồn sổ hiện tại của mọi nguyên liệu (hoặc danh sách chỉ định) */
-  open: async (body: { branchId?: number; note?: string; ingredientIds?: number[] }) =>
-    unwrap(await http.post<StocktakeSessionType>(prefix, body)),
+  open: async (body: {
+    branchId?: number;
+    note?: string;
+    ingredientIds?: number[];
+  }) => unwrap(await http.post<StocktakeSessionType>(prefix, body)),
   recordCounts: async (
     id: number,
-    lines: { ingredientId: number; countedQty: number; reason?: StockVarianceReasonType; note?: string }[],
-  ) => unwrap(await http.patch<StocktakeSessionType>(`${prefix}/${id}/counts`, { lines })),
+    lines: {
+      ingredientId: number;
+      countedQty: number;
+      reason?: StockVarianceReasonType;
+      note?: string;
+    }[],
+  ) =>
+    unwrap(
+      await http.patch<StocktakeSessionType>(`${prefix}/${id}/counts`, {
+        lines,
+      }),
+    ),
   /** Chốt: tồn = số đếm + một bút toán điều chỉnh; 422 khi có dòng lệch chưa khai lý do */
   close: async (id: number, body: { note?: string } = {}) =>
-    unwrap(await http.post<StocktakeSessionType>(`${prefix}/${id}/close`, body)),
+    unwrap(
+      await http.post<StocktakeSessionType>(`${prefix}/${id}/close`, body),
+    ),
   cancel: async (id: number) =>
     unwrap(await http.post<StocktakeSessionType>(`${prefix}/${id}/cancel`, {})),
   createWaste: async (body: {
@@ -144,12 +167,19 @@ export const stocktakeApiRequest = {
   }) => unwrap(await http.post<StockWasteType>(`${prefix}/wastes`, body)),
   listWastes: async (query: WasteQueryType) =>
     unwrap(
-      await http.get<{ data: StockWasteType[]; total: number; page: number; limit: number }>(
-        `${prefix}/wastes${toQueryString(query)}`,
-      ),
+      await http.get<{
+        data: StockWasteType[];
+        total: number;
+        page: number;
+        limit: number;
+      }>(`${prefix}/wastes${toQueryString(query)}`),
     ),
   wasteReport: async (query: WasteQueryType) =>
-    unwrap(await http.get<WasteReportType>(`${prefix}/reports/waste${toQueryString(query)}`)),
+    unwrap(
+      await http.get<WasteReportType>(
+        `${prefix}/reports/waste${toQueryString(query)}`,
+      ),
+    ),
   /**
    * Nguyên liệu cho ô chọn của form hao hụt. `GET /ingredients` mặc định `limit=10` nên phải xin
    * rõ số lượng, nếu không danh sách chỉ hiện 10 dòng đầu và người dùng không chọn được nguyên liệu
@@ -157,8 +187,8 @@ export const stocktakeApiRequest = {
    */
   ingredientOptions: async () =>
     unwrap(
-      await http.get<{ data: { id: number; name: string; unitId: string; stock: number }[] }>(
-        '/ingredients?limit=500',
-      ),
+      await http.get<{
+        data: { id: number; name: string; unitId: string; stock: number }[];
+      }>('/ingredients?limit=500'),
     ),
 };

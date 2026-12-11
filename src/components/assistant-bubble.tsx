@@ -39,7 +39,8 @@ type Entry =
   | { id: number; role: 'assistant'; result: AssistantResponseType }
   | { id: number; role: 'error'; text: string };
 
-const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), Math.max(min, max));
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(Math.max(value, min), Math.max(min, max));
 
 /** Góc dưới-phải mặc định; đọc vị trí đã lưu nếu có và còn nằm trong màn hình. */
 function readSavedPosition(): Anchor | null {
@@ -47,10 +48,17 @@ function readSavedPosition(): Anchor | null {
     const raw = window.localStorage.getItem(POSITION_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Anchor;
-    if (typeof parsed?.x !== 'number' || typeof parsed?.y !== 'number') return null;
+    if (typeof parsed?.x !== 'number' || typeof parsed?.y !== 'number')
+      return null;
     const maxX = window.innerWidth - SIZE - EDGE;
     const maxY = window.innerHeight - SIZE - EDGE;
-    if (parsed.x < EDGE || parsed.y < EDGE || parsed.x > maxX || parsed.y > maxY) return null;
+    if (
+      parsed.x < EDGE ||
+      parsed.y < EDGE ||
+      parsed.x > maxX ||
+      parsed.y > maxY
+    )
+      return null;
     return parsed;
   } catch {
     return null;
@@ -70,19 +78,28 @@ export default function AssistantBubble() {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const nextId = useRef(1);
-  const dragState = useRef<{ dx: number; dy: number; moved: boolean } | null>(null);
+  const dragState = useRef<{ dx: number; dy: number; moved: boolean } | null>(
+    null,
+  );
 
   const allowed = useMemo(() => {
     const permissions = profile?.payload?.role?.permissions;
     if (!permissions) return false;
     return permissions.some(
-      (permission) => permission.method?.toUpperCase() === 'POST' && permission.path === '/assistant/messages',
+      (permission) =>
+        permission.method?.toUpperCase() === 'POST' &&
+        permission.path === '/assistant/messages',
     );
   }, [profile]);
 
   // Vị trí chỉ đọc được ở client; đặt mặc định góc dưới-phải.
   useEffect(() => {
-    setPos(readSavedPosition() ?? { x: window.innerWidth - SIZE - EDGE - 8, y: window.innerHeight - SIZE - EDGE - 8 });
+    setPos(
+      readSavedPosition() ?? {
+        x: window.innerWidth - SIZE - EDGE - 8,
+        y: window.innerHeight - SIZE - EDGE - 8,
+      },
+    );
   }, []);
 
   // Giữ bong bóng trong khung khi đổi kích thước cửa sổ / xoay máy.
@@ -106,49 +123,77 @@ export default function AssistantBubble() {
   }, [open]);
 
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
+    scrollRef.current?.scrollTo({
+      top: scrollRef.current.scrollHeight,
+      behavior: 'smooth',
+    });
   }, [entries, mutation.isPending]);
 
-  const onPointerDown = useCallback((event: React.PointerEvent<HTMLButtonElement>) => {
-    if (event.button !== 0) return;
-    const rect = bubbleRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    dragState.current = { dx: event.clientX - rect.left, dy: event.clientY - rect.top, moved: false };
-    setDragging(true);
-    event.currentTarget.setPointerCapture(event.pointerId);
-  }, []);
+  const onPointerDown = useCallback(
+    (event: React.PointerEvent<HTMLButtonElement>) => {
+      if (event.button !== 0) return;
+      const rect = bubbleRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      dragState.current = {
+        dx: event.clientX - rect.left,
+        dy: event.clientY - rect.top,
+        moved: false,
+      };
+      setDragging(true);
+      event.currentTarget.setPointerCapture(event.pointerId);
+    },
+    [],
+  );
 
-  const onPointerMove = useCallback((event: React.PointerEvent<HTMLButtonElement>) => {
-    const state = dragState.current;
-    if (!state) return;
-    const x = clamp(event.clientX - state.dx, EDGE, window.innerWidth - SIZE - EDGE);
-    const y = clamp(event.clientY - state.dy, EDGE, window.innerHeight - SIZE - EDGE);
-    if (Math.abs(event.movementX) + Math.abs(event.movementY) > 1) state.moved = true;
-    setPos({ x, y });
-  }, []);
+  const onPointerMove = useCallback(
+    (event: React.PointerEvent<HTMLButtonElement>) => {
+      const state = dragState.current;
+      if (!state) return;
+      const x = clamp(
+        event.clientX - state.dx,
+        EDGE,
+        window.innerWidth - SIZE - EDGE,
+      );
+      const y = clamp(
+        event.clientY - state.dy,
+        EDGE,
+        window.innerHeight - SIZE - EDGE,
+      );
+      if (Math.abs(event.movementX) + Math.abs(event.movementY) > 1)
+        state.moved = true;
+      setPos({ x, y });
+    },
+    [],
+  );
 
-  const onPointerUp = useCallback((event: React.PointerEvent<HTMLButtonElement>) => {
-    const state = dragState.current;
-    dragState.current = null;
-    setDragging(false);
-    event.currentTarget.releasePointerCapture?.(event.pointerId);
-    if (!state) return;
-    if (state.moved) {
-      // Kéo thì chỉ lưu vị trí, KHÔNG mở chat (tránh bấm nhầm sau khi kéo).
-      setPos((current) => {
-        if (current) {
-          try {
-            window.localStorage.setItem(POSITION_KEY, JSON.stringify(current));
-          } catch {
-            /* localStorage bị chặn (chế độ riêng tư) — vẫn dùng được trong phiên này */
+  const onPointerUp = useCallback(
+    (event: React.PointerEvent<HTMLButtonElement>) => {
+      const state = dragState.current;
+      dragState.current = null;
+      setDragging(false);
+      event.currentTarget.releasePointerCapture?.(event.pointerId);
+      if (!state) return;
+      if (state.moved) {
+        // Kéo thì chỉ lưu vị trí, KHÔNG mở chat (tránh bấm nhầm sau khi kéo).
+        setPos((current) => {
+          if (current) {
+            try {
+              window.localStorage.setItem(
+                POSITION_KEY,
+                JSON.stringify(current),
+              );
+            } catch {
+              /* localStorage bị chặn (chế độ riêng tư) — vẫn dùng được trong phiên này */
+            }
           }
-        }
-        return current;
-      });
-    } else {
-      setOpen((value) => !value);
-    }
-  }, []);
+          return current;
+        });
+      } else {
+        setOpen((value) => !value);
+      }
+    },
+    [],
+  );
 
   if (profileLoading || !allowed || !pos) return null;
 
@@ -164,17 +209,30 @@ export default function AssistantBubble() {
         onSuccess: (response) => {
           const payload = response.payload;
           if (!payload) {
-            setEntries((prev) => [...prev, { id: nextId.current++, role: 'error', text: 'Trợ lý trả về dữ liệu rỗng.' }]);
+            setEntries((prev) => [
+              ...prev,
+              {
+                id: nextId.current++,
+                role: 'error',
+                text: 'Trợ lý trả về dữ liệu rỗng.',
+              },
+            ]);
             return;
           }
-          setEntries((prev) => [...prev, { id: nextId.current++, role: 'assistant', result: payload }]);
+          setEntries((prev) => [
+            ...prev,
+            { id: nextId.current++, role: 'assistant', result: payload },
+          ]);
         },
         onError: (error) => {
           const message =
             error instanceof HttpError
               ? (error.payload?.message ?? 'Không gọi được trợ lý.')
               : 'Không gọi được trợ lý.';
-          setEntries((prev) => [...prev, { id: nextId.current++, role: 'error', text: message }]);
+          setEntries((prev) => [
+            ...prev,
+            { id: nextId.current++, role: 'error', text: message },
+          ]);
         },
       },
     );
@@ -194,9 +252,15 @@ export default function AssistantBubble() {
   const placeAbove = spaceAbove >= 220 || spaceAbove >= spaceBelow;
   const maxHeight = Math.max(200, placeAbove ? spaceAbove : spaceBelow);
   const preferredHeight = Math.min(PANEL_H, maxHeight);
-  const panelTop = placeAbove ? pos.y - gap - preferredHeight : pos.y + SIZE + gap;
+  const panelTop = placeAbove
+    ? pos.y - gap - preferredHeight
+    : pos.y + SIZE + gap;
   const panelStyle = {
-    left: clamp(pos.x + SIZE / 2 - panelWidth / 2, EDGE, window.innerWidth - panelWidth - EDGE),
+    left: clamp(
+      pos.x + SIZE / 2 - panelWidth / 2,
+      EDGE,
+      window.innerWidth - panelWidth - EDGE,
+    ),
     top: clamp(panelTop, EDGE, window.innerHeight - preferredHeight - EDGE),
     width: panelWidth,
     height: preferredHeight,
@@ -212,7 +276,10 @@ export default function AssistantBubble() {
           style={panelStyle}
         >
           <header className="flex items-center gap-2 border-b bg-muted/40 px-3 py-2">
-            <GripHorizontal className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+            <GripHorizontal
+              className="size-4 shrink-0 text-muted-foreground"
+              aria-hidden
+            />
             <span className="text-sm font-semibold">Trợ lý</span>
             <Badge variant="outline" className="text-[10px]">
               không lưu hội thoại
@@ -244,12 +311,16 @@ export default function AssistantBubble() {
             </div>
           </header>
 
-          <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto p-3" aria-live="polite">
+          <div
+            ref={scrollRef}
+            className="flex-1 space-y-3 overflow-y-auto p-3"
+            aria-live="polite"
+          >
             {entries.length === 0 ? (
               <div className="space-y-2">
                 <p className="text-xs text-muted-foreground">
-                  Hỏi về doanh thu, món bán chạy hoặc cách dùng hệ thống. Đừng nhập SĐT, tên khách
-                  hay API key.
+                  Hỏi về doanh thu, món bán chạy hoặc cách dùng hệ thống. Đừng
+                  nhập SĐT, tên khách hay API key.
                 </p>
                 {[
                   'Trợ lý này làm được gì?',
@@ -291,11 +362,15 @@ export default function AssistantBubble() {
                   <div key={entry.id} className="max-w-[92%] space-y-1">
                     <div className="w-fit rounded-2xl rounded-bl-sm border bg-muted/40 px-3 py-2 text-sm">
                       {/* Text thuần: tên món từ DB không bao giờ được render thành HTML. */}
-                      <p className="whitespace-pre-line">{entry.result.answer}</p>
+                      <p className="whitespace-pre-line">
+                        {entry.result.answer}
+                      </p>
                     </div>
                     {/* Chỉ hiện phạm vi chi nhánh. Model và nguồn budget là chi tiết kỹ thuật,
                         người dùng quán không cần thấy. */}
-                    <p className="text-[10px] text-muted-foreground">{entry.result.scope.label}</p>
+                    <p className="text-[10px] text-muted-foreground">
+                      {entry.result.scope.label}
+                    </p>
                   </div>
                 ),
               )

@@ -104,7 +104,9 @@ export default function EditEmployee({
   useEffect(() => {
     if (data) {
       const { email, name, roleId, status, phoneNumber, avatar, branchId } =
-        (dataUser as UserTypeWithRolePermissions & { branchId?: number | null }) || {};
+        (dataUser as UserTypeWithRolePermissions & {
+          branchId?: number | null;
+        }) || {};
       form.reset({
         avatar: avatar ?? '',
         email: email ?? '',
@@ -123,7 +125,9 @@ export default function EditEmployee({
   async function submit(value: UpdateUserBodyType) {
     // Chi nhánh bắt buộc với nhân viên (trừ ADMIN). Không gửi `branchId` = giữ nguyên,
     // nên chỉ chặn khi người dùng chủ động bỏ trống.
-    const selectedRole = roles.find((role: any) => Number(role.id) === Number(value.roleId));
+    const selectedRole = roles.find(
+      (role: any) => Number(role.id) === Number(value.roleId),
+    );
     const needsBranch = selectedRole && selectedRole.name !== 'ADMIN';
     if (needsBranch && !(value as any).branchId) {
       toast.error(t('Vui lòng chọn chi nhánh cho nhân viên'));
@@ -157,7 +161,7 @@ export default function EditEmployee({
       if (!body.phoneNumber) delete (body as any).phoneNumber;
       if (!body.avatar) delete (body as any).avatar;
       const result = await updateAccountMutation.mutateAsync(body);
-      toast.success(t("Cập nhật thành công"));
+      toast.success(t('Cập nhật thành công'));
       reset();
       onSubmitSuccess?.();
     } catch (error) {
@@ -182,7 +186,7 @@ export default function EditEmployee({
     >
       <DialogContent className="sm:max-w-[600px] max-h-screen overflow-auto">
         <DialogHeader>
-          <DialogTitle>{t("Cập nhật tài khoản")}</DialogTitle>
+          <DialogTitle>{t('Cập nhật tài khoản')}</DialogTitle>
           <DialogDescription>
             <T>Các trường tên, email, mật khẩu là bắt buộc</T>
           </DialogDescription>
@@ -204,19 +208,26 @@ export default function EditEmployee({
                   <FormItem>
                     <div className="flex flex-wrap items-start gap-3">
                       <Avatar className="aspect-square h-[100px] w-[100px] rounded-md object-cover">
-                        <AvatarImage src={previewAvatarFromFile ?? ''} alt={name || 'Avatar'} />
+                        <AvatarImage
+                          src={previewAvatarFromFile ?? ''}
+                          alt={name || 'Avatar'}
+                        />
                         <AvatarFallback className="rounded-none">
                           {name || 'Avatar'}
                         </AvatarFallback>
                       </Avatar>
                       <ImageUpload
                         className="w-full max-w-xs"
-                        value={file ? [{ file }] : avatar ? [{ url: avatar }] : []}
+                        value={
+                          file ? [{ file }] : avatar ? [{ url: avatar }] : []
+                        }
                         onFilesChange={(files) => {
                           const picked = files[0];
                           if (!picked) return;
                           setFile(picked);
-                          field.onChange('http://localhost:3000/' + picked.name);
+                          field.onChange(
+                            'http://localhost:3000/' + picked.name,
+                          );
                         }}
                         onRemove={() => {
                           setFile(null);
@@ -234,7 +245,7 @@ export default function EditEmployee({
                 render={({ field }) => (
                   <FormItem>
                     <div className="grid grid-cols-4 items-center justify-items-start gap-4">
-                      <Label htmlFor="name">{t("Tên")}</Label>
+                      <Label htmlFor="name">{t('Tên')}</Label>
                       <div className="col-span-3 w-full space-y-2">
                         <Input
                           id="name"
@@ -274,7 +285,7 @@ export default function EditEmployee({
                 render={({ field }) => (
                   <FormItem>
                     <div className="grid grid-cols-4 items-center justify-items-start gap-4">
-                      <Label htmlFor="phoneNumber">{t("Số điện thoại")}</Label>
+                      <Label htmlFor="phoneNumber">{t('Số điện thoại')}</Label>
                       <div className="col-span-3 w-full space-y-2">
                         <Input
                           id="phoneNumber"
@@ -294,7 +305,7 @@ export default function EditEmployee({
                 render={({ field }) => (
                   <FormItem>
                     <div className="grid grid-cols-4 items-center justify-items-start gap-4">
-                      <Label htmlFor="status">{t("Trạng thái")}</Label>
+                      <Label htmlFor="status">{t('Trạng thái')}</Label>
                       <div className="col-span-3 w-full space-y-2">
                         <select
                           id="status"
@@ -304,9 +315,11 @@ export default function EditEmployee({
                           }
                           className="w-full border rounded px-2 py-1"
                         >
-                          <option value="ACTIVE">{t("Hoạt động")}</option>
-                          <option value="INACTIVE">{t("Không hoạt động")}</option>
-                          <option value="BLOCKED">{t("Bị khóa")}</option>
+                          <option value="ACTIVE">{t('Hoạt động')}</option>
+                          <option value="INACTIVE">
+                            {t('Không hoạt động')}
+                          </option>
+                          <option value="BLOCKED">{t('Bị khóa')}</option>
                         </select>
                         <FormMessage />
                       </div>
@@ -320,7 +333,7 @@ export default function EditEmployee({
                 render={({ field }) => (
                   <FormItem>
                     <div className="grid grid-cols-4 items-center justify-items-start gap-4">
-                      <Label htmlFor="roleId">{t("Vai trò")}</Label>
+                      <Label htmlFor="roleId">{t('Vai trò')}</Label>
                       <div className="col-span-3 w-full space-y-2">
                         <select
                           id="roleId"
@@ -328,7 +341,7 @@ export default function EditEmployee({
                           value={field.value ?? 0}
                           className="w-full border rounded px-2 py-1"
                         >
-                          <option value={0}>{t("Chọn vai trò")}</option>
+                          <option value={0}>{t('Chọn vai trò')}</option>
                           {roles.map((role) => (
                             <option key={role.id} value={role.id}>
                               {role.name}
@@ -349,7 +362,8 @@ export default function EditEmployee({
                   <FormItem>
                     <div className="grid grid-cols-4 items-center justify-items-start gap-4">
                       <Label htmlFor="branchId">
-                        {t('Chi nhánh')} <span className="text-destructive">*</span>
+                        {t('Chi nhánh')}{' '}
+                        <span className="text-destructive">*</span>
                       </Label>
                       <div className="col-span-3 w-full space-y-2">
                         <select
@@ -357,7 +371,9 @@ export default function EditEmployee({
                           className="w-full border rounded px-2 py-1"
                           value={String(field.value ?? '')}
                           onChange={(e) =>
-                            field.onChange(e.target.value ? Number(e.target.value) : null)
+                            field.onChange(
+                              e.target.value ? Number(e.target.value) : null,
+                            )
                           }
                         >
                           <option value="">{t('— Chọn chi nhánh —')}</option>
@@ -380,7 +396,9 @@ export default function EditEmployee({
                 render={({ field }) => (
                   <FormItem>
                     <div className="grid grid-cols-4 items-center justify-items-start gap-4">
-                      <Label htmlFor="changePassword">{t("Đổi mật khẩu")}</Label>
+                      <Label htmlFor="changePassword">
+                        {t('Đổi mật khẩu')}
+                      </Label>
                       <div className="col-span-3 w-full space-y-2">
                         <Switch
                           checked={field.value}
@@ -400,7 +418,9 @@ export default function EditEmployee({
                     render={({ field }) => (
                       <FormItem>
                         <div className="grid grid-cols-4 items-center justify-items-start gap-4">
-                          <Label htmlFor="newPassword">{t("Mật khẩu mới")}</Label>
+                          <Label htmlFor="newPassword">
+                            {t('Mật khẩu mới')}
+                          </Label>
                           <div className="col-span-3 w-full space-y-2">
                             <Input
                               id="newPassword"

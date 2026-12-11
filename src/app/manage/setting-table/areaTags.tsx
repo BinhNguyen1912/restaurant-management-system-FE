@@ -45,7 +45,7 @@ export default function AreaTags({
   const areaTags = data?.payload?.data || [];
   if (isLoading) {
     return (
-      <Loading className="flex flex-wrap gap-2" label={t("Đang tải khu vực…")}>
+      <Loading className="flex flex-wrap gap-2" label={t('Đang tải khu vực…')}>
         {Array.from({ length: 5 }, (_, index) => (
           <Skeleton key={index} width={96} height={32} radius={999} />
         ))}
@@ -62,11 +62,11 @@ export default function AreaTags({
 
     try {
       await deleteAreaMutation.mutateAsync(areaToDelete.id);
-      toast.success(t("Xóa khu vực thành công"));
+      toast.success(t('Xóa khu vực thành công'));
       setDeleteDialogOpen(false);
       setAreaToDelete(null);
     } catch (error) {
-      toast.error(t("Xóa khu vực thất bại"));
+      toast.error(t('Xóa khu vực thất bại'));
       console.error('Delete area error:', error);
     }
   };
@@ -87,7 +87,7 @@ export default function AreaTags({
     <>
       <div className="mb-4">
         <div className="flex items-center justify-between mb-2">
-          <h2 className="text-xl font-bold">{t("Khu vực")}</h2>
+          <h2 className="text-xl font-bold">{t('Khu vực')}</h2>
           <Button
             variant="outline"
             size="sm"
@@ -168,14 +168,14 @@ export default function AreaTags({
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{t("Xác nhận xóa")}</AlertDialogTitle>
+            <AlertDialogTitle>{t('Xác nhận xóa')}</AlertDialogTitle>
             <AlertDialogDescription>
               Bạn có chắc chắn muốn xóa khu vực "{areaToDelete?.name}"? Hành
               động này không thể hoàn tác.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{t("Hủy")}</AlertDialogCancel>
+            <AlertDialogCancel>{t('Hủy')}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
               className="bg-red-600 hover:bg-red-700"

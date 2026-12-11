@@ -1,8 +1,13 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'D:/res-mana-system/.ux-probe/node_modules/playwright-core');
+const { chromium } = require(
+  process.env.PLAYWRIGHT_MODULE ||
+    'D:/res-mana-system/.ux-probe/node_modules/playwright-core',
+);
 const base = process.env.TEST_BASE_URL || 'http://localhost:3000';
-const chrome = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const chrome =
+  process.env.CHROME_PATH ||
+  'C:/Program Files/Google/Chrome/Application/chrome.exe';
 
 /*
  * Layout phải nhất quán ở MỌI bề ngang, không chỉ vài mốc đẹp.
@@ -30,54 +35,92 @@ const VIEWPORTS = [
 ];
 
 for (const viewport of VIEWPORTS) {
-  test(`login layout holds together at ${viewport.width}x${viewport.height}`, { timeout: 30000 }, async () => {
-    const browser = await chromium.launch({ executablePath: chrome, headless: true });
-    try {
-      const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
-      await page.emulateMedia({ reducedMotion: 'reduce' });
-      await page.goto(base + '/auth/login');
-      await page.waitForFunction(() => document.querySelector('[data-testid="login-form-shell"]') !== null);
-      await page.waitForTimeout(200);
-
-      const m = await page.evaluate(() => {
-        const box = (sel) => {
-          const el = document.querySelector(sel);
-          if (!el) return null;
-          const rect = el.getBoundingClientRect();
-          if (!rect.width && !rect.height) return null;
-          return { x: rect.x, y: rect.y, width: rect.width, height: rect.height, right: rect.right, bottom: rect.bottom };
-        };
-        return {
-          brand: box('[data-testid="login-brand-panel"]'),
-          eco: box('[data-testid="login-ecosystem"]'),
-          form: box('[data-testid="login-form-panel"]'),
-          shell: box('[data-testid="login-form-shell"]'),
-          email: box('input[name="email"]'),
-          scrollH: document.documentElement.scrollHeight,
-          scrollW: document.documentElement.scrollWidth,
-          innerH: window.innerHeight,
-          innerW: window.innerWidth,
-        };
+  test(
+    `login layout holds together at ${viewport.width}x${viewport.height}`,
+    { timeout: 30000 },
+    async () => {
+      const browser = await chromium.launch({
+        executablePath: chrome,
+        headless: true,
       });
+      try {
+        const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await page.goto(base + '/auth/login');
+        await page.waitForFunction(
+          () =>
+            document.querySelector('[data-testid="login-form-shell"]') !== null,
+        );
+        await page.waitForTimeout(200);
 
-      // Không bao giờ cuộn ngang, ở mọi bề ngang.
-      assert.ok(m.scrollW <= m.innerW + 1, `tràn ngang: ${m.scrollW} > ${m.innerW}`);
+        const m = await page.evaluate(() => {
+          const box = (sel) => {
+            const el = document.querySelector(sel);
+            if (!el) return null;
+            const rect = el.getBoundingClientRect();
+            if (!rect.width && !rect.height) return null;
+            return {
+              x: rect.x,
+              y: rect.y,
+              width: rect.width,
+              height: rect.height,
+              right: rect.right,
+              bottom: rect.bottom,
+            };
+          };
+          return {
+            brand: box('[data-testid="login-brand-panel"]'),
+            eco: box('[data-testid="login-ecosystem"]'),
+            form: box('[data-testid="login-form-panel"]'),
+            shell: box('[data-testid="login-form-shell"]'),
+            email: box('input[name="email"]'),
+            scrollH: document.documentElement.scrollHeight,
+            scrollW: document.documentElement.scrollWidth,
+            innerH: window.innerHeight,
+            innerW: window.innerWidth,
+          };
+        });
 
-      const twoColumn = Boolean(m.brand && m.eco && m.form && m.form.x >= m.eco.right - 1);
-      if (twoColumn) {
-        // Hai cột: sơ đồ bên trái, form bên phải, cùng hàng.
-        assert.ok(m.form.x > m.eco.x, 'form phải nằm bên phải sơ đồ');
-        assert.ok(Math.abs(m.form.y - m.eco.y) < m.eco.height, 'form và sơ đồ phải cùng một hàng');
-        assert.ok(m.scrollH <= m.innerH + 2, `trang hai cột không được cuộn: ${m.scrollH} > ${m.innerH}`);
-        assert.ok(m.form.bottom <= m.innerH + 2, `form tràn đáy: ${Math.round(m.form.bottom)} > ${m.innerH}`);
-      } else {
-        // Một cột / mobile: chỉ form, và trang phải vừa một màn hình.
-        assert.ok(m.email, 'form đăng nhập phải hiện');
-        assert.equal(m.brand, null, 'một cột thì panel minh hoạ phải ẩn hẳn, không chiếm chỗ');
-        assert.ok(m.scrollH <= m.innerH + 2, `trang một cột không được cuộn: ${m.scrollH} > ${m.innerH}`);
+        // Không bao giờ cuộn ngang, ở mọi bề ngang.
+        assert.ok(
+          m.scrollW <= m.innerW + 1,
+          `tràn ngang: ${m.scrollW} > ${m.innerW}`,
+        );
+
+        const twoColumn = Boolean(
+          m.brand && m.eco && m.form && m.form.x >= m.eco.right - 1,
+        );
+        if (twoColumn) {
+          // Hai cột: sơ đồ bên trái, form bên phải, cùng hàng.
+          assert.ok(m.form.x > m.eco.x, 'form phải nằm bên phải sơ đồ');
+          assert.ok(
+            Math.abs(m.form.y - m.eco.y) < m.eco.height,
+            'form và sơ đồ phải cùng một hàng',
+          );
+          assert.ok(
+            m.scrollH <= m.innerH + 2,
+            `trang hai cột không được cuộn: ${m.scrollH} > ${m.innerH}`,
+          );
+          assert.ok(
+            m.form.bottom <= m.innerH + 2,
+            `form tràn đáy: ${Math.round(m.form.bottom)} > ${m.innerH}`,
+          );
+        } else {
+          // Một cột / mobile: chỉ form, và trang phải vừa một màn hình.
+          assert.ok(m.email, 'form đăng nhập phải hiện');
+          assert.equal(
+            m.brand,
+            null,
+            'một cột thì panel minh hoạ phải ẩn hẳn, không chiếm chỗ',
+          );
+          assert.ok(
+            m.scrollH <= m.innerH + 2,
+            `trang một cột không được cuộn: ${m.scrollH} > ${m.innerH}`,
+          );
+        }
+      } finally {
+        await browser.close();
       }
-    } finally {
-      await browser.close();
-    }
-  });
+    },
+  );
 }

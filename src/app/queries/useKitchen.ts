@@ -1,4 +1,9 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 
 import {
   kitchenApiRequest,
@@ -31,8 +36,13 @@ export const useGetKitchenSnapshot = (branchId?: number) => {
 export const useUpdateKitchenItemStatus = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ itemId, status }: { itemId: number; status: KitchenItemStatusType }) =>
-      kitchenApiRequest.updateStatus(itemId, status),
+    mutationFn: ({
+      itemId,
+      status,
+    }: {
+      itemId: number;
+      status: KitchenItemStatusType;
+    }) => kitchenApiRequest.updateStatus(itemId, status),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: KITCHEN_QUERY_KEY });
     },
@@ -46,14 +56,21 @@ export const useUpdateKitchenItemStatus = () => {
 export const useSendToKitchen = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ orderId, body }: { orderId: number; body?: SendToKitchenBodyType }) =>
-      kitchenApiRequest.send(orderId, body ?? {}),
+    mutationFn: ({
+      orderId,
+      body,
+    }: {
+      orderId: number;
+      body?: SendToKitchenBodyType;
+    }) => kitchenApiRequest.send(orderId, body ?? {}),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: KITCHEN_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: ['orders'] });
       // Chi tiết đơn: gửi bếp xong thì nút phải tắt và dòng phải hiện trạng thái bếp — không
       // invalidate khoá này là màn hình vẫn tưởng 'chưa gửi' và cho bấm lại (BE trả 400 vô ích).
-      queryClient.invalidateQueries({ queryKey: ['order-detail', variables.orderId] });
+      queryClient.invalidateQueries({
+        queryKey: ['order-detail', variables.orderId],
+      });
     },
   });
 };

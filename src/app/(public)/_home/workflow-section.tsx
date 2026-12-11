@@ -171,7 +171,10 @@ export function WorkflowSection() {
                     // nó bỏ hẳn thuộc tính. Bản giao có `inert` trên ba panel đang ẩn,
                     // và `inert` là thứ chặn tab/focus vào panel ẩn — thiếu nó thì bàn
                     // phím vẫn tab được vào nội dung không nhìn thấy.
-                    {...({ inert: visible ? undefined : '' } as Record<string, unknown>)}
+                    {...({ inert: visible ? undefined : '' } as Record<
+                      string,
+                      unknown
+                    >)}
                   >
                     {item.graphic}
                     <div className="micro-copy">

@@ -18,8 +18,12 @@ export default function Dashboard() {
       <div className="space-y-2">
         <Card x-chunk="dashboard-06-chunk-0">
           <CardHeader>
-            <CardTitle><T>Tài khoản</T></CardTitle>
-            <CardDescription><T>Quản lý tài khoản nhân viên</T></CardDescription>
+            <CardTitle>
+              <T>Tài khoản</T>
+            </CardTitle>
+            <CardDescription>
+              <T>Quản lý tài khoản nhân viên</T>
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <Suspense>

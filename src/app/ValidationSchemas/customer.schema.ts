@@ -64,7 +64,14 @@ export type CustomerDetailType = CustomerType & {
 
 /** Hai loại dòng lịch sử KHÁC hình dạng — union phân biệt theo `type` để không đọc field optional. */
 export type CustomerPointEntryType =
-  | { type: 'EARNED'; at: string; points: number; orderId: number; amount: number; branchName: string }
+  | {
+      type: 'EARNED';
+      at: string;
+      points: number;
+      orderId: number;
+      amount: number;
+      branchName: string;
+    }
   | {
       type: 'REDEEMED';
       at: string;
@@ -83,7 +90,10 @@ export type CustomerListResType = {
   limit: number;
 };
 
-export type CustomerDetailResType = { message: string; data: CustomerDetailType };
+export type CustomerDetailResType = {
+  message: string;
+  data: CustomerDetailType;
+};
 
 /**
  * Đơn còn trừ được điểm của khách — BE tính sẵn `maxRedeemPoints` (trần theo hoá đơn) để FE không
@@ -101,7 +111,10 @@ export type CustomerOpenOrderType = {
   createdAt: string;
 };
 
-export type CustomerOpenOrdersResType = { message: string; data: CustomerOpenOrderType[] };
+export type CustomerOpenOrdersResType = {
+  message: string;
+  data: CustomerOpenOrderType[];
+};
 
 /**
  * Đồng ý xử lý dữ liệu cá nhân (NĐ 13/2023) — theo từng mục đích.
@@ -121,7 +134,10 @@ export type CustomerConsentStateType = {
   active: boolean;
 };
 
-export type CustomerConsentResType = { message: string; data: CustomerConsentStateType[] };
+export type CustomerConsentResType = {
+  message: string;
+  data: CustomerConsentStateType[];
+};
 
 export type CustomerPointsResType = {
   message: string;
@@ -152,14 +168,23 @@ export type CustomerReportResType = {
     newCustomers: number;
     returningCustomers: number;
     repeatRate: number;
-    topCustomers: { id: number; name: string; phone: string; orderCount: number; totalSpend: number }[];
+    topCustomers: {
+      id: number;
+      name: string;
+      phone: string;
+      orderCount: number;
+      totalSpend: number;
+    }[];
   };
 };
 
 /** Form đổi điểm: validate ở FE cho phản hồi nhanh, BE vẫn kiểm lại số dư và tính hợp lệ của đơn. */
 export const RedeemPointsBody = z.object({
   orderId: z.coerce.number().int().positive('Chọn hoá đơn cần trừ điểm'),
-  points: z.coerce.number().int('Số điểm phải là số nguyên').positive('Số điểm phải lớn hơn 0'),
+  points: z.coerce
+    .number()
+    .int('Số điểm phải là số nguyên')
+    .positive('Số điểm phải lớn hơn 0'),
 });
 
 export type RedeemPointsBodyType = z.infer<typeof RedeemPointsBody>;

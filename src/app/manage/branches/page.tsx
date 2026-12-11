@@ -1,5 +1,11 @@
 import { Suspense } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import BranchTable from '@/app/manage/branches/branch-table';
 import { T } from '@/components/t';
 
@@ -13,8 +19,8 @@ export default function BranchesPage() {
           </CardTitle>
           <CardDescription>
             <T>
-              Mỗi chi nhánh có bàn, đơn, nhân viên và báo cáo riêng. Nhân viên đăng nhập sẽ làm việc trên
-              chi nhánh được gán.
+              Mỗi chi nhánh có bàn, đơn, nhân viên và báo cáo riêng. Nhân viên
+              đăng nhập sẽ làm việc trên chi nhánh được gán.
             </T>
           </CardDescription>
         </CardHeader>

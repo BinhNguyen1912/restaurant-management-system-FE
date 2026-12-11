@@ -10,8 +10,16 @@ import { format, getDictionary, translate } from '@/i18n/messages';
  * Đọc cookie mỗi lần gọi nên khi đổi ngôn ngữ (router.refresh) là câu chữ đổi theo.
  * Trong component thì vẫn ưu tiên `useI18n()` để có thêm `setLocale`.
  */
-export function tr(key: string, vars?: Record<string, string | number>): string {
+export function tr(
+  key: string,
+  vars?: Record<string, string | number>,
+): string {
   const locale = readLocaleCookie();
   const dictionary = getDictionary(locale);
-  return format(translate(dictionary, key) ?? translate(getDictionary(DEFAULT_LOCALE), key) ?? key, vars);
+  return format(
+    translate(dictionary, key) ??
+      translate(getDictionary(DEFAULT_LOCALE), key) ??
+      key,
+    vars,
+  );
 }

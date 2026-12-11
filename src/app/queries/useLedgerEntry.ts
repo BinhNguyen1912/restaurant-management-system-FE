@@ -1,4 +1,7 @@
-import { ledgerEntryApiRequest, LedgerEntryQuery } from '@/apiRequest/ledgerEntry';
+import {
+  ledgerEntryApiRequest,
+  LedgerEntryQuery,
+} from '@/apiRequest/ledgerEntry';
 import { useQuery } from '@tanstack/react-query';
 
 export const useGetLedgerEntries = (query: LedgerEntryQuery) => {
@@ -16,9 +19,16 @@ export const useGetLedgerIntegrity = () => {
   });
 };
 
-export const useGetCashBook = (query: { fromDate?: string; toDate?: string; branchId?: number } = {}) =>
+export const useGetCashBook = (
+  query: { fromDate?: string; toDate?: string; branchId?: number } = {},
+) =>
   useQuery({
-    queryKey: ['cash-book', query.fromDate ?? '', query.toDate ?? '', query.branchId ?? ''],
+    queryKey: [
+      'cash-book',
+      query.fromDate ?? '',
+      query.toDate ?? '',
+      query.branchId ?? '',
+    ],
     queryFn: () => ledgerEntryApiRequest.cashBook(query),
   });
 

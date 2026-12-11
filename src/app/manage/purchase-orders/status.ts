@@ -5,7 +5,10 @@ import { PurchaseOrderStatusType } from '@/apiRequest/purchaseOrder';
  *
  * Khoá i18n là câu tiếng Việt (bản gốc) — cùng quy ước với phần còn lại của màn hình quản lý.
  */
-export const PURCHASE_ORDER_STATUS_LABEL_KEY: Record<PurchaseOrderStatusType, string> = {
+export const PURCHASE_ORDER_STATUS_LABEL_KEY: Record<
+  PurchaseOrderStatusType,
+  string
+> = {
   DRAFT: 'Nháp',
   ORDERED: 'Đã đặt',
   PARTIALLY_RECEIVED: 'Nhận một phần',

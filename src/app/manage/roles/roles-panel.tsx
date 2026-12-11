@@ -20,7 +20,9 @@ const SYSTEM_ROLES = ['ADMIN', 'STAFF', 'USER', 'GUEST'];
 export default function RolesPanel() {
   const { t } = useI18n();
   const { data, isLoading } = useGetRoleListQuery();
-  const roles = (data?.payload?.data ?? []).filter((role: any) => role.isActive !== false);
+  const roles = (data?.payload?.data ?? []).filter(
+    (role: any) => role.isActive !== false,
+  );
   // `?role=<id>` để từ bảng Nhân viên bấm thẳng sang vai trò của người đó
   const searchParams = useSearchParams();
   const roleFromUrl = Number(searchParams.get('role') ?? '') || null;
@@ -35,13 +37,17 @@ export default function RolesPanel() {
       return;
     }
     if (roleId !== null || roles.length === 0) return;
-    const firstEditable = roles.find((role: any) => role.name !== 'ADMIN') ?? roles[0];
+    const firstEditable =
+      roles.find((role: any) => role.name !== 'ADMIN') ?? roles[0];
     setRoleId(firstEditable.id);
   }, [roles, roleId, roleFromUrl]);
 
   if (isLoading) {
     return (
-      <Loading className="grid gap-4 md:grid-cols-[240px_1fr]" label={t('Đang tải danh sách vai trò…')}>
+      <Loading
+        className="grid gap-4 md:grid-cols-[240px_1fr]"
+        label={t('Đang tải danh sách vai trò…')}
+      >
         <div className="grid gap-2">
           {Array.from({ length: 4 }, (_, index) => (
             <Skeleton key={index} height={40} radius={10} />
@@ -51,12 +57,24 @@ export default function RolesPanel() {
       </Loading>
     );
   }
-  if (roles.length === 0) return <p className="text-sm text-muted-foreground">{t('Chưa có vai trò nào')}</p>;
+  if (roles.length === 0)
+    return (
+      <p className="text-sm text-muted-foreground">
+        {t('Chưa có vai trò nào')}
+      </p>
+    );
 
   const current = roles.find((role: any) => role.id === roleId) ?? roles[0];
 
   const removeCurrent = async () => {
-    if (!window.confirm(t('Xoá vai trò {role}? Người dùng đang mang vai trò này sẽ mất quyền truy cập.', { role: current.name })))
+    if (
+      !window.confirm(
+        t(
+          'Xoá vai trò {role}? Người dùng đang mang vai trò này sẽ mất quyền truy cập.',
+          { role: current.name },
+        ),
+      )
+    )
       return;
     try {
       await deleteRole.mutateAsync(current.id);
@@ -71,34 +89,41 @@ export default function RolesPanel() {
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap gap-1 rounded-lg bg-muted p-1">
-        {roles.map((role: any) => (
-          <Button
-            key={role.id}
-            variant="ghost"
-            size="sm"
-            onClick={() => setRoleId(role.id)}
-            className={cn(
-              'rounded-md',
-              role.id === current.id && 'bg-background font-medium shadow-sm',
-            )}
-          >
+          {roles.map((role: any) => (
+            <Button
+              key={role.id}
+              variant="ghost"
+              size="sm"
+              onClick={() => setRoleId(role.id)}
+              className={cn(
+                'rounded-md',
+                role.id === current.id && 'bg-background font-medium shadow-sm',
+              )}
+            >
               {role.name}
             </Button>
           ))}
         </div>
         <div className="flex items-center gap-2">
           {!SYSTEM_ROLES.includes(current.name) && (
-            <Button variant="outline" size="sm" onClick={removeCurrent} disabled={deleteRole.isPending}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={removeCurrent}
+              disabled={deleteRole.isPending}
+            >
               <Trash2 className="mr-2 h-4 w-4" />
               {t('Xoá vai trò')}
             </Button>
           )}
-          <CreateRoleDialog
-            onCreated={(newRoleId) => setRoleId(newRoleId)}
-          />
+          <CreateRoleDialog onCreated={(newRoleId) => setRoleId(newRoleId)} />
         </div>
       </div>
-      <PermissionMatrix key={current.id} roleId={current.id} roleName={current.name} />
+      <PermissionMatrix
+        key={current.id}
+        roleId={current.id}
+        roleName={current.name}
+      />
     </div>
   );
 }

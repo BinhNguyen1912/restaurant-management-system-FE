@@ -16,7 +16,10 @@ export function LocaleSwitcher({ className }: { className?: string }) {
   const activeIndex = Math.max(0, SUPPORTED_LOCALES.indexOf(locale));
 
   return (
-    <div className={`flex items-center ${className ?? ''}`} data-testid="locale-switcher">
+    <div
+      className={`flex items-center ${className ?? ''}`}
+      data-testid="locale-switcher"
+    >
       <div
         role="group"
         aria-label="Ngôn ngữ / Language"
@@ -37,7 +40,9 @@ export function LocaleSwitcher({ className }: { className?: string }) {
             aria-pressed={locale === item}
             onClick={() => setLocale(item)}
             className={`relative z-10 h-full flex-1 rounded-full text-[11px] font-semibold uppercase leading-none transition-colors duration-300 ${
-              locale === item ? 'text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+              locale === item
+                ? 'text-primary-foreground'
+                : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             {LABELS[item]}

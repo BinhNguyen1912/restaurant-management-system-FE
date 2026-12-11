@@ -51,9 +51,18 @@ export default function ReceiveDialog({
   useEffect(() => {
     if (!open || !order) return;
     setQuantities(
-      Object.fromEntries(order.lines.map((line) => [line.id, line.remainingQty > 0 ? String(line.remainingQty) : ''])),
+      Object.fromEntries(
+        order.lines.map((line) => [
+          line.id,
+          line.remainingQty > 0 ? String(line.remainingQty) : '',
+        ]),
+      ),
     );
-    setCosts(Object.fromEntries(order.lines.map((line) => [line.id, String(line.unitCost)])));
+    setCosts(
+      Object.fromEntries(
+        order.lines.map((line) => [line.id, String(line.unitCost)]),
+      ),
+    );
     setNote('');
   }, [open, order]);
 
@@ -70,7 +79,9 @@ export default function ReceiveDialog({
   const previewTotal = order.lines.reduce((sum, line) => {
     const qty = Number(quantities[line.id] ?? 0);
     const cost = costs[line.id] === '' ? line.unitCost : Number(costs[line.id]);
-    return sum + (Number.isFinite(qty) && Number.isFinite(cost) ? qty * cost : 0);
+    return (
+      sum + (Number.isFinite(qty) && Number.isFinite(cost) ? qty * cost : 0)
+    );
   }, 0);
 
   const submit = async () => {
@@ -101,7 +112,9 @@ export default function ReceiveDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{t('Nhận hàng cho đơn {code}', { code: order.code })}</DialogTitle>
+          <DialogTitle>
+            {t('Nhận hàng cho đơn {code}', { code: order.code })}
+          </DialogTitle>
           <DialogDescription>
             {t(
               'Nhập số lượng thực nhận từng dòng. Mỗi dòng nhận được ghi một phiếu nhập kho và cộng vào tồn ngay.',
@@ -119,14 +132,17 @@ export default function ReceiveDialog({
               <div>
                 <p className="text-sm font-medium">{line.ingredientName}</p>
                 <p className="text-xs text-muted-foreground">
-                  {t('Đặt')} {line.orderedQty} · {t('Đã nhận')} {line.receivedQty} · {t('Còn lại')}{' '}
+                  {t('Đặt')} {line.orderedQty} · {t('Đã nhận')}{' '}
+                  {line.receivedQty} · {t('Còn lại')}{' '}
                   <span className="font-medium text-foreground">
                     {line.remainingQty} {line.unitId}
                   </span>
                 </p>
               </div>
               <div className="grid gap-1">
-                <Label htmlFor={`receive-qty-${line.id}`}>{t('Nhận lần này')}</Label>
+                <Label htmlFor={`receive-qty-${line.id}`}>
+                  {t('Nhận lần này')}
+                </Label>
                 <Input
                   id={`receive-qty-${line.id}`}
                   data-testid={`receive-qty-${line.id}`}
@@ -134,11 +150,18 @@ export default function ReceiveDialog({
                   min="0"
                   step="0.001"
                   value={quantities[line.id] ?? ''}
-                  onChange={(event) => setQuantities({ ...quantities, [line.id]: event.target.value })}
+                  onChange={(event) =>
+                    setQuantities({
+                      ...quantities,
+                      [line.id]: event.target.value,
+                    })
+                  }
                 />
               </div>
               <div className="grid gap-1">
-                <Label htmlFor={`receive-cost-${line.id}`}>{t('Đơn giá thực nhận')}</Label>
+                <Label htmlFor={`receive-cost-${line.id}`}>
+                  {t('Đơn giá thực nhận')}
+                </Label>
                 <Input
                   id={`receive-cost-${line.id}`}
                   data-testid={`receive-cost-${line.id}`}
@@ -146,7 +169,9 @@ export default function ReceiveDialog({
                   min="0"
                   step="1"
                   value={costs[line.id] ?? ''}
-                  onChange={(event) => setCosts({ ...costs, [line.id]: event.target.value })}
+                  onChange={(event) =>
+                    setCosts({ ...costs, [line.id]: event.target.value })
+                  }
                 />
               </div>
             </div>
@@ -166,17 +191,28 @@ export default function ReceiveDialog({
 
           <p className="text-right text-sm text-muted-foreground">
             {t('Giá trị đợt này')}:{' '}
-            <span className="font-medium text-foreground" data-testid="receive-total">
+            <span
+              className="font-medium text-foreground"
+              data-testid="receive-total"
+            >
               {formatCurrency(previewTotal)}
             </span>
           </p>
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
+          <Button
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+            disabled={saving}
+          >
             {t('Huỷ')}
           </Button>
-          <Button onClick={submit} disabled={saving} data-testid="receive-submit">
+          <Button
+            onClick={submit}
+            disabled={saving}
+            data-testid="receive-submit"
+          >
             {saving ? t('Đang lưu…') : t('Xác nhận nhận hàng')}
           </Button>
         </DialogFooter>

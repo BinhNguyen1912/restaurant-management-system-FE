@@ -27,13 +27,19 @@ export const reservationRequestApi = {
     if (query && Object.keys(query).length) {
       const params = new URLSearchParams();
       Object.entries(query).forEach(([key, value]) => {
-        if (value !== undefined && value !== null) params.append(key, String(value));
+        if (value !== undefined && value !== null)
+          params.append(key, String(value));
       });
       const s = params.toString();
       qs = s ? `?${s}` : '';
     }
-    return http.get<GetListReservationStaffResType>(`${prefix}/listReservation${qs}`);
+    return http.get<GetListReservationStaffResType>(
+      `${prefix}/listReservation${qs}`,
+    );
   },
   act: (id: number, action: ReservationActionType) =>
-    http.post<ReservationTransitionResType>(`${prefix}/${id}/${actionRoute[action]}`, {}),
+    http.post<ReservationTransitionResType>(
+      `${prefix}/${id}/${actionRoute[action]}`,
+      {},
+    ),
 };

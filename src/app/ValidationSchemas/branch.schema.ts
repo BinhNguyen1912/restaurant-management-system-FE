@@ -42,7 +42,9 @@ export const branchUsageSchema = z
   .optional();
 export type BranchUsageType = z.infer<typeof branchUsageSchema>;
 
-export const branchRowSchema = branchSettingsSchema.extend({ usage: branchUsageSchema });
+export const branchRowSchema = branchSettingsSchema.extend({
+  usage: branchUsageSchema,
+});
 export type BranchRowType = z.infer<typeof branchRowSchema>;
 
 export const createBranchBodySchema = z.object({

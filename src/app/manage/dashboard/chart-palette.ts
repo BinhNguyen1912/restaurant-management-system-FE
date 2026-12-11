@@ -30,4 +30,5 @@ export const MONEY_COLORS = {
   net: '#10b981',
 } as const;
 
-export const colorAt = (index: number) => CHART_PALETTE[index % CHART_PALETTE.length];
+export const colorAt = (index: number) =>
+  CHART_PALETTE[index % CHART_PALETTE.length];

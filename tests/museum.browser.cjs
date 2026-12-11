@@ -68,7 +68,9 @@ async function newPage(locale) {
 
 test('index liệt kê đủ tám phòng và có liên kết tới từng phòng', async () => {
   const { page, context, errors } = await newPage('vi');
-  const response = await page.goto(`${BASE_URL}/museum`, { waitUntil: 'networkidle' });
+  const response = await page.goto(`${BASE_URL}/museum`, {
+    waitUntil: 'networkidle',
+  });
   assert.strictEqual(response.status(), 200);
 
   for (const slug of CHAPTERS) {
@@ -88,12 +90,20 @@ test('mỗi phòng render nội dung, nhãn mức chắc chắn và câu chưa b
     const response = await page.goto(`${BASE_URL}/museum/${slug}`, {
       waitUntil: 'networkidle',
     });
-    assert.strictEqual(response.status(), 200, `${slug} trả ${response.status()}`);
+    assert.strictEqual(
+      response.status(),
+      200,
+      `${slug} trả ${response.status()}`,
+    );
 
     const text = await page.locator('article').innerText();
     // `innerText` trả chữ đã qua CSS `uppercase`, nên so sánh không phân biệt hoa thường.
     assert.match(text, /Phòng \d \/ 8/i, `${slug} thiếu số phòng`);
-    assert.match(text, /Điều chúng ta chưa biết/i, `${slug} thiếu câu chưa biết`);
+    assert.match(
+      text,
+      /Điều chúng ta chưa biết/i,
+      `${slug} thiếu câu chưa biết`,
+    );
     assert.match(
       text,
       /Đã xác minh|Có nguồn, cần lưu ý|Truyền thuyết|Đang tranh luận|Chưa xác minh/i,
@@ -126,7 +136,9 @@ test('ảnh hiện vật tải được và không có lỗi console', async () 
   await page.goto(`${BASE_URL}/museum/origin`, { waitUntil: 'networkidle' });
   const image = page.locator('figure img');
   assert.strictEqual(await image.count(), 1);
-  const loaded = await image.evaluate((element) => element.complete && element.naturalWidth > 0);
+  const loaded = await image.evaluate(
+    (element) => element.complete && element.naturalWidth > 0,
+  );
   assert.ok(loaded, 'ảnh trống đồng không tải được');
   assert.deepStrictEqual(errors, []);
   await context.close();
@@ -145,10 +157,17 @@ test('trang chủ dẫn CTA tới thực đơn thật thay vì nút trơ', async
   // CTA nằm trong `ClientOnly`, chỉ có sau khi hydrate.
   const menuLinks = page.locator('a[href="/guest/menu"]');
   await menuLinks.first().waitFor({ state: 'attached', timeout: 30_000 });
-  assert.ok((await menuLinks.count()) > 0, 'không có CTA nào dẫn tới /guest/menu');
+  assert.ok(
+    (await menuLinks.count()) > 0,
+    'không có CTA nào dẫn tới /guest/menu',
+  );
   // Nút cũ không có handler; kiểm tra không còn nút trơ mang nhãn đó.
   const inertButton = page.locator('button', { hasText: 'Thêm vào giỏ' });
-  assert.strictEqual(await inertButton.count(), 0, 'vẫn còn nút "Thêm vào giỏ" trơ');
+  assert.strictEqual(
+    await inertButton.count(),
+    0,
+    'vẫn còn nút "Thêm vào giỏ" trơ',
+  );
   await context.close();
 });
 
@@ -156,9 +175,13 @@ test('ba điểm ngắt hiển thị không tràn ngang', async () => {
   const { page, context, errors } = await newPage('vi');
   for (const width of [375, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto(`${BASE_URL}/museum/dynasties`, { waitUntil: 'networkidle' });
+    await page.goto(`${BASE_URL}/museum/dynasties`, {
+      waitUntil: 'networkidle',
+    });
     const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
     );
     assert.ok(overflow <= 1, `tràn ngang ${overflow}px ở ${width}px`);
   }

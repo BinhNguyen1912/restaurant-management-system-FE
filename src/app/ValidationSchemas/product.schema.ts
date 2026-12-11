@@ -588,7 +588,11 @@ export const UpdateProductBodySchema = ProductSchema.pick({
     name: ProductNameInputSchema,
     images: ProductImagesInputSchema,
     // Update: không bắt buộc gửi mô tả — không gửi thì BE giữ nguyên mô tả cũ
-    description: z.string().trim().max(500, 'Mô tả tối đa 500 ký tự').optional(),
+    description: z
+      .string()
+      .trim()
+      .max(500, 'Mô tả tối đa 500 ký tự')
+      .optional(),
     categories: z.array(z.coerce.number().int().positive()),
     skus: z.array(UpsertSKUBodySchema),
     // không gửi = giữ nguyên; gửi null = quay về mức của chi nhánh

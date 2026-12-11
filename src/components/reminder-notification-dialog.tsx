@@ -78,7 +78,7 @@ export default function ReminderNotificationDialog({
 
   const handleComplete = async () => {
     if (!pendingLog) {
-      toast.warning(t("Không tìm thấy log để đánh dấu hoàn thành"));
+      toast.warning(t('Không tìm thấy log để đánh dấu hoàn thành'));
       return;
     }
 
@@ -92,7 +92,7 @@ export default function ReminderNotificationDialog({
         id: reminder.reminderId,
         logId: Number(pendingLog.id),
       });
-      toast.success(t("Đã đánh dấu lời nhắc hoàn thành!"));
+      toast.success(t('Đã đánh dấu lời nhắc hoàn thành!'));
       // Refetch bảng lời nhắc sau khi hoàn thành
       queryClient.invalidateQueries({ queryKey: ['reminders'] });
     } catch (error: any) {

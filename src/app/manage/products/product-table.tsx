@@ -173,25 +173,29 @@ export const columns: ColumnDef<GetListProductsResType['data'][0]>[] = [
           <DropdownMenuContent align="end">
             <DropdownMenuLabel>Actions</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={openEditDish}>{tr("Sửa")}</DropdownMenuItem>
+            <DropdownMenuItem onClick={openEditDish}>
+              {tr('Sửa')}
+            </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <div className="flex items-center gap-2">
                 <ProductTranslationsDialog
                   productId={row.original.id}
                   productName={row.original.name}
-                  translations={
-                    ((row.original as any).productTranslations ?? []).map((item: any) => ({
-                      id: item.id,
-                      languageId: item.languageId,
-                      name: item.name,
-                      description: item.description ?? '',
-                    }))
-                  }
+                  translations={(
+                    (row.original as any).productTranslations ?? []
+                  ).map((item: any) => ({
+                    id: item.id,
+                    languageId: item.languageId,
+                    name: item.name,
+                    description: item.description ?? '',
+                  }))}
                 />
                 <span>{tr('Bản dịch')}</span>
               </div>
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={openDeleteDish}>{tr("Xóa")}</DropdownMenuItem>
+            <DropdownMenuItem onClick={openDeleteDish}>
+              {tr('Xóa')}
+            </DropdownMenuItem>
             <DropdownMenuItem onClick={openDeleteDish}>
               <T>Xem chi tiết</T>
             </DropdownMenuItem>
@@ -218,7 +222,7 @@ function AlertDialogDeleteDish({
       try {
         await mutateAsync(dishDelete.id);
         setDishDelete(null);
-        toast.success(tr("Xóa món thành coong"));
+        toast.success(tr('Xóa món thành coong'));
       } catch (error) {
         throw error;
       }
@@ -235,7 +239,7 @@ function AlertDialogDeleteDish({
     >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{tr("Xóa món ăn?")}</AlertDialogTitle>
+          <AlertDialogTitle>{tr('Xóa món ăn?')}</AlertDialogTitle>
           <AlertDialogDescription>
             Món{' '}
             <span className="bg-foreground text-primary-foreground rounded px-1">
@@ -321,7 +325,7 @@ export default function DishTable() {
         />
         <div className="flex items-center py-4">
           <Input
-            placeholder={tr("Lọc tên")}
+            placeholder={tr('Lọc tên')}
             value={(table.getColumn('name')?.getFilterValue() as string) ?? ''}
             onChange={(event) =>
               table.getColumn('name')?.setFilterValue(event.target.value)
@@ -354,7 +358,10 @@ export default function DishTable() {
             </TableHeader>
             <TableBody className="text-center">
               {productsQuery.isPending ? (
-                <SkeletonRows columns={columns.length} label={tr('Đang tải danh sách sản phẩm…')} />
+                <SkeletonRows
+                  columns={columns.length}
+                  label={tr('Đang tải danh sách sản phẩm…')}
+                />
               ) : table.getRowModel().rows?.length ? (
                 table.getRowModel().rows.map((row) => (
                   <TableRow

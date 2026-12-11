@@ -21,7 +21,11 @@ export const reconciliationSchema = z.object({
   }),
   vnpayClearingBalance: z.number(),
   paymentsWithoutEntry: z.array(
-    z.object({ paymentId: z.number(), method: z.string().nullable(), amount: z.number() }),
+    z.object({
+      paymentId: z.number(),
+      method: z.string().nullable(),
+      amount: z.number(),
+    }),
   ),
   checkedAt: z.string(),
 });
@@ -40,7 +44,13 @@ export type SettleVnpayBodyType = z.infer<typeof settleVnpayBodySchema>;
  */
 export const reconciliationItemSchema = z.object({
   id: z.number(),
-  kind: z.enum(['MATCHED', 'MISSING_IN_LEDGER', 'AMOUNT_MISMATCH', 'DUPLICATE', 'STATUS_MISMATCH']),
+  kind: z.enum([
+    'MATCHED',
+    'MISSING_IN_LEDGER',
+    'AMOUNT_MISMATCH',
+    'DUPLICATE',
+    'STATUS_MISMATCH',
+  ]),
   refType: z.enum(['PAYMENT', 'VNPAY']),
   refId: z.number(),
   paymentId: z.number().nullable(),
@@ -90,4 +100,6 @@ export const reconciliationRunDetailSchema = z.object({
   run: reconciliationRunSchema,
   items: z.array(reconciliationItemSchema),
 });
-export type ReconciliationRunDetailType = z.infer<typeof reconciliationRunDetailSchema>;
+export type ReconciliationRunDetailType = z.infer<
+  typeof reconciliationRunDetailSchema
+>;

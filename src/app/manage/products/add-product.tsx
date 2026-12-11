@@ -101,7 +101,10 @@ export default function AddDish() {
   }, []);
 
   const setVariants = (next: CreateProductFormType['variants']) => {
-    form.setValue('variants', next, { shouldDirty: true, shouldValidate: true });
+    form.setValue('variants', next, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
   };
 
   /** Xoá file tạm + thu hồi blob preview của 1 ảnh tuỳ chọn biến thể */
@@ -195,9 +198,8 @@ export default function AddDish() {
     optionIndex: number,
     file: File,
   ) => {
-    const previous = form.getValues('variants')[variantIndex]?.valueOption[
-      optionIndex
-    ]?.image;
+    const previous =
+      form.getValues('variants')[variantIndex]?.valueOption[optionIndex]?.image;
     if (previous && variantFiles[previous]) {
       URL.revokeObjectURL(previous);
       setVariantFiles((prev) => {
@@ -238,14 +240,14 @@ export default function AddDish() {
       (variant) => !variant.value.trim(),
     );
     if (invalidVariant) {
-      toast.error(t("Tên biến thể không được để trống"));
+      toast.error(t('Tên biến thể không được để trống'));
       return;
     }
     const invalidOption = values.variants.find((variant) =>
       variant.valueOption.some((option) => !option.value.trim()),
     );
     if (invalidOption) {
-      toast.error(t("Giá trị tuỳ chọn của biến thể không được để trống"));
+      toast.error(t('Giá trị tuỳ chọn của biến thể không được để trống'));
       return;
     }
 
@@ -261,7 +263,9 @@ export default function AddDish() {
         values.variants.map(async (variant) => {
           const valueOption = await Promise.all(
             variant.valueOption.map(async (option) => {
-              const file = option.image ? variantFiles[option.image] : undefined;
+              const file = option.image
+                ? variantFiles[option.image]
+                : undefined;
               if (file) {
                 const [url] = await mediaApiRequest.uploadMany([file]);
                 return { ...option, image: url };
@@ -312,7 +316,7 @@ export default function AddDish() {
       };
 
       await addProductMutation.mutateAsync(body);
-      toast.success(t("Thêm món ăn thành công!"));
+      toast.success(t('Thêm món ăn thành công!'));
       handleOpenChange(false);
     } catch (error) {
       console.error('[add-product] create failed', error);
@@ -333,7 +337,7 @@ export default function AddDish() {
 
       <DialogContent className="sm:max-w-[900px] max-h-screen overflow-auto">
         <DialogHeader>
-          <DialogTitle>{t("Thêm món ăn")}</DialogTitle>
+          <DialogTitle>{t('Thêm món ăn')}</DialogTitle>
         </DialogHeader>
 
         <Form {...form}>
@@ -383,9 +387,9 @@ export default function AddDish() {
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("Tên món ăn")}</FormLabel>
+                      <FormLabel>{t('Tên món ăn')}</FormLabel>
                       <FormControl>
-                        <Input placeholder={t("VD: Phở bò")} {...field} />
+                        <Input placeholder={t('VD: Phở bò')} {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -397,12 +401,14 @@ export default function AddDish() {
                   name="description"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("Mô tả")}</FormLabel>
+                      <FormLabel>{t('Mô tả')}</FormLabel>
                       <FormControl>
                         <Textarea
                           rows={2}
                           maxLength={500}
-                          placeholder={t("Mô tả ngắn về món ăn (không bắt buộc)")}
+                          placeholder={t(
+                            'Mô tả ngắn về món ăn (không bắt buộc)',
+                          )}
                           {...field}
                           value={field.value ?? ''}
                         />
@@ -418,14 +424,16 @@ export default function AddDish() {
                     name="basePrice"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{t("Giá cơ bản")}</FormLabel>
+                        <FormLabel>{t('Giá cơ bản')}</FormLabel>
                         <FormControl>
                           <Input
                             id="base-price"
                             type="number"
                             min={0}
                             step={1000}
-                            value={Number.isFinite(field.value) ? field.value : ''}
+                            value={
+                              Number.isFinite(field.value) ? field.value : ''
+                            }
                             onChange={(e) =>
                               field.onChange(
                                 e.target.value === ''
@@ -445,14 +453,16 @@ export default function AddDish() {
                     name="virtualPrice"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{t("Giá ảo")}</FormLabel>
+                        <FormLabel>{t('Giá ảo')}</FormLabel>
                         <FormControl>
                           <Input
                             id="virtual-price"
                             type="number"
                             min={0}
                             step={1000}
-                            value={Number.isFinite(field.value) ? field.value : ''}
+                            value={
+                              Number.isFinite(field.value) ? field.value : ''
+                            }
                             onChange={(e) =>
                               field.onChange(
                                 e.target.value === ''
@@ -512,7 +522,7 @@ export default function AddDish() {
                     name="categories"
                     render={({ field }) => (
                       <FormItem>
-                        <Label>{t("Danh mục")}</Label>
+                        <Label>{t('Danh mục')}</Label>
                         <FormControl>
                           <DialogCategory
                             selectedCategories={field.value || []}
@@ -540,7 +550,9 @@ export default function AddDish() {
                           <div className="flex flex-col gap-3">
                             <div className="flex items-center justify-between">
                               <div className="space-y-0.5 text-sm">
-                                <FormLabel>{t("Trạng thái công khai")}</FormLabel>
+                                <FormLabel>
+                                  {t('Trạng thái công khai')}
+                                </FormLabel>
                                 <p className="text-[12px] text-muted-foreground">
                                   {isPublished ? 'Đã công khai' : 'Riêng tư'}
                                 </p>
@@ -587,10 +599,10 @@ export default function AddDish() {
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="font-medium">{t("Biến thể")}</h3>
+                  <h3 className="font-medium">{t('Biến thể')}</h3>
                   <p className="text-xs text-muted-foreground">
-                    Không bắt buộc. Không có biến thể thì món dùng 1 SKU mặc định
-                    theo tên + giá cơ bản.
+                    Không bắt buộc. Không có biến thể thì món dùng 1 SKU mặc
+                    định theo tên + giá cơ bản.
                   </p>
                 </div>
                 <Button
@@ -616,7 +628,7 @@ export default function AddDish() {
                     >
                       <div className="flex items-center gap-2">
                         <Input
-                          placeholder={t("Tên biến thể (VD: Size)")}
+                          placeholder={t('Tên biến thể (VD: Size)')}
                           value={variant.value}
                           onChange={(e) =>
                             handleVariantChange(variantIndex, e.target.value)
@@ -639,7 +651,7 @@ export default function AddDish() {
                             className="grid grid-cols-1 md:grid-cols-[1fr_140px_120px_auto] gap-2 items-center"
                           >
                             <Input
-                              placeholder={t("Giá trị (VD: L)")}
+                              placeholder={t('Giá trị (VD: L)')}
                               value={option.value}
                               onChange={(e) =>
                                 handleVariantOptionChange(
@@ -654,8 +666,10 @@ export default function AddDish() {
                               type="number"
                               min={0}
                               step={1000}
-                              placeholder={t("Giá")}
-                              value={Number.isFinite(option.price) ? option.price : 0}
+                              placeholder={t('Giá')}
+                              value={
+                                Number.isFinite(option.price) ? option.price : 0
+                              }
                               onChange={(e) =>
                                 handleVariantOptionChange(
                                   variantIndex,

@@ -37,7 +37,10 @@ import {
 import { createContext, useContext, useEffect, useState } from 'react';
 
 import { getVietnameseTableStatus, handleErrorApi } from '@/lib/utils';
-import { useCloseTableMutation, useOpenTableMutation } from '@/app/queries/useTableNode';
+import {
+  useCloseTableMutation,
+  useOpenTableMutation,
+} from '@/app/queries/useTableNode';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { useRouter, useSearchParams } from 'next/navigation';
 import AutoPagination from '@/components/auto-pagination';
@@ -111,7 +114,10 @@ export const columns: ColumnDef<TableItem>[] = [
     header: tr('Trạng thái'),
     cell: ({ row }) => {
       // `openedAt` mới là thứ quyết định khách quét QR được hay không — không phải status
-      const openedAt = (row.original as any).openedAt as string | null | undefined;
+      const openedAt = (row.original as any).openedAt as
+        | string
+        | null
+        | undefined;
       return (
         <div className="grid gap-1">
           <span>{getVietnameseTableStatus(row.getValue('status'))}</span>
@@ -164,8 +170,12 @@ export const columns: ColumnDef<TableItem>[] = [
             <DropdownMenuLabel>Actions</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <TableOpenCloseItem row={row.original as any} />
-            <DropdownMenuItem onClick={openEditTable}>{tr("Sửa")}</DropdownMenuItem>
-            <DropdownMenuItem onClick={openDeleteTable}>{tr("Xóa")}</DropdownMenuItem>
+            <DropdownMenuItem onClick={openEditTable}>
+              {tr('Sửa')}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={openDeleteTable}>
+              {tr('Xóa')}
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       );
@@ -187,7 +197,7 @@ function AlertDialogDeleteTable({
       try {
         const result = await mutateAsync(tableDelete.id);
         setTableDelete(null);
-        toast.success(tr("Xóa bàn thành công"), {
+        toast.success(tr('Xóa bàn thành công'), {
           hideProgressBar: true,
           autoClose: 1000,
         });
@@ -209,7 +219,7 @@ function AlertDialogDeleteTable({
     >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{tr("Xóa bàn ăn?")}</AlertDialogTitle>
+          <AlertDialogTitle>{tr('Xóa bàn ăn?')}</AlertDialogTitle>
           <AlertDialogDescription>
             Bàn{' '}
             <span className="bg-foreground text-primary-foreground rounded px-1">
@@ -301,7 +311,7 @@ export default function TableTable() {
       );
 
       if (tablesToUpdate.length === 0) {
-        toast.warning(tr("Không có bàn nào để cập nhật token"), {
+        toast.warning(tr('Không có bàn nào để cập nhật token'), {
           hideProgressBar: true,
           autoClose: 2000,
         });
@@ -360,7 +370,9 @@ export default function TableTable() {
         >
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>{tr("Đổi token cho tất cả bàn?")}</AlertDialogTitle>
+              <AlertDialogTitle>
+                {tr('Đổi token cho tất cả bàn?')}
+              </AlertDialogTitle>
               <AlertDialogDescription>
                 Bạn có chắc chắn muốn đổi token cho tất cả các bàn ăn? Hành động
                 này sẽ làm vô hiệu tất cả các QR code hiện tại và tạo QR code
@@ -374,7 +386,7 @@ export default function TableTable() {
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>{tr("Hủy")}</AlertDialogCancel>
+              <AlertDialogCancel>{tr('Hủy')}</AlertDialogCancel>
               <AlertDialogAction
                 onClick={handleChangeAllTokens}
                 disabled={updateTableNodeMutation.isPending}
@@ -390,7 +402,7 @@ export default function TableTable() {
           <div className="flex items-center gap-4 py-4">
             {' '}
             <Input
-              placeholder={tr("Lọc số bàn")}
+              placeholder={tr('Lọc số bàn')}
               value={
                 (table.getColumn('name')?.getFilterValue() as string) ?? ''
               }
@@ -407,10 +419,10 @@ export default function TableTable() {
               }
             >
               <SelectTrigger className="w-[200px]">
-                <SelectValue placeholder={tr("Chọn khu vực")} />
+                <SelectValue placeholder={tr('Chọn khu vực')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">{tr("Tất cả khu vực")}</SelectItem>
+                <SelectItem value="all">{tr('Tất cả khu vực')}</SelectItem>
                 {areaListQuery.data?.payload?.data?.map((area) => (
                   <SelectItem key={area.id} value={area.id.toString()}>
                     {area.name}
@@ -463,7 +475,10 @@ export default function TableTable() {
             </TableHeader>
             <TableBody>
               {tableNodeQuery.isPending ? (
-                <SkeletonRows columns={columns.length} label={tr('Đang tải danh sách bàn…')} />
+                <SkeletonRows
+                  columns={columns.length}
+                  label={tr('Đang tải danh sách bàn…')}
+                />
               ) : table.getRowModel().rows?.length ? (
                 table.getRowModel().rows.map((row) => (
                   <TableRow
@@ -519,7 +534,11 @@ export default function TableTable() {
  * Vì sao phải có: khách chỉ quét QR gọi món được khi bàn đang mở. Không có nút này thì nhân viên
  * không có cách nào mở bàn, và mọi QR sẽ báo "bàn chưa mở".
  */
-function TableOpenCloseItem({ row }: { row: { id: number; openedAt?: string | null } }) {
+function TableOpenCloseItem({
+  row,
+}: {
+  row: { id: number; openedAt?: string | null };
+}) {
   const { t } = useI18n();
   const openTable = useOpenTableMutation();
   const closeTable = useCloseTableMutation();
@@ -540,7 +559,9 @@ function TableOpenCloseItem({ row }: { row: { id: number; openedAt?: string | nu
             toast.success(t('Đã mở bàn — khách quét QR gọi món được'));
           }
         } catch (error) {
-          toast.error(getApiErrorMessage(error, t('Không đổi được trạng thái bàn')));
+          toast.error(
+            getApiErrorMessage(error, t('Không đổi được trạng thái bàn')),
+          );
         }
       }}
     >

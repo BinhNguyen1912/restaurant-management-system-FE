@@ -1,4 +1,9 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 
 import {
   CampaignSegmentType,
@@ -25,7 +30,12 @@ export const useGetCampaignSegments = () =>
  * phải một con số tự nhảy theo từng phím gõ. `nonce` cho phép bấm lại cùng tham số vẫn tính lại.
  */
 export const usePreviewCampaign = (
-  selection: { segment: CampaignSegmentType; days?: number; amount?: number; nonce: number } | null,
+  selection: {
+    segment: CampaignSegmentType;
+    days?: number;
+    amount?: number;
+    nonce: number;
+  } | null,
 ) =>
   useQuery({
     queryKey: [...CAMPAIGN_PREVIEW_QUERY_KEY, selection],
@@ -49,7 +59,11 @@ export const useGetCampaignList = (page: number, limit: number) =>
   });
 
 /** Danh sách người nhận (có tên/SĐT) — lần đọc PII, chỉ gọi khi người dùng mở hộp thoại. */
-export const useGetCampaignRecipients = (campaignId: number | null, page: number, limit: number) =>
+export const useGetCampaignRecipients = (
+  campaignId: number | null,
+  page: number,
+  limit: number,
+) =>
   useQuery({
     queryKey: [...CAMPAIGN_QUERY_KEY, 'recipients', campaignId, page, limit],
     queryFn: () => campaignApiRequest.recipients(campaignId!, page, limit),

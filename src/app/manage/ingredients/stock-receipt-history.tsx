@@ -57,17 +57,25 @@ export default function StockReceiptHistory({
         </DialogHeader>
 
         {isLoading ? (
-          <Loading className='grid gap-3' label={t('Đang tải lịch sử nhập kho…')}>
+          <Loading
+            className="grid gap-3"
+            label={t('Đang tải lịch sử nhập kho…')}
+          >
             {Array.from({ length: 3 }, (_, index) => (
               <Skeleton key={index} height={72} radius={10} />
             ))}
           </Loading>
         ) : receipts.length === 0 ? (
-          <p className="py-6 text-center text-sm text-muted-foreground">{t('Chưa có lần nhập nào')}</p>
+          <p className="py-6 text-center text-sm text-muted-foreground">
+            {t('Chưa có lần nhập nào')}
+          </p>
         ) : (
           <div className="grid max-h-[60vh] gap-3 overflow-y-auto pr-1">
             {receipts.map((receipt) => (
-              <div key={receipt.id} className="grid gap-2 rounded-lg border p-3">
+              <div
+                key={receipt.id}
+                className="grid gap-2 rounded-lg border p-3"
+              >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-medium">
                     +{receipt.quantity}
@@ -78,22 +86,46 @@ export default function StockReceiptHistory({
                     </span>
                   </p>
                   <span className="text-xs text-muted-foreground">
-                    {new Date(receipt.receivedAt).toLocaleString(locale === 'en' ? 'en-US' : 'vi-VN')}
+                    {new Date(receipt.receivedAt).toLocaleString(
+                      locale === 'en' ? 'en-US' : 'vi-VN',
+                    )}
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                  {receipt.unitCost > 0 && <span>{t('Giá nhập')}: {money(receipt.unitCost)}</span>}
-                  {receipt.supplier && <span>{t('NCC')}: {receipt.supplier}</span>}
-                  {receipt.createdByName && <span>{t('Người nhập')}: {receipt.createdByName}</span>}
+                  {receipt.unitCost > 0 && (
+                    <span>
+                      {t('Giá nhập')}: {money(receipt.unitCost)}
+                    </span>
+                  )}
+                  {receipt.supplier && (
+                    <span>
+                      {t('NCC')}: {receipt.supplier}
+                    </span>
+                  )}
+                  {receipt.createdByName && (
+                    <span>
+                      {t('Người nhập')}: {receipt.createdByName}
+                    </span>
+                  )}
                 </div>
                 {receipt.note && <p className="text-sm">{receipt.note}</p>}
                 {receipt.images.length > 0 && (
                   <div className="flex flex-wrap gap-2">
                     {receipt.images.map((url) => (
-                      <a key={url} href={url} target="_blank" rel="noreferrer" title={t('Mở ảnh bằng chứng')}>
+                      <a
+                        key={url}
+                        href={url}
+                        target="_blank"
+                        rel="noreferrer"
+                        title={t('Mở ảnh bằng chứng')}
+                      >
                         {/* ảnh Cloudinary, không cấu hình next/image host -> dùng <img> */}
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={url} alt={t('Ảnh bằng chứng')} className="h-16 w-16 rounded-md border object-cover" />
+                        <img
+                          src={url}
+                          alt={t('Ảnh bằng chứng')}
+                          className="h-16 w-16 rounded-md border object-cover"
+                        />
                       </a>
                     ))}
                   </div>

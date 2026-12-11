@@ -373,7 +373,9 @@ export default function DialogAddCategory({
         <Form {...form}>
           <form onSubmit={handleFormSubmit} id="add-category-form">
             <DialogHeader>
-              <DialogTitle className="mb-2"><T>Thêm danh mục mới</T></DialogTitle>
+              <DialogTitle className="mb-2">
+                <T>Thêm danh mục mới</T>
+              </DialogTitle>
             </DialogHeader>
             <div className="grid gap-4">
               <div className="grid gap-3">
@@ -438,7 +440,9 @@ export default function DialogAddCategory({
                   name="parentCategoryId"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel><T>Danh mục cha</T></FormLabel>
+                      <FormLabel>
+                        <T>Danh mục cha</T>
+                      </FormLabel>
                       <FormControl>
                         <Select
                           onValueChange={(value) =>

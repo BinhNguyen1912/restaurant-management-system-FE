@@ -9,7 +9,10 @@ import {
   MergeOrdersBodyType,
 } from '@/app/ValidationSchemas/order.schema';
 
-export const useGetOrderListQuery = (params?: OrderQueryType, options?: { enabled?: boolean }) => {
+export const useGetOrderListQuery = (
+  params?: OrderQueryType,
+  options?: { enabled?: boolean },
+) => {
   return useQuery({
     queryKey: ['orders', params],
     queryFn: () => orderApiRequest.getOrdersList(params),
@@ -39,10 +42,20 @@ export const useUpdateOrderMutation = () => {
 export const useTransferOrderTableMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, body }: { id: number; body: TransferOrderTableBodyType }) =>
-      orderApiRequest.transferTable(id, body),
+    mutationFn: ({
+      id,
+      body,
+    }: {
+      id: number;
+      body: TransferOrderTableBodyType;
+    }) => orderApiRequest.transferTable(id, body),
     onSuccess: () => {
-      for (const queryKey of [['orders'], ['order-detail'], ['tableNodes'], ['invoices']]) {
+      for (const queryKey of [
+        ['orders'],
+        ['order-detail'],
+        ['tableNodes'],
+        ['invoices'],
+      ]) {
         queryClient.invalidateQueries({ queryKey });
       }
     },
@@ -59,7 +72,12 @@ export const useMergeOrdersMutation = () => {
     mutationFn: ({ id, body }: { id: number; body: MergeOrdersBodyType }) =>
       orderApiRequest.mergeOrders(id, body),
     onSuccess: () => {
-      for (const queryKey of [['orders'], ['order-detail'], ['tableNodes'], ['invoices']]) {
+      for (const queryKey of [
+        ['orders'],
+        ['order-detail'],
+        ['tableNodes'],
+        ['invoices'],
+      ]) {
         queryClient.invalidateQueries({ queryKey });
       }
     },
@@ -68,8 +86,13 @@ export const useMergeOrdersMutation = () => {
 
 export const useCreateGuestOrderMutation = () => {
   return useMutation({
-    mutationFn: ({ data, voucherCode }: { data: GuestCreateNewOrderType; voucherCode?: string }) =>
-      orderApiRequest.createGuestOrder(data, voucherCode),
+    mutationFn: ({
+      data,
+      voucherCode,
+    }: {
+      data: GuestCreateNewOrderType;
+      voucherCode?: string;
+    }) => orderApiRequest.createGuestOrder(data, voucherCode),
   });
 };
 
@@ -94,7 +117,12 @@ export const useCreateOrderForGuestMutation = () => {
       voucherCode?: string;
     }) => orderApiRequest.createOrderForGuest(guestId, orders, voucherCode),
     onSuccess: () => {
-      for (const queryKey of [['orders'], ['order-detail'], ['tableNodes'], ['invoices']]) {
+      for (const queryKey of [
+        ['orders'],
+        ['order-detail'],
+        ['tableNodes'],
+        ['invoices'],
+      ]) {
         queryClient.invalidateQueries({ queryKey });
       }
     },

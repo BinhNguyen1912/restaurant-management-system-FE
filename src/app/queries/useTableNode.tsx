@@ -142,7 +142,8 @@ export const useOpenTableMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: number) => tableNodeRequestApi.open(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['tableNodes'] }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ['tableNodes'] }),
   });
 };
 
@@ -150,6 +151,7 @@ export const useCloseTableMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: number) => tableNodeRequestApi.close(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['tableNodes'] }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ['tableNodes'] }),
   });
 };

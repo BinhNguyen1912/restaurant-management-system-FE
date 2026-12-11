@@ -1,7 +1,13 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { ArrowDownLeft, ArrowUpRight, Banknote, Landmark, Wallet } from 'lucide-react';
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  Banknote,
+  Landmark,
+  Wallet,
+} from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useGetCashBook } from '@/app/queries/useLedgerEntry';
 import { useGetBranches } from '@/app/queries/useBranch';
@@ -50,10 +56,32 @@ export default function CashBookPanel() {
   }, [accounts, tab, total]);
 
   const cards = [
-    { key: 'opening', label: t('Quỹ đầu kỳ'), value: current?.opening ?? 0, tone: 'text-foreground' },
-    { key: 'inflow', label: t('Tổng thu'), value: current?.inflow ?? 0, tone: 'text-emerald-600', icon: ArrowDownLeft },
-    { key: 'outflow', label: t('Tổng chi'), value: current?.outflow ?? 0, tone: 'text-rose-600', icon: ArrowUpRight },
-    { key: 'closing', label: t('Tồn quỹ'), value: current?.closing ?? 0, tone: 'text-foreground font-semibold' },
+    {
+      key: 'opening',
+      label: t('Quỹ đầu kỳ'),
+      value: current?.opening ?? 0,
+      tone: 'text-foreground',
+    },
+    {
+      key: 'inflow',
+      label: t('Tổng thu'),
+      value: current?.inflow ?? 0,
+      tone: 'text-emerald-600',
+      icon: ArrowDownLeft,
+    },
+    {
+      key: 'outflow',
+      label: t('Tổng chi'),
+      value: current?.outflow ?? 0,
+      tone: 'text-rose-600',
+      icon: ArrowUpRight,
+    },
+    {
+      key: 'closing',
+      label: t('Tồn quỹ'),
+      value: current?.closing ?? 0,
+      tone: 'text-foreground font-semibold',
+    },
   ];
 
   return (
@@ -72,10 +100,18 @@ export default function CashBookPanel() {
             setPreset(next);
           }}
         />
-        <div className="flex flex-wrap gap-1 rounded-lg bg-muted p-1" data-testid="cash-book-tabs">
+        <div
+          className="flex flex-wrap gap-1 rounded-lg bg-muted p-1"
+          data-testid="cash-book-tabs"
+        >
           {TABS.map((item) => {
             const active = tab === item.key;
-            const label = item.key === 'TOTAL' ? t('Tổng quỹ') : item.key === 'CASH' ? t('Tiền mặt') : t('Ngân hàng');
+            const label =
+              item.key === 'TOTAL'
+                ? t('Tổng quỹ')
+                : item.key === 'CASH'
+                  ? t('Tiền mặt')
+                  : t('Ngân hàng');
             return (
               <button
                 key={item.key}
@@ -85,7 +121,9 @@ export default function CashBookPanel() {
                 className={cn(
                   /* `h-8` để khối tab cao đúng 40px (= 2×4px đệm + 32px), bằng ô chọn bên cạnh. */
                   'flex h-8 items-center gap-2 rounded-md px-3 text-sm transition-colors',
-                  active ? 'bg-background font-medium shadow-sm' : 'text-muted-foreground hover:text-foreground',
+                  active
+                    ? 'bg-background font-medium shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground',
                 )}
               >
                 <item.icon className="h-4 w-4" />
@@ -99,7 +137,11 @@ export default function CashBookPanel() {
           <select
             className="h-10 rounded-md border border-input bg-background px-2 text-sm"
             value={branchId ?? ''}
-            onChange={(event) => setBranchId(event.target.value ? Number(event.target.value) : undefined)}
+            onChange={(event) =>
+              setBranchId(
+                event.target.value ? Number(event.target.value) : undefined,
+              )
+            }
           >
             <option value="">{t('Tất cả chi nhánh')}</option>
             {branches.map((branch) => (
@@ -122,7 +164,11 @@ export default function CashBookPanel() {
             </CardHeader>
             <CardContent>
               <p className={cn('text-2xl tabular-nums', card.tone)}>
-                {isLoading ? <Skeleton line width={110} height={20} /> : money(card.value, locale)}
+                {isLoading ? (
+                  <Skeleton line width={110} height={20} />
+                ) : (
+                  money(card.value, locale)
+                )}
               </p>
             </CardContent>
           </Card>
@@ -130,7 +176,8 @@ export default function CashBookPanel() {
       </div>
 
       <p className="text-xs text-muted-foreground">
-        {t('Kỳ')}: {data?.payload?.data.fromDate ?? '—'} → {data?.payload?.data.toDate ?? '—'}
+        {t('Kỳ')}: {data?.payload?.data.fromDate ?? '—'} →{' '}
+        {data?.payload?.data.toDate ?? '—'}
         {' · '}
         {t('Tồn quỹ = Quỹ đầu kỳ + Tổng thu − Tổng chi')}
       </p>

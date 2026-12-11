@@ -137,8 +137,14 @@ function Login() {
         data-testid="login-brand-panel"
         className="login-brand-panel relative hidden flex-col justify-center overflow-hidden px-3 py-3 text-[#fafafa] lg:flex lg:px-4 lg:py-4"
       >
-        <div aria-hidden className="login-brand-grid pointer-events-none absolute inset-0" />
-        <div aria-hidden className="login-brand-grain pointer-events-none absolute inset-0" />
+        <div
+          aria-hidden
+          className="login-brand-grid pointer-events-none absolute inset-0"
+        />
+        <div
+          aria-hidden
+          className="login-brand-grain pointer-events-none absolute inset-0"
+        />
 
         {/*
           Chỉ còn sơ đồ.
@@ -355,9 +361,15 @@ function Login() {
             aria-label="Tài khoản demo"
           >
             <p className="font-bold">Tài khoản demo</p>
-            <p className="mt-2">Email: <span className="select-all">admin@order.com</span></p>
-            <p>Mật khẩu: <span className="select-all">123456</span></p>
-            <p className="login-demo-note mt-2 text-xs leading-relaxed text-[#737373]">Tài khoản công khai để trải nghiệm. Không nhập dữ liệu nhạy cảm.</p>
+            <p className="mt-2">
+              Email: <span className="select-all">admin@order.com</span>
+            </p>
+            <p>
+              Mật khẩu: <span className="select-all">123456</span>
+            </p>
+            <p className="login-demo-note mt-2 text-xs leading-relaxed text-[#737373]">
+              Tài khoản công khai để trải nghiệm. Không nhập dữ liệu nhạy cảm.
+            </p>
           </aside>
 
           {/*
@@ -366,15 +378,24 @@ function Login() {
             Trước đây cột phải kết thúc bằng khung "Tài khoản demo" rồi bỏ trống đến hết màn hình —
             đọc ra là "form chưa làm xong". Một dòng cam kết + năm bản quyền nhỏ đủ để cột có đáy.
           */}
-          <footer className="login-enter login-footer mt-4 flex flex-col items-center gap-1.5 text-center text-[11.5px] leading-relaxed" style={{ ['--enter-delay' as string]: '640ms' }}>
+          <footer
+            className="login-enter login-footer mt-4 flex flex-col items-center gap-1.5 text-center text-[11.5px] leading-relaxed"
+            style={{ ['--enter-delay' as string]: '640ms' }}
+          >
             <p className="flex items-center gap-1.5 text-[#737373]">
-              <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 text-[#525252]" aria-hidden>
+              <svg
+                viewBox="0 0 20 20"
+                className="h-3.5 w-3.5 text-[#525252]"
+                aria-hidden
+              >
                 <path
                   fill="currentColor"
                   d="M10 1.8 3.5 4.4v5.1c0 4 2.7 7.4 6.5 8.7 3.8-1.3 6.5-4.7 6.5-8.7V4.4L10 1.8Zm3.4 6.3-4 4a1 1 0 0 1-1.4 0L6 10.1l1.1-1.1 1.6 1.6 3.5-3.5 1.2 1Z"
                 />
               </svg>
-              <T>Dữ liệu được mã hoá khi truyền, phiên đăng nhập tự động hết hạn.</T>
+              <T>
+                Dữ liệu được mã hoá khi truyền, phiên đăng nhập tự động hết hạn.
+              </T>
             </p>
             <p className="text-[#767676]">
               <T>Qrder</T>

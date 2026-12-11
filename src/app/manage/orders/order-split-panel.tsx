@@ -36,7 +36,12 @@ import {
   usePaySplitPartMutation,
 } from '@/app/queries/useOrderSplit';
 
-type Line = { orderId: number; itemId: number; productName: string; quantity: number };
+type Line = {
+  orderId: number;
+  itemId: number;
+  productName: string;
+  quantity: number;
+};
 type PickedItem = { orderId: number; itemId: number; quantity: number };
 
 /**
@@ -85,10 +90,15 @@ export default function OrderSplitPanel({
   const takenByItem = new Map<number, number>();
   for (const part of parts) {
     for (const item of part.items) {
-      takenByItem.set(item.itemId, (takenByItem.get(item.itemId) ?? 0) + item.quantity);
+      takenByItem.set(
+        item.itemId,
+        (takenByItem.get(item.itemId) ?? 0) + item.quantity,
+      );
     }
   }
-  const pool = allLines.filter((line) => (takenByItem.get(line.itemId) ?? 0) < line.quantity);
+  const pool = allLines.filter(
+    (line) => (takenByItem.get(line.itemId) ?? 0) < line.quantity,
+  );
   // nhóm theo đơn: một phần chỉ lấy món trong MỘT đơn, vì BE chia tiền theo từng đơn
   const poolByOrder = orders
     .map((order) => ({
@@ -114,10 +124,13 @@ export default function OrderSplitPanel({
     }
     const withOrder = items.map((item) => ({
       ...item,
-      orderId: pool.find((line) => line.itemId === item.itemId)?.orderId as number,
+      orderId: pool.find((line) => line.itemId === item.itemId)
+        ?.orderId as number,
     }));
     if (new Set(withOrder.map((item) => item.orderId)).size > 1) {
-      toast.info(t('Mỗi phần chỉ lấy món trong một đơn — tách đơn kia thành phần khác'));
+      toast.info(
+        t('Mỗi phần chỉ lấy món trong một đơn — tách đơn kia thành phần khác'),
+      );
       return;
     }
     setParts((current) => [...current, { items: withOrder }]);
@@ -130,13 +143,18 @@ export default function OrderSplitPanel({
       body.partCount = partCount;
     } else {
       if (parts.length === 0) {
-        toast.info(t('Chọn món cho ít nhất một phần, phần còn lại tự thành phần cuối'));
+        toast.info(
+          t('Chọn món cho ít nhất một phần, phần còn lại tự thành phần cuối'),
+        );
         return;
       }
       // mỗi lần "thêm phần" là MỘT phần riêng, gửi đúng thứ tự; món còn lại BE tự thành phần cuối
       body.selections = parts.map((part) => ({
         orderId: part.items[0].orderId,
-        items: part.items.map((item) => ({ itemId: item.itemId, quantity: item.quantity })),
+        items: part.items.map((item) => ({
+          itemId: item.itemId,
+          quantity: item.quantity,
+        })),
       }));
     }
 
@@ -148,7 +166,8 @@ export default function OrderSplitPanel({
         // KHÔNG gọi refetch của bảng đơn ở đây: bảng dựng lại là popover đang làm việc bị đóng,
         // thu ngân mất danh sách phần vừa tách. Query của panel tự làm mới qua invalidate.
       },
-      onError: (error) => toast.error(getApiErrorMessage(error, t('Không tách được hoá đơn'))),
+      onError: (error) =>
+        toast.error(getApiErrorMessage(error, t('Không tách được hoá đơn'))),
     });
   };
 
@@ -161,7 +180,8 @@ export default function OrderSplitPanel({
           toast.success(t('Đã thu xong phần này'));
           // cùng lý do: bảng đơn refetch làm đóng popover, nên chỉ làm mới query tiền của panel
         },
-        onError: (error) => toast.error(getApiErrorMessage(error, t('Không thu được phần này'))),
+        onError: (error) =>
+          toast.error(getApiErrorMessage(error, t('Không thu được phần này'))),
       },
     );
   };
@@ -173,7 +193,9 @@ export default function OrderSplitPanel({
       const res = await orderSplitApiRequest.receipt(split.id, partIndex);
       setReceipt(res.payload);
     } catch (error) {
-      toast.error(getApiErrorMessage(error, t('Không in được phiếu của phần này')));
+      toast.error(
+        getApiErrorMessage(error, t('Không in được phiếu của phần này')),
+      );
     } finally {
       setReceiptLoading(false);
     }
@@ -188,8 +210,8 @@ export default function OrderSplitPanel({
         </div>
         {split ? (
           <Badge variant="secondary" data-testid="split-progress">
-            {split.parts.filter((part) => part.status === 'PAID').length}/{split.partCount}{' '}
-            {t('phần đã thu')}
+            {split.parts.filter((part) => part.status === 'PAID').length}/
+            {split.partCount} {t('phần đã thu')}
           </Badge>
         ) : (
           <Button
@@ -249,11 +271,15 @@ export default function OrderSplitPanel({
           ))}
           {split.status === 'OPEN' ? (
             <p className="text-xs text-muted-foreground">
-              {t('Đang tách thì không thu cả hoá đơn một lần được — thu từng phần ở trên.')}
+              {t(
+                'Đang tách thì không thu cả hoá đơn một lần được — thu từng phần ở trên.',
+              )}
             </p>
           ) : (
             <p className="text-xs text-muted-foreground">
-              {t('Đã thu đủ các phần — bấm nút in để in lại phiếu của từng phần.')}
+              {t(
+                'Đã thu đủ các phần — bấm nút in để in lại phiếu của từng phần.',
+              )}
             </p>
           )}
         </div>
@@ -280,7 +306,9 @@ export default function OrderSplitPanel({
 
           {mode === 'BY_GUESTS' ? (
             <div className="space-y-1">
-              <Label htmlFor="split-part-count">{t('Số khách trả riêng')}</Label>
+              <Label htmlFor="split-part-count">
+                {t('Số khách trả riêng')}
+              </Label>
               <Input
                 id="split-part-count"
                 type="number"
@@ -310,7 +338,9 @@ export default function OrderSplitPanel({
                         >
                           <span className="truncate">
                             {line.productName}{' '}
-                            <span className="text-muted-foreground">({line.quantity})</span>
+                            <span className="text-muted-foreground">
+                              ({line.quantity})
+                            </span>
                           </span>
                           <Input
                             className="w-20"
@@ -355,7 +385,11 @@ export default function OrderSplitPanel({
                   <Button
                     size="sm"
                     variant="ghost"
-                    onClick={() => setParts((current) => current.filter((_, i) => i !== index))}
+                    onClick={() =>
+                      setParts((current) =>
+                        current.filter((_, i) => i !== index),
+                      )
+                    }
                   >
                     <X className="h-3 w-3" />
                   </Button>
@@ -371,7 +405,9 @@ export default function OrderSplitPanel({
               onClick={submit}
               disabled={createSplit.isPending}
             >
-              {createSplit.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+              {createSplit.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : null}
               {t('Tách')}
             </Button>
             <Button
@@ -388,7 +424,10 @@ export default function OrderSplitPanel({
         </div>
       ) : null}
 
-      <Dialog open={Boolean(receipt)} onOpenChange={(open) => (open ? null : setReceipt(null))}>
+      <Dialog
+        open={Boolean(receipt)}
+        onOpenChange={(open) => (open ? null : setReceipt(null))}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
@@ -401,8 +440,8 @@ export default function OrderSplitPanel({
           {receipt ? (
             <div className="space-y-2 text-sm">
               <p>
-                {t('Khách')}: <b>{receipt.guestName ?? t('Khách vãng lai')}</b> — {t('Phần')}{' '}
-                {receipt.partIndex}/{receipt.partCount}
+                {t('Khách')}: <b>{receipt.guestName ?? t('Khách vãng lai')}</b>{' '}
+                — {t('Phần')} {receipt.partIndex}/{receipt.partCount}
               </p>
               {receipt.allocations.map((allocation) => (
                 <Fragment key={allocation.orderId}>
@@ -436,7 +475,11 @@ export default function OrderSplitPanel({
               onClick={() => {
                 if (!receipt) return;
                 if (!printSplitReceipt(receipt)) {
-                  toast.error(t('Trình duyệt chặn cửa sổ in — cho phép popup rồi thử lại'));
+                  toast.error(
+                    t(
+                      'Trình duyệt chặn cửa sổ in — cho phép popup rồi thử lại',
+                    ),
+                  );
                 }
               }}
             >

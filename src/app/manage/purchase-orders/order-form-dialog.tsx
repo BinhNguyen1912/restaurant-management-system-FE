@@ -27,7 +27,11 @@ import { useI18n } from '@/i18n/locale-provider';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { formatCurrency } from '@/lib/utils';
 
-type LineForm = { ingredientId: number | ''; orderedQty: string; unitCost: string };
+type LineForm = {
+  ingredientId: number | '';
+  orderedQty: string;
+  unitCost: string;
+};
 
 const emptyLine: LineForm = { ingredientId: '', orderedQty: '', unitCost: '' };
 
@@ -88,7 +92,9 @@ export default function OrderFormDialog({
   const total = lines.reduce((sum, line) => {
     const qty = Number(line.orderedQty || 0);
     const cost = Number(line.unitCost || 0);
-    return sum + (Number.isFinite(qty) && Number.isFinite(cost) ? qty * cost : 0);
+    return (
+      sum + (Number.isFinite(qty) && Number.isFinite(cost) ? qty * cost : 0)
+    );
   }, 0);
 
   const save = async (status: 'DRAFT' | 'ORDERED') => {
@@ -111,11 +117,18 @@ export default function OrderFormDialog({
     setSaving(true);
     try {
       /** gửi giờ địa phương của ngày đã chọn: `new Date('2026-12-05')` là 00:00 UTC, ở VN sẽ lùi một ngày */
-      const expected = expectedAt ? new Date(`${expectedAt}T00:00:00`).toISOString() : undefined;
+      const expected = expectedAt
+        ? new Date(`${expectedAt}T00:00:00`).toISOString()
+        : undefined;
       const saved = order
         ? await updateOrder.mutateAsync({
             id: order.id,
-            body: { supplierId: Number(supplierId), expectedAt: expected ?? null, note, lines: payloadLines },
+            body: {
+              supplierId: Number(supplierId),
+              expectedAt: expected ?? null,
+              note,
+              lines: payloadLines,
+            },
           })
         : await createOrder.mutateAsync({
             supplierId: Number(supplierId),
@@ -137,7 +150,9 @@ export default function OrderFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl">
         <DialogHeader>
-          <DialogTitle>{order ? t('Sửa đơn mua hàng') : t('Tạo đơn mua hàng')}</DialogTitle>
+          <DialogTitle>
+            {order ? t('Sửa đơn mua hàng') : t('Tạo đơn mua hàng')}
+          </DialogTitle>
           <DialogDescription>
             {t(
               'Đơn nháp còn sửa được. Bấm "Lưu và đặt luôn" là coi như đã báo nhà cung cấp — từ đó không sửa dòng được nữa.',
@@ -154,7 +169,11 @@ export default function OrderFormDialog({
                 data-testid="order-supplier"
                 className="h-9 rounded-md border border-input bg-background px-2 text-sm"
                 value={supplierId}
-                onChange={(event) => setSupplierId(event.target.value === '' ? '' : Number(event.target.value))}
+                onChange={(event) =>
+                  setSupplierId(
+                    event.target.value === '' ? '' : Number(event.target.value),
+                  )
+                }
               >
                 <option value="">{t('Chọn nhà cung cấp')}</option>
                 {supplierRows.map((supplier) => (
@@ -193,7 +212,10 @@ export default function OrderFormDialog({
 
             <div className="space-y-2">
               {lines.map((line, index) => (
-                <div key={index} className="grid gap-2 sm:grid-cols-[2fr_1fr_1fr_auto]">
+                <div
+                  key={index}
+                  className="grid gap-2 sm:grid-cols-[2fr_1fr_1fr_auto]"
+                >
                   <select
                     aria-label={t('Nguyên liệu')}
                     data-testid={`order-line-ingredient-${index}`}
@@ -203,7 +225,10 @@ export default function OrderFormDialog({
                       const next = [...lines];
                       next[index] = {
                         ...line,
-                        ingredientId: event.target.value === '' ? '' : Number(event.target.value),
+                        ingredientId:
+                          event.target.value === ''
+                            ? ''
+                            : Number(event.target.value),
                       };
                       setLines(next);
                     }}
@@ -248,7 +273,13 @@ export default function OrderFormDialog({
                     variant="ghost"
                     size="icon"
                     title={t('Xoá dòng')}
-                    onClick={() => setLines(lines.length === 1 ? [{ ...emptyLine }] : lines.filter((_, i) => i !== index))}
+                    onClick={() =>
+                      setLines(
+                        lines.length === 1
+                          ? [{ ...emptyLine }]
+                          : lines.filter((_, i) => i !== index),
+                      )
+                    }
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>
@@ -269,25 +300,48 @@ export default function OrderFormDialog({
             />
           </div>
 
-          <p className="text-right text-sm text-muted-foreground" data-testid="order-total">
-            {t('Tổng đặt')}: <span className="font-medium text-foreground">{formatCurrency(total)}</span>
+          <p
+            className="text-right text-sm text-muted-foreground"
+            data-testid="order-total"
+          >
+            {t('Tổng đặt')}:{' '}
+            <span className="font-medium text-foreground">
+              {formatCurrency(total)}
+            </span>
           </p>
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
+          <Button
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+            disabled={saving}
+          >
             {t('Huỷ')}
           </Button>
           {order ? (
-            <Button onClick={() => save('DRAFT')} disabled={saving} data-testid="order-save">
+            <Button
+              onClick={() => save('DRAFT')}
+              disabled={saving}
+              data-testid="order-save"
+            >
               {saving ? t('Đang lưu…') : t('Lưu')}
             </Button>
           ) : (
             <>
-              <Button variant="secondary" onClick={() => save('DRAFT')} disabled={saving} data-testid="order-save-draft">
+              <Button
+                variant="secondary"
+                onClick={() => save('DRAFT')}
+                disabled={saving}
+                data-testid="order-save-draft"
+              >
                 {saving ? t('Đang lưu…') : t('Lưu nháp')}
               </Button>
-              <Button onClick={() => save('ORDERED')} disabled={saving} data-testid="order-save-ordered">
+              <Button
+                onClick={() => save('ORDERED')}
+                disabled={saving}
+                data-testid="order-save-ordered"
+              >
                 {saving ? t('Đang lưu…') : t('Lưu và đặt luôn')}
               </Button>
             </>

@@ -92,7 +92,7 @@ export default function AddAreaDialog({
                   <FormControl>
                     <Input
                       {...field}
-                      placeholder={t("Nhập tên khu vực...")}
+                      placeholder={t('Nhập tên khu vực...')}
                       className="h-12 px-4 text-base border-gray-300 focus:border-primary focus:ring-2 focus:ring-primary/20 rounded-lg"
                     />
                   </FormControl>

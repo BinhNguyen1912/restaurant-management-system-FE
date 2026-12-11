@@ -15,14 +15,20 @@ import type { DatePreset } from '@/lib/date-presets';
  * tách sang chunk riêng, không nằm trong First Load JS của trang.
  */
 const RevenueAreaChart = dynamic(
-  () => import('@/app/manage/dashboard/revenue-line-chart').then((mod) => mod.RevenueAreaChart),
+  () =>
+    import('@/app/manage/dashboard/revenue-line-chart').then(
+      (mod) => mod.RevenueAreaChart,
+    ),
   {
     ssr: false,
     loading: () => <Skeleton height={300} radius={8} />,
   },
 );
 const DishBarChart = dynamic(
-  () => import('@/app/manage/dashboard/dish-bar-chart').then((mod) => mod.DishBarChart),
+  () =>
+    import('@/app/manage/dashboard/dish-bar-chart').then(
+      (mod) => mod.DishBarChart,
+    ),
   {
     ssr: false,
     loading: () => <Skeleton height={300} radius={8} />,
@@ -190,7 +196,10 @@ export default function DashboardMain() {
         </div>
       </div>
       {/* Tổng quan: doanh thu / sau thuế / hoá đơn / trả hàng / thuần + % so kỳ trước và tháng trước */}
-      <OverviewCards fromDate={toDayString(fromDate)} toDate={toDayString(toDate)} />
+      <OverviewCards
+        fromDate={toDayString(fromDate)}
+        toDate={toDayString(toDate)}
+      />
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
@@ -217,7 +226,7 @@ export default function DashboardMain() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">{t("Khách")}</CardTitle>
+            <CardTitle className="text-sm font-medium">{t('Khách')}</CardTitle>
             <svg
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 24 24"
@@ -235,12 +244,14 @@ export default function DashboardMain() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{guestCount}</div>
-            <p className="text-xs text-muted-foreground">{t("Gọi món")}</p>
+            <p className="text-xs text-muted-foreground">{t('Gọi món')}</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">{t("Đơn hàng")}</CardTitle>
+            <CardTitle className="text-sm font-medium">
+              {t('Đơn hàng')}
+            </CardTitle>
             <svg
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 24 24"
@@ -257,7 +268,9 @@ export default function DashboardMain() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{orderCount}</div>
-            <p className="text-xs text-muted-foreground">{t("Đã thanh toán")}</p>
+            <p className="text-xs text-muted-foreground">
+              {t('Đã thanh toán')}
+            </p>
           </CardContent>
         </Card>
         <Card>
@@ -291,10 +304,16 @@ export default function DashboardMain() {
           <DishBarChart productIndicator={productIndicator} />
         </div>
         <div className="md:col-span-1 lg:col-span-4">
-          <RevenueCompositionChart fromDate={toDayString(fromDate)} toDate={toDayString(toDate)} />
+          <RevenueCompositionChart
+            fromDate={toDayString(fromDate)}
+            toDate={toDayString(toDate)}
+          />
         </div>
         <div className="md:col-span-1 lg:col-span-3">
-          <PaymentMethodChart fromDate={toDayString(fromDate)} toDate={toDayString(toDate)} />
+          <PaymentMethodChart
+            fromDate={toDayString(fromDate)}
+            toDate={toDayString(toDate)}
+          />
         </div>
         <NewOrderSound hasNewOrder={hasNewOrder} />
         <LowStockWarningDialog />

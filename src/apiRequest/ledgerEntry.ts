@@ -73,26 +73,34 @@ export const ledgerEntryApiRequest = {
       if (value !== undefined && value !== '') params.set(key, String(value));
     });
     const qs = params.toString();
-    return http.get<LedgerEntryListTypeRes>(`/ledger/entries${qs ? `?${qs}` : ''}`);
+    return http.get<LedgerEntryListTypeRes>(
+      `/ledger/entries${qs ? `?${qs}` : ''}`,
+    );
   },
   integrity: () => http.get<LedgerIntegrityTypeRes>('/ledger/integrity'),
   /** Các dòng của sổ quỹ — chứng minh cho 4 thẻ số */
-  cashBookLines: (query: {
-    fromDate?: string;
-    toDate?: string;
-    branchId?: number;
-    account?: 'CASH' | 'BANK';
-    page?: number;
-    limit?: number;
-  } = {}) => {
+  cashBookLines: (
+    query: {
+      fromDate?: string;
+      toDate?: string;
+      branchId?: number;
+      account?: 'CASH' | 'BANK';
+      page?: number;
+      limit?: number;
+    } = {},
+  ) => {
     const params = new URLSearchParams();
     Object.entries(query).forEach(([key, value]) => {
       if (value !== undefined && value !== '') params.set(key, String(value));
     });
     const qs = params.toString();
-    return http.get<CashBookLinesResType>(`/ledger/cash-book/lines${qs ? `?${qs}` : ''}`);
+    return http.get<CashBookLinesResType>(
+      `/ledger/cash-book/lines${qs ? `?${qs}` : ''}`,
+    );
   },
-  cashBook: (query: { fromDate?: string; toDate?: string; branchId?: number } = {}) => {
+  cashBook: (
+    query: { fromDate?: string; toDate?: string; branchId?: number } = {},
+  ) => {
     const params = new URLSearchParams();
     Object.entries(query).forEach(([key, value]) => {
       if (value !== undefined && value !== '') params.set(key, String(value));

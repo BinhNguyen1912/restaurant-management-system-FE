@@ -75,7 +75,9 @@ export default function AddEmployee() {
     if (addEmployeeMutation.isPending) return;
     // Chi nhánh bắt buộc với nhân viên (trừ ADMIN — admin là cấp tổng, xem mọi chi nhánh).
     // Chặn ở FE để người dùng thấy ngay, BE cũng chặn (400 Error.BranchRequiredForEmployee).
-    const selectedRole = roles.find((role: any) => Number(role.id) === Number(value.roleId));
+    const selectedRole = roles.find(
+      (role: any) => Number(role.id) === Number(value.roleId),
+    );
     const needsBranch = selectedRole && selectedRole.name !== 'ADMIN';
     if (needsBranch && !(value as any).branchId) {
       toast.error(t('Vui lòng chọn chi nhánh cho nhân viên'));
@@ -88,7 +90,9 @@ export default function AddEmployee() {
         phoneNumber: value.phoneNumber,
         name: value.name,
         roleId: Number(value.roleId),
-        branchId: (value as any).branchId ? Number((value as any).branchId) : null,
+        branchId: (value as any).branchId
+          ? Number((value as any).branchId)
+          : null,
         status: value.status,
       };
       if (file) {
@@ -107,7 +111,7 @@ export default function AddEmployee() {
       await addEmployeeMutation.mutate(body, {
         onSuccess: () => {
           reset();
-          toast.success(t("Tạo tài khoản thành công"));
+          toast.success(t('Tạo tài khoản thành công'));
           setOpen(false);
         },
         onError: (error: any) => {
@@ -136,7 +140,7 @@ export default function AddEmployee() {
       </DialogTrigger>
       <DialogContent className="sm:max-w-[600px] max-h-screen overflow-auto">
         <DialogHeader>
-          <DialogTitle>{t("Tạo tài khoản")}</DialogTitle>
+          <DialogTitle>{t('Tạo tài khoản')}</DialogTitle>
           <DialogDescription>
             <T>Các trường tên, email, mật khẩu là bắt buộc</T>
           </DialogDescription>
@@ -158,19 +162,26 @@ export default function AddEmployee() {
                   <FormItem>
                     <div className="flex flex-wrap items-start gap-3">
                       <Avatar className="aspect-square h-[100px] w-[100px] rounded-md object-cover">
-                        <AvatarImage src={previewAvatarFromFile ?? ''} alt={name || 'Avatar'} />
+                        <AvatarImage
+                          src={previewAvatarFromFile ?? ''}
+                          alt={name || 'Avatar'}
+                        />
                         <AvatarFallback className="rounded-none">
                           {name || 'Avatar'}
                         </AvatarFallback>
                       </Avatar>
                       <ImageUpload
                         className="w-full max-w-xs"
-                        value={file ? [{ file }] : avatar ? [{ url: avatar }] : []}
+                        value={
+                          file ? [{ file }] : avatar ? [{ url: avatar }] : []
+                        }
                         onFilesChange={(files) => {
                           const picked = files[0];
                           if (!picked) return;
                           setFile(picked);
-                          field.onChange('http://localhost:3000/' + picked.name);
+                          field.onChange(
+                            'http://localhost:3000/' + picked.name,
+                          );
                         }}
                         onRemove={() => {
                           setFile(null);
@@ -189,7 +200,7 @@ export default function AddEmployee() {
                 render={({ field }) => (
                   <FormItem>
                     <div className="grid grid-cols-4 items-center justify-items-start gap-4">
-                      <Label htmlFor="name">{t("Tên")}</Label>
+                      <Label htmlFor="name">{t('Tên')}</Label>
                       <div className="col-span-3 w-full space-y-2">
                         <Input id="name" className="w-full" {...field} />
                         <FormMessage />
@@ -221,7 +232,7 @@ export default function AddEmployee() {
                 render={({ field }) => (
                   <FormItem>
                     <div className="grid grid-cols-4 items-center justify-items-start gap-4">
-                      <Label htmlFor="phoneNumber">{t("Số điện thoại")}</Label>
+                      <Label htmlFor="phoneNumber">{t('Số điện thoại')}</Label>
                       <div className="col-span-3 w-full space-y-2">
                         <Input id="phoneNumber" className="w-full" {...field} />
                         <FormMessage />
@@ -237,7 +248,7 @@ export default function AddEmployee() {
                 render={({ field }) => (
                   <FormItem>
                     <div className="grid grid-cols-4 items-center justify-items-start gap-4">
-                      <Label htmlFor="roleId">{t("Vai trò")}</Label>
+                      <Label htmlFor="roleId">{t('Vai trò')}</Label>
                       <div className="col-span-3 w-full space-y-2">
                         <select
                           id="roleId"
@@ -247,7 +258,7 @@ export default function AddEmployee() {
                             field.onChange(Number(e.target.value))
                           }
                         >
-                          <option value={0}>{t("Chọn vai trò")}</option>
+                          <option value={0}>{t('Chọn vai trò')}</option>
                           {roles.map((role: any) => {
                             if (role.name === 'GUEST') return null;
                             return (
@@ -271,7 +282,8 @@ export default function AddEmployee() {
                   <FormItem>
                     <div className="grid grid-cols-4 items-center justify-items-start gap-4">
                       <Label htmlFor="branchId">
-                        {t('Chi nhánh')} <span className="text-destructive">*</span>
+                        {t('Chi nhánh')}{' '}
+                        <span className="text-destructive">*</span>
                       </Label>
                       <div className="col-span-3 w-full space-y-2">
                         <select
@@ -279,7 +291,9 @@ export default function AddEmployee() {
                           className="w-full border rounded px-2 py-1"
                           value={String(field.value ?? '')}
                           onChange={(e) =>
-                            field.onChange(e.target.value ? Number(e.target.value) : null)
+                            field.onChange(
+                              e.target.value ? Number(e.target.value) : null,
+                            )
                           }
                         >
                           <option value="">{t('— Chọn chi nhánh —')}</option>
@@ -303,16 +317,18 @@ export default function AddEmployee() {
                 render={({ field }) => (
                   <FormItem>
                     <div className="grid grid-cols-4 items-center justify-items-start gap-4">
-                      <Label htmlFor="status">{t("Trạng thái")}</Label>
+                      <Label htmlFor="status">{t('Trạng thái')}</Label>
                       <div className="col-span-3 w-full space-y-2">
                         <select
                           id="status"
                           {...field}
                           className="w-full border rounded px-2 py-1"
                         >
-                          <option value="ACTIVE">{t("Hoạt động")}</option>
-                          <option value="INACTIVE">{t("Không hoạt động")}</option>
-                          <option value="BLOCKED">{t("Bị khóa")}</option>
+                          <option value="ACTIVE">{t('Hoạt động')}</option>
+                          <option value="INACTIVE">
+                            {t('Không hoạt động')}
+                          </option>
+                          <option value="BLOCKED">{t('Bị khóa')}</option>
                         </select>
                         <FormMessage />
                       </div>
@@ -327,7 +343,7 @@ export default function AddEmployee() {
                 render={({ field }) => (
                   <FormItem>
                     <div className="grid grid-cols-4 items-center justify-items-start gap-4">
-                      <Label htmlFor="password">{t("Mật khẩu")}</Label>
+                      <Label htmlFor="password">{t('Mật khẩu')}</Label>
                       <div className="col-span-3 w-full space-y-2">
                         <Input
                           id="password"

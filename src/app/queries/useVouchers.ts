@@ -1,5 +1,8 @@
 import { voucherApiRequest } from '@/apiRequest/vouchers';
-import { VoucherListResType, VoucherPayloadType } from '@/app/ValidationSchemas/voucher.schema';
+import {
+  VoucherListResType,
+  VoucherPayloadType,
+} from '@/app/ValidationSchemas/voucher.schema';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 const QUERY_KEY = ['vouchers'];
@@ -36,8 +39,13 @@ export const useUpdateVoucher = () => {
 export const useUpdateVoucherStatus = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, status }: { id: number; status: 'ACTIVE' | 'INACTIVE' }) =>
-      voucherApiRequest.updateStatus(id, status),
+    mutationFn: ({
+      id,
+      status,
+    }: {
+      id: number;
+      status: 'ACTIVE' | 'INACTIVE';
+    }) => voucherApiRequest.updateStatus(id, status),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: QUERY_KEY }),
   });
 };

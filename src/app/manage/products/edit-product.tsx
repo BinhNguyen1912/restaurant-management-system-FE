@@ -132,8 +132,11 @@ export default function EditProduct({
         name: product.name,
         // chọn đúng bản dịch tiếng Việt, không tin thứ tự mảng (bản en có thể đứng trước)
         description:
-          (product.productTranslations?.find((item) => item.languageId === 'vi') ??
-            product.productTranslations?.[0])?.description ?? '',
+          (
+            product.productTranslations?.find(
+              (item) => item.languageId === 'vi',
+            ) ?? product.productTranslations?.[0]
+          )?.description ?? '',
         basePrice: product.basePrice,
         virtualPrice: product.virtualPrice,
         categories: categoryIds,
@@ -335,7 +338,7 @@ export default function EditProduct({
       };
 
       await updateMutation.mutateAsync({ id: id as number, ...body });
-      toast.success(t("Cập nhật thành công"));
+      toast.success(t('Cập nhật thành công'));
       await revalidateApiRequest('products');
 
       setId(undefined);
@@ -344,7 +347,9 @@ export default function EditProduct({
     } catch (error) {
       console.error('[edit-product] update failed', error);
       handleErrorApi({ error, setError: form.setError });
-      toast.error(getApiErrorMessage(error, 'Có lỗi xảy ra khi cập nhật món ăn'));
+      toast.error(
+        getApiErrorMessage(error, 'Có lỗi xảy ra khi cập nhật món ăn'),
+      );
     }
   }
 
@@ -380,7 +385,9 @@ export default function EditProduct({
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {/* Phần hình ảnh */}
               <div className="md:col-span-1">
-                <h3 className="text-lg font-medium mb-3">{t("Hình ảnh sản phẩm")}</h3>
+                <h3 className="text-lg font-medium mb-3">
+                  {t('Hình ảnh sản phẩm')}
+                </h3>
                 <FormField
                   control={form.control}
                   name="images"
@@ -389,7 +396,10 @@ export default function EditProduct({
                       <div className="space-y-4">
                         <div className="grid grid-cols-3 gap-2">
                           {images.map((img, idx) => (
-                            <div key={`uploaded-${img}-${idx}`} className="relative group">
+                            <div
+                              key={`uploaded-${img}-${idx}`}
+                              className="relative group"
+                            >
                               <div className="aspect-square rounded-lg overflow-hidden border">
                                 <img
                                   src={img}
@@ -457,8 +467,8 @@ export default function EditProduct({
                         />
 
                         <p className="text-xs text-muted-foreground">
-                          Tối đa 10 ảnh, mỗi ảnh &lt; 5MB. Ảnh mới chỉ được upload
-                          khi bấm Lưu.
+                          Tối đa 10 ảnh, mỗi ảnh &lt; 5MB. Ảnh mới chỉ được
+                          upload khi bấm Lưu.
                         </p>
                       </div>
                       <FormMessage />
@@ -470,7 +480,9 @@ export default function EditProduct({
               {/* Phần thông tin cơ bản */}
               <div className="md:col-span-2 space-y-6">
                 <div className="space-y-4">
-                  <h3 className="text-lg font-medium">{t("Thông tin cơ bản")}</h3>
+                  <h3 className="text-lg font-medium">
+                    {t('Thông tin cơ bản')}
+                  </h3>
 
                   <FormField
                     control={form.control}
@@ -483,7 +495,7 @@ export default function EditProduct({
                         <Input
                           id="name"
                           {...field}
-                          placeholder={t("Nhập tên sản phẩm")}
+                          placeholder={t('Nhập tên sản phẩm')}
                           className="mt-1"
                         />
                         <FormMessage />
@@ -496,14 +508,19 @@ export default function EditProduct({
                     name="description"
                     render={({ field }) => (
                       <FormItem>
-                        <Label htmlFor="description" className="text-sm font-medium">
+                        <Label
+                          htmlFor="description"
+                          className="text-sm font-medium"
+                        >
                           <T>Mô tả</T>
                         </Label>
                         <Textarea
                           id="description"
                           rows={2}
                           maxLength={500}
-                          placeholder={t("Mô tả ngắn về món ăn (không bắt buộc)")}
+                          placeholder={t(
+                            'Mô tả ngắn về món ăn (không bắt buộc)',
+                          )}
                           className="mt-1"
                           {...field}
                           value={field.value ?? ''}
@@ -627,7 +644,9 @@ export default function EditProduct({
                           <div className="flex flex-col gap-3">
                             <div className="flex items-center justify-between">
                               <div className="space-y-0.5 text-sm">
-                                <FormLabel>{t("Trạng thái công khai")}</FormLabel>
+                                <FormLabel>
+                                  {t('Trạng thái công khai')}
+                                </FormLabel>
                                 <p className="text-[12px] text-muted-foreground">
                                   {isPublished ? 'Đã công khai' : 'Riêng tư'}
                                 </p>
@@ -670,7 +689,7 @@ export default function EditProduct({
 
                 {/* Danh mục */}
                 <div className="space-y-4">
-                  <h3 className="text-lg font-medium">{t("Danh mục")}</h3>
+                  <h3 className="text-lg font-medium">{t('Danh mục')}</h3>
                   <FormField
                     control={form.control}
                     name="categories"
@@ -731,10 +750,12 @@ export default function EditProduct({
 
                 {/* Biến thể */}
                 <div className="space-y-4">
-                  <h3 className="text-lg font-medium">{t("Biến thể")}</h3>
+                  <h3 className="text-lg font-medium">{t('Biến thể')}</h3>
                   <div className="border rounded-lg p-4">
                     <div className="flex justify-between items-center mb-4">
-                      <h4 className="font-medium">{t("Các biến thể sản phẩm")}</h4>
+                      <h4 className="font-medium">
+                        {t('Các biến thể sản phẩm')}
+                      </h4>
                       <Button
                         type="button"
                         variant="outline"
@@ -764,7 +785,7 @@ export default function EditProduct({
                             </Button>
                           </div>
                           <Input
-                            placeholder={t("Tên biến thể")}
+                            placeholder={t('Tên biến thể')}
                             value={variant.value}
                             onChange={(e) =>
                               handleVariantChange(vi, e.target.value)
@@ -777,9 +798,9 @@ export default function EditProduct({
                               className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end p-3 bg-gray-50 rounded-md mb-2"
                             >
                               <div>
-                                <Label>{t("Giá trị")}</Label>
+                                <Label>{t('Giá trị')}</Label>
                                 <Input
-                                  placeholder={t("Giá trị")}
+                                  placeholder={t('Giá trị')}
                                   value={opt.value}
                                   onChange={(e) =>
                                     handleVariantOptionChange(
@@ -792,9 +813,9 @@ export default function EditProduct({
                                 />
                               </div>
                               <div>
-                                <Label>{t("Giá")}</Label>
+                                <Label>{t('Giá')}</Label>
                                 <Input
-                                  placeholder={t("Giá")}
+                                  placeholder={t('Giá')}
                                   type="number"
                                   value={opt.price}
                                   onChange={(e) =>
@@ -809,7 +830,7 @@ export default function EditProduct({
                               </div>
                               <div className="flex items-end gap-2">
                                 <div className="flex-1">
-                                  <Label>{t("Ảnh")}</Label>
+                                  <Label>{t('Ảnh')}</Label>
                                   <div className="relative w-full mt-1">
                                     {opt.image ? (
                                       <img

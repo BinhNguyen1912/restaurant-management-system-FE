@@ -19,11 +19,14 @@ import { T } from '@/components/t';
 export default function StocktakeScreen() {
   const { t } = useI18n();
   const { data: profileData } = useMeProfile();
-  const profile = profileData?.payload as { branch?: { id: number } | null } | undefined;
+  const profile = profileData?.payload as
+    | { branch?: { id: number } | null }
+    | undefined;
   const myBranchId = profile?.branch?.id;
   const { data: branches } = useGetBranches();
   const [pickedBranchId, setPickedBranchId] = useState<number | ''>('');
-  const branchId = myBranchId ?? (pickedBranchId === '' ? undefined : pickedBranchId);
+  const branchId =
+    myBranchId ?? (pickedBranchId === '' ? undefined : pickedBranchId);
 
   return (
     <>
@@ -38,7 +41,9 @@ export default function StocktakeScreen() {
             className="h-9 w-full max-w-xs rounded-md border bg-background px-3 text-sm"
             value={pickedBranchId}
             onChange={(event) =>
-              setPickedBranchId(event.target.value === '' ? '' : Number(event.target.value))
+              setPickedBranchId(
+                event.target.value === '' ? '' : Number(event.target.value),
+              )
             }
           >
             <option value="">{t('Chọn chi nhánh')}</option>

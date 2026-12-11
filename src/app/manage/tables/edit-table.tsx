@@ -116,7 +116,7 @@ export default function EditTable({
     console.log('payload', payload);
 
     await updateTableMutation.mutateAsync(payload);
-    toast.success(t("Cập nhật thành công"));
+    toast.success(t('Cập nhật thành công'));
     reset();
   }
   const reset = () => {
@@ -139,7 +139,7 @@ export default function EditTable({
         }}
       >
         <DialogHeader>
-          <DialogTitle>{t("Cập nhật bàn ăn")}</DialogTitle>
+          <DialogTitle>{t('Cập nhật bàn ăn')}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form
@@ -151,7 +151,7 @@ export default function EditTable({
             <div className="grid gap-4 py-4">
               <FormItem>
                 <div className="grid grid-cols-4 items-center justify-items-start gap-4">
-                  <Label htmlFor="id">{t("ID bàn")}</Label>
+                  <Label htmlFor="id">{t('ID bàn')}</Label>
                   <div className="col-span-3 w-full space-y-2">
                     <Input
                       id="id"
@@ -170,7 +170,7 @@ export default function EditTable({
                 render={({ field }) => (
                   <FormItem>
                     <div className="grid grid-cols-4 items-center justify-items-start gap-4">
-                      <Label htmlFor="name">{t("Tên bàn")}</Label>
+                      <Label htmlFor="name">{t('Tên bàn')}</Label>
                       <div className="col-span-3 w-full space-y-2">
                         <Input id="name" className="w-full" {...field} />
                         <FormMessage />
@@ -185,7 +185,7 @@ export default function EditTable({
                 render={({ field }) => (
                   <FormItem>
                     <div className="grid grid-cols-4 items-center justify-items-start gap-4">
-                      <Label htmlFor="seats">{t("Số ghế")}</Label>
+                      <Label htmlFor="seats">{t('Số ghế')}</Label>
                       <div className="col-span-3 w-full space-y-2">
                         <Input
                           id="seats"
@@ -205,7 +205,7 @@ export default function EditTable({
                 render={({ field }) => (
                   <FormItem>
                     <div className="grid grid-cols-4 items-center justify-items-start gap-4">
-                      <Label htmlFor="type">{t("Loại bàn")}</Label>
+                      <Label htmlFor="type">{t('Loại bàn')}</Label>
                       <div className="col-span-3 w-full space-y-2">
                         <Select
                           value={field.value}
@@ -213,7 +213,7 @@ export default function EditTable({
                         >
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder={t("Chọn loại bàn")} />
+                              <SelectValue placeholder={t('Chọn loại bàn')} />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -236,7 +236,7 @@ export default function EditTable({
                 render={({ field }) => (
                   <FormItem>
                     <div className="grid grid-cols-4 items-center justify-items-start gap-4">
-                      <Label htmlFor="status">{t("Trạng thái")}</Label>
+                      <Label htmlFor="status">{t('Trạng thái')}</Label>
                       <div className="col-span-3 w-full space-y-2">
                         <Select
                           value={field.value}
@@ -244,7 +244,7 @@ export default function EditTable({
                         >
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder={t("Chọn trạng thái")} />
+                              <SelectValue placeholder={t('Chọn trạng thái')} />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -267,7 +267,7 @@ export default function EditTable({
                 render={({ field }) => (
                   <FormItem>
                     <div className="grid grid-cols-4 items-center justify-items-start gap-4">
-                      <Label htmlFor="areaId">{t("Khu vực")}</Label>
+                      <Label htmlFor="areaId">{t('Khu vực')}</Label>
                       <div className="col-span-3 w-full space-y-2">
                         <Input
                           id="areaId"
@@ -287,7 +287,7 @@ export default function EditTable({
                 render={({ field }) => (
                   <FormItem>
                     <div className="grid grid-cols-4 items-center justify-items-start gap-4">
-                      <Label htmlFor="changeToken">{t("Đổi QR Code")}</Label>
+                      <Label htmlFor="changeToken">{t('Đổi QR Code')}</Label>
                       <div className="col-span-3 w-full space-y-2">
                         <div className="flex items-center space-x-2">
                           <Switch
@@ -318,7 +318,7 @@ export default function EditTable({
               </FormItem>
               <FormItem>
                 <div className="grid grid-cols-4 items-center justify-items-start gap-4">
-                  <Label>{t("URL gọi món")}</Label>
+                  <Label>{t('URL gọi món')}</Label>
                   <div className="col-span-3 w-full space-y-2">
                     {data && (
                       <Link

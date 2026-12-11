@@ -72,7 +72,8 @@ export const handleErrorApi = ({
     // dự phòng. Trước đây luôn đọc `error.message`, nên lỗi 422 nghiệp vụ (không phải EntityError)
     // hiện câu mặc định "Lỗi thực thể"/"Lỗi" thay vì lý do thật.
     const message =
-      (typeof error?.payload?.message === 'string' && error.payload.message.trim()) ||
+      (typeof error?.payload?.message === 'string' &&
+        error.payload.message.trim()) ||
       (typeof error?.message === 'string' && error.message.trim()) ||
       'Lỗi hệ thống';
     toast.error(`${message}`, {

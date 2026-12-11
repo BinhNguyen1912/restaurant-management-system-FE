@@ -44,7 +44,12 @@ const money = (value: number) =>
   }).format(value ?? 0);
 
 const dateTime = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' }) : '—';
+  iso
+    ? new Date(iso).toLocaleString('vi-VN', {
+        dateStyle: 'short',
+        timeStyle: 'short',
+      })
+    : '—';
 
 const ORDER_STATUS_LABEL: Record<string, string> = {
   PENDING: 'Chờ xác nhận',
@@ -60,12 +65,22 @@ const ORDER_STATUS_LABEL: Record<string, string> = {
 const useGranted = () => {
   const { data: profile } = useMeProfile();
   const permissions =
-    (profile?.payload as { role?: { permissions?: { module: string; method: string }[] } })?.role?.permissions ?? [];
+    (
+      profile?.payload as {
+        role?: { permissions?: { module: string; method: string }[] };
+      }
+    )?.role?.permissions ?? [];
   const granted = useMemo(
-    () => new Set(permissions.map((item) => `${item.module}:${item.method.toUpperCase()}`)),
+    () =>
+      new Set(
+        permissions.map(
+          (item) => `${item.module}:${item.method.toUpperCase()}`,
+        ),
+      ),
     [permissions],
   );
-  return (module: string, method: string) => granted.has(`${module}:${method.toUpperCase()}`);
+  return (module: string, method: string) =>
+    granted.has(`${module}:${method.toUpperCase()}`);
 };
 
 /**
@@ -91,9 +106,11 @@ export default function CustomerDetailDialog({
   const { data: pointsRes } = useGetCustomerPoints(activeId);
   const { data: openOrdersRes } = useGetCustomerOpenOrders(activeId);
   const { data: consentsRes } = useGetCustomerConsents(activeId);
-  const { mutateAsync: recordConsent, isPending: savingConsent } = useRecordConsent();
+  const { mutateAsync: recordConsent, isPending: savingConsent } =
+    useRecordConsent();
   const { mutateAsync: redeem, isPending: redeeming } = useRedeemPoints();
-  const { mutateAsync: saveNote, isPending: savingNote } = useUpdateCustomerNote();
+  const { mutateAsync: saveNote, isPending: savingNote } =
+    useUpdateCustomerNote();
 
   const detail = detailRes?.payload?.data;
   const points = pointsRes?.payload?.data;
@@ -111,10 +128,16 @@ export default function CustomerDetailDialog({
    * nhiều thì đơn đang mở có thể đã rơi khỏi 10 đơn gần nhất, và nhân viên sẽ không có gì để chọn
    * dù hệ thống vẫn cho đổi.
    */
-  const openOrders = useMemo(() => openOrdersRes?.payload?.data ?? [], [openOrdersRes]);
+  const openOrders = useMemo(
+    () => openOrdersRes?.payload?.data ?? [],
+    [openOrdersRes],
+  );
 
   useEffect(() => {
-    if (openOrders.length > 0 && !openOrders.some((order) => String(order.id) === orderId)) {
+    if (
+      openOrders.length > 0 &&
+      !openOrders.some((order) => String(order.id) === orderId)
+    ) {
       setOrderId(String(openOrders[0].id));
     }
     if (openOrders.length === 0) setOrderId('');
@@ -128,7 +151,9 @@ export default function CustomerDetailDialog({
   const canRedeem = can('CUSTOMERS', 'POST');
   const canEditNote = can('CUSTOMERS', 'PATCH');
 
-  const selectedOrder = openOrders.find((order) => String(order.id) === orderId);
+  const selectedOrder = openOrders.find(
+    (order) => String(order.id) === orderId,
+  );
   /** Trần của lần đổi này = min(số dư, tiền còn phải trả của đơn) — BE vẫn kiểm lại lần nữa. */
   const maxForOrder = Math.min(balance, selectedOrder?.maxRedeemPoints ?? 0);
 
@@ -139,15 +164,21 @@ export default function CustomerDetailDialog({
    * Ghi nhận điều khách vừa nói. Nhãn "đang đồng ý" lấy từ `active` (đã tính cả rút đồng ý và
    * chính sách đã đổi) chứ không tự ghép `granted` ở FE.
    */
-  const submitConsent = async (purpose: 'SERVICE' | 'MARKETING', granted: boolean) => {
+  const submitConsent = async (
+    purpose: 'SERVICE' | 'MARKETING',
+    granted: boolean,
+  ) => {
     if (!customerId) return;
     try {
       await recordConsent({ id: customerId, purpose, granted });
       toast.success(
-        granted ? t('Đã ghi nhận khách đồng ý') : t('Đã ghi nhận khách rút đồng ý'),
+        granted
+          ? t('Đã ghi nhận khách đồng ý')
+          : t('Đã ghi nhận khách rút đồng ý'),
       );
     } catch (error) {
-      const message = (error as { payload?: { message?: string } })?.payload?.message;
+      const message = (error as { payload?: { message?: string } })?.payload
+        ?.message;
       toast.error(message ?? t('Không lưu được đồng ý của khách'));
     }
   };
@@ -162,7 +193,9 @@ export default function CustomerDetailDialog({
     // Đổi quá tiền còn phải trả thì phần dư bốc hơi mà khách vẫn mất điểm — chặn ở đây, đừng để
     // BE trả lỗi rồi mới báo.
     if (parsed.data.points > maxForOrder) {
-      toast.error(t('Hoá đơn này chỉ trừ được tối đa {max} điểm', { max: maxForOrder }));
+      toast.error(
+        t('Hoá đơn này chỉ trừ được tối đa {max} điểm', { max: maxForOrder }),
+      );
       return;
     }
     try {
@@ -177,7 +210,8 @@ export default function CustomerDetailDialog({
       );
       setPointsToUse('');
     } catch (error) {
-      const message = (error as { payload?: { message?: string } })?.payload?.message;
+      const message = (error as { payload?: { message?: string } })?.payload
+        ?.message;
       toast.error(message ?? t('Không đổi được điểm'));
     }
   };
@@ -185,10 +219,14 @@ export default function CustomerDetailDialog({
   const submitNote = async () => {
     if (!customerId) return;
     try {
-      await saveNote({ id: customerId, note: note.trim() ? note.trim() : null });
+      await saveNote({
+        id: customerId,
+        note: note.trim() ? note.trim() : null,
+      });
       toast.success(t('Đã lưu ghi chú'));
     } catch (error) {
-      const message = (error as { payload?: { message?: string } })?.payload?.message;
+      const message = (error as { payload?: { message?: string } })?.payload
+        ?.message;
       toast.error(message ?? t('Không lưu được ghi chú'));
     }
   };
@@ -200,21 +238,41 @@ export default function CustomerDetailDialog({
       <DialogContent className="max-h-[88vh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle className="flex flex-wrap items-center gap-2">
-            {isLoading ? t('Đang tải hồ sơ…') : (detail?.name ?? t('Hồ sơ khách'))}
-            {detail && <Badge variant="outline" className="tabular-nums">{detail.phone}</Badge>}
+            {isLoading
+              ? t('Đang tải hồ sơ…')
+              : (detail?.name ?? t('Hồ sơ khách'))}
+            {detail && (
+              <Badge variant="outline" className="tabular-nums">
+                {detail.phone}
+              </Badge>
+            )}
           </DialogTitle>
           <DialogDescription>
-            {t('Số liệu tính lại từ đơn đã thu tiền của khách này; điểm thưởng là của khách, không theo chi nhánh.')}
+            {t(
+              'Số liệu tính lại từ đơn đã thu tiền của khách này; điểm thưởng là của khách, không theo chi nhánh.',
+            )}
           </DialogDescription>
         </DialogHeader>
 
         {detail && (
           <div className="grid gap-4">
             <div className="grid gap-2 sm:grid-cols-4">
-              <Stat label={t('Đơn đã trả')} value={String(detail.stats.orderCount)} />
-              <Stat label={t('Tổng chi')} value={money(detail.stats.totalSpend)} />
-              <Stat label={t('Trung bình / đơn')} value={money(detail.stats.avgSpend)} />
-              <Stat label={t('Lần cuối tới')} value={dateTime(detail.stats.lastVisitAt)} />
+              <Stat
+                label={t('Đơn đã trả')}
+                value={String(detail.stats.orderCount)}
+              />
+              <Stat
+                label={t('Tổng chi')}
+                value={money(detail.stats.totalSpend)}
+              />
+              <Stat
+                label={t('Trung bình / đơn')}
+                value={money(detail.stats.avgSpend)}
+              />
+              <Stat
+                label={t('Lần cuối tới')}
+                value={dateTime(detail.stats.lastVisitAt)}
+              />
             </div>
 
             <Card>
@@ -226,7 +284,9 @@ export default function CustomerDetailDialog({
               </CardHeader>
               <CardContent className="grid gap-3">
                 <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
-                  <span className="text-2xl font-semibold tabular-nums">{balance}</span>
+                  <span className="text-2xl font-semibold tabular-nums">
+                    {balance}
+                  </span>
                   <span className="text-sm text-muted-foreground">
                     {t('Tích luỹ {earned} · đã dùng {spent}', {
                       earned: points?.earned ?? 0,
@@ -234,18 +294,23 @@ export default function CustomerDetailDialog({
                     })}
                   </span>
                   <span className="text-xs text-muted-foreground">
-                    {t('{vnd} chi tiêu = 1 điểm · 1 điểm = {value} · đổi tối thiểu {min} điểm', {
-                      vnd: money(points?.vndPerPoint ?? 20000),
-                      value: money(pointValue),
-                      min: minRedeem,
-                    })}
+                    {t(
+                      '{vnd} chi tiêu = 1 điểm · 1 điểm = {value} · đổi tối thiểu {min} điểm',
+                      {
+                        vnd: money(points?.vndPerPoint ?? 20000),
+                        value: money(pointValue),
+                        min: minRedeem,
+                      },
+                    )}
                   </span>
                 </div>
 
                 {canRedeem && openOrders.length > 0 && balance >= minRedeem && (
                   <div className="grid gap-2 rounded-md border p-3 sm:grid-cols-[1fr_140px_auto] sm:items-end">
                     <div className="grid gap-1">
-                      <Label className="text-xs">{t('Hoá đơn chưa thu tiền')}</Label>
+                      <Label className="text-xs">
+                        {t('Hoá đơn chưa thu tiền')}
+                      </Label>
                       <Select value={orderId} onValueChange={setOrderId}>
                         <SelectTrigger>
                           <SelectValue placeholder={t('Chọn hoá đơn')} />
@@ -268,26 +333,43 @@ export default function CustomerDetailDialog({
                         inputMode="numeric"
                         value={pointsToUse}
                         placeholder={String(minRedeem)}
-                        onChange={(event) => setPointsToUse(event.target.value.replace(/[^0-9]/g, ''))}
+                        onChange={(event) =>
+                          setPointsToUse(
+                            event.target.value.replace(/[^0-9]/g, ''),
+                          )
+                        }
                       />
                     </div>
-                    <Button onClick={submitRedeem} disabled={redeeming || requested <= 0 || requested > maxForOrder}>
+                    <Button
+                      onClick={submitRedeem}
+                      disabled={
+                        redeeming || requested <= 0 || requested > maxForOrder
+                      }
+                    >
                       {redeeming ? t('Đang đổi…') : t('Đổi điểm')}
                     </Button>
                     <p className="text-xs text-muted-foreground sm:col-span-3">
                       {requested > 0
-                        ? t('Giảm {value} cho hoá đơn này', { value: money(valueVnd) })
-                        : t('Chỉ trừ được trên hoá đơn CHƯA thanh toán của chính khách này.')}
+                        ? t('Giảm {value} cho hoá đơn này', {
+                            value: money(valueVnd),
+                          })
+                        : t(
+                            'Chỉ trừ được trên hoá đơn CHƯA thanh toán của chính khách này.',
+                          )}
                     </p>
                     <p className="text-xs text-muted-foreground sm:col-span-3">
-                      {t('Hoá đơn này trừ được tối đa {max} điểm.', { max: maxForOrder })}
+                      {t('Hoá đơn này trừ được tối đa {max} điểm.', {
+                        max: maxForOrder,
+                      })}
                     </p>
                   </div>
                 )}
 
                 {canRedeem && openOrders.length === 0 && (
                   <p className="text-xs text-muted-foreground">
-                    {t('Khách không có hoá đơn nào chưa thanh toán — chưa trừ điểm được.')}
+                    {t(
+                      'Khách không có hoá đơn nào chưa thanh toán — chưa trừ điểm được.',
+                    )}
                   </p>
                 )}
 
@@ -300,16 +382,23 @@ export default function CustomerDetailDialog({
                     <ul className="grid max-h-56 gap-1 overflow-y-auto text-sm">
                       {history.map((entry, index) => (
                         <li
-                          key={`${entry.type}-${entry.type === 'EARNED' ? entry.orderId : entry.orderId ?? 'x'}-${index}`}
+                          key={`${entry.type}-${entry.type === 'EARNED' ? entry.orderId : (entry.orderId ?? 'x')}-${index}`}
                           className="flex items-center justify-between gap-3 rounded-md border px-3 py-1.5"
                         >
-                          <span className="text-muted-foreground">{dateTime(entry.at)}</span>
+                          <span className="text-muted-foreground">
+                            {dateTime(entry.at)}
+                          </span>
                           {entry.type === 'EARNED' ? (
                             <span className="flex items-center gap-2">
                               <span className="text-xs text-muted-foreground">
-                                {t('Đơn #{order} · {amount}', { order: entry.orderId, amount: money(entry.amount) })}
+                                {t('Đơn #{order} · {amount}', {
+                                  order: entry.orderId,
+                                  amount: money(entry.amount),
+                                })}
                               </span>
-                              <Badge className="tabular-nums">+{entry.points}</Badge>
+                              <Badge className="tabular-nums">
+                                +{entry.points}
+                              </Badge>
                             </span>
                           ) : (
                             <span className="flex items-center gap-2">
@@ -320,7 +409,10 @@ export default function CustomerDetailDialog({
                                 })}
                                 {entry.voided ? ` · ${t('đã hoàn điểm')}` : ''}
                               </span>
-                              <Badge variant={entry.voided ? 'outline' : 'secondary'} className="tabular-nums">
+                              <Badge
+                                variant={entry.voided ? 'outline' : 'secondary'}
+                                className="tabular-nums"
+                              >
                                 −{entry.points}
                               </Badge>
                             </span>
@@ -344,13 +436,20 @@ export default function CustomerDetailDialog({
                 <Textarea
                   value={note}
                   rows={2}
-                  placeholder={t('VD: khách VIP, dị ứng hải sản, thích bàn cửa sổ…')}
+                  placeholder={t(
+                    'VD: khách VIP, dị ứng hải sản, thích bàn cửa sổ…',
+                  )}
                   onChange={(event) => setNote(event.target.value)}
                   disabled={!canEditNote}
                 />
                 {canEditNote ? (
                   <div>
-                    <Button variant="outline" size="sm" onClick={submitNote} disabled={savingNote}>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={submitNote}
+                      disabled={savingNote}
+                    >
                       <Save className="mr-2 h-4 w-4" />
                       {savingNote ? t('Đang lưu…') : t('Lưu ghi chú')}
                     </Button>
@@ -384,12 +483,16 @@ export default function CustomerDetailDialog({
                       </span>
                       <span className="text-xs text-muted-foreground">
                         {consent.active
-                          ? t('Đang đồng ý · {at}', { at: dateTime(consent.at) })
+                          ? t('Đang đồng ý · {at}', {
+                              at: dateTime(consent.at),
+                            })
                           : consent.at === null
                             ? t('Chưa hỏi khách')
                             : consent.stale
                               ? t('Đồng ý theo chính sách cũ — cần hỏi lại')
-                              : t('Khách đã rút đồng ý · {at}', { at: dateTime(consent.at) })}
+                              : t('Khách đã rút đồng ý · {at}', {
+                                  at: dateTime(consent.at),
+                                })}
                       </span>
                     </div>
                     {canRecordConsent && (
@@ -397,9 +500,13 @@ export default function CustomerDetailDialog({
                         variant="outline"
                         size="sm"
                         disabled={savingConsent}
-                        onClick={() => submitConsent(consent.purpose, !consent.active)}
+                        onClick={() =>
+                          submitConsent(consent.purpose, !consent.active)
+                        }
                       >
-                        {consent.active ? t('Rút đồng ý') : t('Ghi nhận đồng ý')}
+                        {consent.active
+                          ? t('Rút đồng ý')
+                          : t('Ghi nhận đồng ý')}
                       </Button>
                     )}
                   </div>
@@ -419,14 +526,24 @@ export default function CustomerDetailDialog({
                 </CardHeader>
                 <CardContent className="grid gap-1 text-sm">
                   {detail.recentOrders.map((order) => (
-                    <div key={order.id} className="flex flex-wrap items-center justify-between gap-2 border-b py-1 last:border-b-0">
+                    <div
+                      key={order.id}
+                      className="flex flex-wrap items-center justify-between gap-2 border-b py-1 last:border-b-0"
+                    >
                       <span>
                         #{order.id} · {order.tableName ?? order.branchName}
-                        <span className="text-muted-foreground"> · {dateTime(order.createdAt)}</span>
+                        <span className="text-muted-foreground">
+                          {' '}
+                          · {dateTime(order.createdAt)}
+                        </span>
                       </span>
                       <span className="flex items-center gap-2 tabular-nums">
                         {money(order.grandTotal)}
-                        <Badge variant={order.status === 'PAID' ? 'default' : 'outline'}>
+                        <Badge
+                          variant={
+                            order.status === 'PAID' ? 'default' : 'outline'
+                          }
+                        >
                           {t(ORDER_STATUS_LABEL[order.status] ?? order.status)}
                         </Badge>
                       </span>

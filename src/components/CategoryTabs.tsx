@@ -47,7 +47,7 @@ export default function CategoryTabs({
           >
             <span className="text-lg">🍽️</span>
           </div>
-          <span className="text-xs mt-1 font-medium">{t("Tất cả")}</span>
+          <span className="text-xs mt-1 font-medium">{t('Tất cả')}</span>
         </button>
 
         {/* Category Buttons */}

@@ -90,7 +90,9 @@ export default function StockReceiptDialog({
 
     setUploading(true);
     try {
-      const images = files.length ? await mediaApiRequest.uploadMany(files) : [];
+      const images = files.length
+        ? await mediaApiRequest.uploadMany(files)
+        : [];
       const typedSupplier = supplier.trim();
       /**
        * Gõ đúng tên một nhà cung cấp trong danh mục thì gửi `supplierId` (phiếu trỏ vào danh mục,
@@ -98,7 +100,11 @@ export default function StockReceiptDialog({
        * vì chưa kịp khai nhà cung cấp; lần sau vào danh mục khai rồi backfill.
        */
       const matchedSupplier = typedSupplier
-        ? supplierOptions.find((item) => normalizeSupplierName(item.name) === normalizeSupplierName(typedSupplier))
+        ? supplierOptions.find(
+            (item) =>
+              normalizeSupplierName(item.name) ===
+              normalizeSupplierName(typedSupplier),
+          )
         : undefined;
       const result = await createReceipt.mutateAsync({
         ingredientId,
@@ -130,7 +136,9 @@ export default function StockReceiptDialog({
 
   const busy = uploading || createReceipt.isPending;
   const nextStock =
-    currentStock !== undefined && Number(quantity) > 0 ? currentStock + Number(quantity) : undefined;
+    currentStock !== undefined && Number(quantity) > 0
+      ? currentStock + Number(quantity)
+      : undefined;
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -173,7 +181,10 @@ export default function StockReceiptDialog({
               />
               {nextStock !== undefined && (
                 <p className="text-xs text-muted-foreground">
-                  {t('Tồn sau khi nhập')}: <span className="font-medium text-foreground">{nextStock}</span>
+                  {t('Tồn sau khi nhập')}:{' '}
+                  <span className="font-medium text-foreground">
+                    {nextStock}
+                  </span>
                   {unitName ? ` ${unitName}` : ''}
                 </p>
               )}
@@ -209,7 +220,9 @@ export default function StockReceiptDialog({
               ))}
             </datalist>
             <p className="text-xs text-muted-foreground">
-              {t('Chọn đúng nhà cung cấp trong danh mục để phiếu nhập trỏ vào đó; gõ tên ngoài danh mục vẫn lưu được.')}
+              {t(
+                'Chọn đúng nhà cung cấp trong danh mục để phiếu nhập trỏ vào đó; gõ tên ngoài danh mục vẫn lưu được.',
+              )}
             </p>
           </div>
 
@@ -236,7 +249,12 @@ export default function StockReceiptDialog({
               onChange={(event) => addFiles(event.target.files)}
             />
             <div className="flex flex-wrap items-center gap-2">
-              <Button type="button" variant="outline" size="sm" onClick={() => fileInputRef.current?.click()}>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => fileInputRef.current?.click()}
+              >
                 <Camera className="mr-2 h-4 w-4" />
                 {t('Chụp / chọn ảnh')}
               </Button>
@@ -250,10 +268,18 @@ export default function StockReceiptDialog({
                   <div key={src} className="relative">
                     {/* dùng <img> vì đây là blob URL xem trước, next/image không nhận */}
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={src} alt="" className="h-16 w-16 rounded-md border object-cover" />
+                    <img
+                      src={src}
+                      alt=""
+                      className="h-16 w-16 rounded-md border object-cover"
+                    />
                     <button
                       type="button"
-                      onClick={() => setFiles((current) => current.filter((_, i) => i !== index))}
+                      onClick={() =>
+                        setFiles((current) =>
+                          current.filter((_, i) => i !== index),
+                        )
+                      }
                       className="absolute -right-1 -top-1 rounded-full bg-destructive p-0.5 text-white"
                       aria-label={t('Xoá ảnh')}
                     >

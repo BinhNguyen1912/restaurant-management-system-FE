@@ -27,7 +27,12 @@ const money = (value: number) =>
   }).format(value ?? 0);
 
 const dateTime = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' }) : '—';
+  iso
+    ? new Date(iso).toLocaleString('vi-VN', {
+        dateStyle: 'short',
+        timeStyle: 'short',
+      })
+    : '—';
 
 /**
  * Danh sách hồ sơ khách. Tìm theo SĐT là đường đi chính (quầy thu ngân hỏi số điện thoại), nên ô
@@ -42,7 +47,12 @@ export default function CustomerTable() {
   const limit = 10;
 
   const params = useMemo(
-    () => ({ page, limit, search: search.trim() || undefined, sort: 'newest' as const }),
+    () => ({
+      page,
+      limit,
+      search: search.trim() || undefined,
+      sort: 'newest' as const,
+    }),
     [page, search],
   );
   const { data, isLoading, isError } = useGetCustomers(params);
@@ -91,11 +101,19 @@ export default function CustomerTable() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {isLoading && <SkeletonRows columns={6} label={t('Đang tải danh sách khách…')} />}
+              {isLoading && (
+                <SkeletonRows
+                  columns={6}
+                  label={t('Đang tải danh sách khách…')}
+                />
+              )}
 
               {!isLoading && isError && (
                 <TableRow>
-                  <TableCell colSpan={6} className="py-8 text-center text-sm text-destructive">
+                  <TableCell
+                    colSpan={6}
+                    className="py-8 text-center text-sm text-destructive"
+                  >
                     {t('Không tải được danh sách khách')}
                   </TableCell>
                 </TableRow>
@@ -103,10 +121,15 @@ export default function CustomerTable() {
 
               {!isLoading && !isError && customers.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={6} className="py-8 text-center text-sm text-muted-foreground">
+                  <TableCell
+                    colSpan={6}
+                    className="py-8 text-center text-sm text-muted-foreground"
+                  >
                     {search
                       ? t('Không tìm thấy khách khớp từ khoá')
-                      : t('Chưa có hồ sơ khách nào — hồ sơ được tạo khi khách đặt bàn')}
+                      : t(
+                          'Chưa có hồ sơ khách nào — hồ sơ được tạo khi khách đặt bàn',
+                        )}
                   </TableCell>
                 </TableRow>
               )}
@@ -115,15 +138,26 @@ export default function CustomerTable() {
                 <TableRow key={customer.id}>
                   <TableCell>
                     <div className="font-medium">{customer.name}</div>
-                    <div className="text-xs text-muted-foreground tabular-nums">{customer.phone}</div>
+                    <div className="text-xs text-muted-foreground tabular-nums">
+                      {customer.phone}
+                    </div>
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">{customer.stats.orderCount}</TableCell>
-                  <TableCell className="text-right tabular-nums">{money(customer.stats.totalSpend)}</TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {customer.stats.orderCount}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {money(customer.stats.totalSpend)}
+                  </TableCell>
                   <TableCell className="text-sm text-muted-foreground">
                     {dateTime(customer.stats.lastVisitAt)}
                   </TableCell>
                   <TableCell className="text-right">
-                    <Badge variant={customer.points.balance > 0 ? 'default' : 'outline'} className="tabular-nums">
+                    <Badge
+                      variant={
+                        customer.points.balance > 0 ? 'default' : 'outline'
+                      }
+                      className="tabular-nums"
+                    >
                       {customer.points.balance}
                     </Badge>
                   </TableCell>
@@ -150,7 +184,12 @@ export default function CustomerTable() {
             {t('Trang {page}/{total}', { page, total: totalPages })}
           </span>
           <div className="flex gap-2">
-            <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={page <= 1}
+              onClick={() => setPage(page - 1)}
+            >
               {t('Trước')}
             </Button>
             <Button
@@ -165,7 +204,11 @@ export default function CustomerTable() {
         </div>
       </CardContent>
 
-      <CustomerDetailDialog customerId={selectedId} open={dialogOpen} onOpenChange={setDialogOpen} />
+      <CustomerDetailDialog
+        customerId={selectedId}
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+      />
     </Card>
   );
 }

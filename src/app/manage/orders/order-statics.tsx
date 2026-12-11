@@ -109,7 +109,10 @@ export default function OrderStatics({
           // Món đã huỷ không phải doanh thu: tiền của nó đã bị trừ khỏi hoá đơn.
           const orderTotal = order.items
             .filter((item) => !item.voidedAt)
-            .reduce((itemAcc, item) => itemAcc + item.skuPrice * item.quantity, 0);
+            .reduce(
+              (itemAcc, item) => itemAcc + item.skuPrice * item.quantity,
+              0,
+            );
           return acc + orderTotal;
         }
         return acc;
@@ -243,7 +246,11 @@ export default function OrderStatics({
                   />
                 )}
                 {selectedTableId && (
-                  <Button size="sm" className="gap-1" onClick={() => setCreating(true)}>
+                  <Button
+                    size="sm"
+                    className="gap-1"
+                    onClick={() => setCreating(true)}
+                  >
                     <PlusCircle className="h-3.5 w-3.5" />
                     <T>Tạo đơn hàng cho bàn này</T>
                   </Button>
@@ -255,14 +262,19 @@ export default function OrderStatics({
       </Dialog>
 
       {isLoading ? (
-        <Loading className="flex flex-wrap gap-4 py-4" label="Đang tải danh sách bàn…">
+        <Loading
+          className="flex flex-wrap gap-4 py-4"
+          label="Đang tải danh sách bàn…"
+        >
           {Array.from({ length: 4 }, (_, index) => (
             <Skeleton key={index} width={140} height={88} radius={12} />
           ))}
         </Loading>
       ) : tableList.length === 0 ? (
         <div className="flex justify-center items-center py-8">
-          <div className="text-sm text-muted-foreground"><T>Không có bàn nào</T></div>
+          <div className="text-sm text-muted-foreground">
+            <T>Không có bàn nào</T>
+          </div>
         </div>
       ) : (
         <div className="flex justify-start items-stretch gap-4 flex-wrap py-4">

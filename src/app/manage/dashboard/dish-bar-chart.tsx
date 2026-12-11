@@ -1,8 +1,19 @@
 'use client';
 
 import { Bar, BarChart, Cell, LabelList, XAxis, YAxis } from 'recharts';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import {
+  ChartConfig,
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from '@/components/ui/chart';
 import { DashboardIndicatorType } from '@/app/ValidationSchemas/dashboard.model';
 import { useMemo } from 'react';
 import { useI18n } from '@/i18n/locale-provider';
@@ -46,9 +57,15 @@ export function DishBarChart({
   return (
     <Card className="h-full">
       <CardHeader className="pb-2">
-        <CardTitle className="text-lg font-semibold">{t('Xếp hạng món ăn')}</CardTitle>
+        <CardTitle className="text-lg font-semibold">
+          {t('Xếp hạng món ăn')}
+        </CardTitle>
         <CardDescription className="text-sm text-muted-foreground">
-          {topDishes.length > 0 ? t('Top {count} món được gọi nhiều nhất', { count: topDishes.length }) : t('Xếp hạng món ăn')}
+          {topDishes.length > 0
+            ? t('Top {count} món được gọi nhiều nhất', {
+                count: topDishes.length,
+              })
+            : t('Xếp hạng món ăn')}
         </CardDescription>
       </CardHeader>
       <CardContent className="p-4">
@@ -58,12 +75,32 @@ export function DishBarChart({
           </p>
         ) : (
           <ChartContainer config={chartConfig} className="h-[300px] w-full">
-            <BarChart accessibilityLayer data={topDishes} layout="vertical" margin={{ left: 8, right: 32, top: 8, bottom: 8 }}>
+            <BarChart
+              accessibilityLayer
+              data={topDishes}
+              layout="vertical"
+              margin={{ left: 8, right: 32, top: 8, bottom: 8 }}
+            >
               <defs>
                 {topDishes.map((dish, index) => (
-                  <linearGradient key={dish.id} id={`dishGradient-${index}`} x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor={dish.fill} stopOpacity={0.95} />
-                    <stop offset="100%" stopColor={dish.fill} stopOpacity={0.55} />
+                  <linearGradient
+                    key={dish.id}
+                    id={`dishGradient-${index}`}
+                    x1="0"
+                    y1="0"
+                    x2="1"
+                    y2="0"
+                  >
+                    <stop
+                      offset="0%"
+                      stopColor={dish.fill}
+                      stopOpacity={0.95}
+                    />
+                    <stop
+                      offset="100%"
+                      stopColor={dish.fill}
+                      stopOpacity={0.55}
+                    />
                   </linearGradient>
                 ))}
               </defs>
@@ -75,16 +112,26 @@ export function DishBarChart({
                 axisLine={false}
                 tickMargin={8}
                 width={96}
-                tickFormatter={(value: string) => (value.length > 14 ? `${value.slice(0, 14)}…` : value)}
+                tickFormatter={(value: string) =>
+                  value.length > 14 ? `${value.slice(0, 14)}…` : value
+                }
               />
               <XAxis type="number" hide />
               <ChartTooltip
                 cursor={{ fill: 'currentColor', fillOpacity: 0.06 }}
                 content={
-                  <ChartTooltipContent formatter={(value) => [`${value}`, t('Đơn hàng')]} />
+                  <ChartTooltipContent
+                    formatter={(value) => [`${value}`, t('Đơn hàng')]}
+                  />
                 }
               />
-              <Bar dataKey="successOrders" name={t('Đơn hàng')} layout="vertical" radius={[6, 6, 6, 6]} barSize={22}>
+              <Bar
+                dataKey="successOrders"
+                name={t('Đơn hàng')}
+                layout="vertical"
+                radius={[6, 6, 6, 6]}
+                barSize={22}
+              >
                 {topDishes.map((dish, index) => (
                   <Cell key={dish.id} fill={`url(#dishGradient-${index})`} />
                 ))}

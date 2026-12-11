@@ -91,16 +91,20 @@ function PaymentSuccessContent() {
 
         <div className="space-y-3 py-4">
           <div className="flex justify-between p-3 bg-gray-50 rounded-lg">
-            <span className="font-medium text-gray-600">{t("Tên khách hàng :")}</span>
+            <span className="font-medium text-gray-600">
+              {t('Tên khách hàng :')}
+            </span>
             <span className="font-semibold">{data?.guestName}</span>
           </div>
           <div className="flex justify-between p-3 bg-gray-50 rounded-lg">
-            <span className="font-medium text-gray-600">{t("Mã khách hàng :")}</span>
+            <span className="font-medium text-gray-600">
+              {t('Mã khách hàng :')}
+            </span>
             <span className="font-semibold">#{data?.guestId}</span>
           </div>
 
           <div className="flex justify-between p-3 bg-gray-50 rounded-lg">
-            <span className="font-medium text-gray-600">{t("Số tiền:")}</span>
+            <span className="font-medium text-gray-600">{t('Số tiền:')}</span>
             <span className="font-bold text-lg text-green-600">
               {data?.amount ? formatCurrency(Number(data.amount)) : ''}
             </span>
@@ -108,7 +112,9 @@ function PaymentSuccessContent() {
 
           {data?.bankCode && (
             <div className="flex justify-between p-3 bg-gray-50 rounded-lg">
-              <span className="font-medium text-gray-600">{t("Ngân hàng:")}</span>
+              <span className="font-medium text-gray-600">
+                {t('Ngân hàng:')}
+              </span>
               <span className="font-semibold text-blue-600">
                 {data.bankCode}
               </span>
@@ -116,7 +122,7 @@ function PaymentSuccessContent() {
           )}
 
           <div className="flex justify-between p-3 bg-gray-50 rounded-lg">
-            <span className="font-medium text-gray-600">{t("Chổ ngồi:")}</span>
+            <span className="font-medium text-gray-600">{t('Chổ ngồi:')}</span>
             <span className="font-semibold">{data?.tableName}</span>
           </div>
         </div>
@@ -149,7 +155,9 @@ export default function PaymentSuccessPage() {
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center">
-          <p className="text-muted-foreground">{t("Đang tải kết quả thanh toán...")}</p>
+          <p className="text-muted-foreground">
+            {t('Đang tải kết quả thanh toán...')}
+          </p>
         </div>
       }
     >

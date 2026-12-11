@@ -17,8 +17,12 @@ export default function DishesPage() {
       <div className="space-y-2">
         <Card x-chunk="dashboard-06-chunk-0">
           <CardHeader>
-            <CardTitle><T>Nguyên Liệu</T></CardTitle>
-            <CardDescription><T>Quản lý nguyên liệu</T></CardDescription>
+            <CardTitle>
+              <T>Nguyên Liệu</T>
+            </CardTitle>
+            <CardDescription>
+              <T>Quản lý nguyên liệu</T>
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <Suspense>

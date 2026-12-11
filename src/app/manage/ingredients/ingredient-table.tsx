@@ -147,9 +147,9 @@ export const columns: ColumnDef<GetAllIngredientResType['data'][0]>[] = [
           className={`px-2 py-1 flex items-center justify-center rounded-full text-center text-xs font-semibold `}
         >
           {isPublic ? (
-            <Badge>{tr("Đang hoạt động")}</Badge>
+            <Badge>{tr('Đang hoạt động')}</Badge>
           ) : (
-            <Badge>{tr("Chưa hoạt động")}</Badge>
+            <Badge>{tr('Chưa hoạt động')}</Badge>
           )}
         </span>
       );
@@ -259,7 +259,7 @@ function AlertDialogDeleteDish({
       try {
         await mutateAsync(ingredientDelete.id);
         setIngredientDelete(null);
-        toast.success(tr("Xóa nguyên liệu thành công"), {
+        toast.success(tr('Xóa nguyên liệu thành công'), {
           hideProgressBar: true,
           autoClose: 1000,
         });
@@ -279,7 +279,7 @@ function AlertDialogDeleteDish({
     >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{tr("Xóa nguyên liệu?")}</AlertDialogTitle>
+          <AlertDialogTitle>{tr('Xóa nguyên liệu?')}</AlertDialogTitle>
           <AlertDialogDescription>
             Món{' '}
             <span className="bg-foreground text-primary-foreground rounded px-1">
@@ -376,7 +376,7 @@ export default function IngredientTable() {
         />
         <div className="flex items-center py-4">
           <Input
-            placeholder={tr("Lọc tên")}
+            placeholder={tr('Lọc tên')}
             value={(table.getColumn('name')?.getFilterValue() as string) ?? ''}
             onChange={(event) =>
               table.getColumn('name')?.setFilterValue(event.target.value)
@@ -409,7 +409,10 @@ export default function IngredientTable() {
             </TableHeader>
             <TableBody className="text-center">
               {dataIngredients.isPending ? (
-                <SkeletonRows columns={columns.length} label={tr('Đang tải danh sách nguyên liệu…')} />
+                <SkeletonRows
+                  columns={columns.length}
+                  label={tr('Đang tải danh sách nguyên liệu…')}
+                />
               ) : table.getRowModel().rows?.length ? (
                 table.getRowModel().rows.map((row) => (
                   <TableRow

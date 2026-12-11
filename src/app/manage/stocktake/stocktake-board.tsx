@@ -5,7 +5,13 @@ import { toast } from 'react-toastify';
 import { History, RefreshCw } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -25,7 +31,10 @@ import {
   useOpenStocktake,
   useRecordCounts,
 } from '@/app/queries/useStocktake';
-import { StockVarianceReasonType, StocktakeLineType } from '@/apiRequest/stocktake';
+import {
+  StockVarianceReasonType,
+  StocktakeLineType,
+} from '@/apiRequest/stocktake';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { formatCurrency } from '@/lib/utils';
 import { Loading, Skeleton, SkeletonRows } from '@/components/ui/skeleton';
@@ -39,12 +48,21 @@ const REASONS: { value: StockVarianceReasonType; label: string }[] = [
   { value: 'WRONG_ENTRY', label: 'Nhập sai' },
 ];
 
-type Draft = { counted: string; reason: StockVarianceReasonType | ''; note: string };
+type Draft = {
+  counted: string;
+  reason: StockVarianceReasonType | '';
+  note: string;
+};
 
-const toNumber = (value: string | number | null | undefined) => Number(value ?? 0);
+const toNumber = (value: string | number | null | undefined) =>
+  Number(value ?? 0);
 
 const fmtQty = (value: number | null | undefined) =>
-  value === null || value === undefined ? '—' : new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 3 }).format(value);
+  value === null || value === undefined
+    ? '—'
+    : new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 3 }).format(
+        value,
+      );
 
 const statusLabel: Record<string, string> = {
   OPEN: 'Đang mở',
@@ -63,10 +81,22 @@ const statusLabel: Record<string, string> = {
 export default function StocktakeBoard({ branchId }: { branchId?: number }) {
   const { t } = useI18n();
 
-  const { data: openList, isLoading: isLoadingOpen, refetch: refetchOpen } = useGetStocktakes({ status: 'OPEN', branchId, limit: 1 });
+  const {
+    data: openList,
+    isLoading: isLoadingOpen,
+    refetch: refetchOpen,
+  } = useGetStocktakes({ status: 'OPEN', branchId, limit: 1 });
   const openSessionId = openList?.data?.[0]?.id ?? 0;
-  const { data: session, isLoading: isLoadingSession, refetch: refetchDetail } = useGetStocktake(openSessionId);
-  const { data: history, isLoading: isLoadingHistory, refetch: refetchHistory } = useGetStocktakes({ branchId, limit: 8 });
+  const {
+    data: session,
+    isLoading: isLoadingSession,
+    refetch: refetchDetail,
+  } = useGetStocktake(openSessionId);
+  const {
+    data: history,
+    isLoading: isLoadingHistory,
+    refetch: refetchHistory,
+  } = useGetStocktakes({ branchId, limit: 8 });
 
   const openMutation = useOpenStocktake();
   const countsMutation = useRecordCounts();
@@ -100,7 +130,9 @@ export default function StocktakeBoard({ branchId }: { branchId?: number }) {
 
   const countedCount = useMemo(
     () =>
-      session?.lines.filter((line) => (draft[line.ingredientId]?.counted ?? '') !== '').length ?? 0,
+      session?.lines.filter(
+        (line) => (draft[line.ingredientId]?.counted ?? '') !== '',
+      ).length ?? 0,
     [session, draft],
   );
 
@@ -111,7 +143,10 @@ export default function StocktakeBoard({ branchId }: { branchId?: number }) {
     }
     setBusy(true);
     try {
-      await openMutation.mutateAsync({ branchId, note: note.trim() || undefined });
+      await openMutation.mutateAsync({
+        branchId,
+        note: note.trim() || undefined,
+      });
       setNote('');
       setClosed(null);
       setMissingReason([]);
@@ -157,22 +192,31 @@ export default function StocktakeBoard({ branchId }: { branchId?: number }) {
     if (!session) return;
     setBusy(true);
     try {
-      const result = await closeMutation.mutateAsync({ id: session.id, note: note.trim() || undefined });
+      const result = await closeMutation.mutateAsync({
+        id: session.id,
+        note: note.trim() || undefined,
+      });
       setClosed(result.lines);
       setMissingReason([]);
       setDraft({});
-      toast.success(t('Chốt phiên xong: tồn kho bằng số đếm và đã ghi bút toán điều chỉnh'));
+      toast.success(
+        t('Chốt phiên xong: tồn kho bằng số đếm và đã ghi bút toán điều chỉnh'),
+      );
       await refetchOpen();
       await refetchHistory();
     } catch (error) {
       // `http` đã dịch `payload.message` sang câu hiển thị, nên nhận diện bằng `ingredientIds`:
       // chỉ lỗi "dòng lệch thiếu lý do" mới kèm danh sách dòng cần khai lý do.
-      const payload = (error as { payload?: { message?: string; ingredientIds?: number[] } }).payload;
+      const payload = (
+        error as { payload?: { message?: string; ingredientIds?: number[] } }
+      ).payload;
       const ids = payload?.ingredientIds ?? [];
       if (ids.length > 0) {
         setMissingReason(ids);
         toast.error(
-          t('{count} dòng lệch chưa có lý do — chọn lý do rồi chốt lại', { count: ids.length }),
+          t('{count} dòng lệch chưa có lý do — chọn lý do rồi chốt lại', {
+            count: ids.length,
+          }),
         );
       } else {
         toast.error(getApiErrorMessage(error));
@@ -222,7 +266,10 @@ export default function StocktakeBoard({ branchId }: { branchId?: number }) {
             <T>Kiểm kê kho</T>
           </CardTitle>
           <CardDescription>
-            <T>Đếm thực tế, ghi lý do chênh lệch, chốt phiên để điều chỉnh tồn và ghi sổ</T>
+            <T>
+              Đếm thực tế, ghi lý do chênh lệch, chốt phiên để điều chỉnh tồn và
+              ghi sổ
+            </T>
           </CardDescription>
         </div>
         <Button variant="outline" size="sm" onClick={refresh} disabled={busy}>
@@ -239,7 +286,10 @@ export default function StocktakeBoard({ branchId }: { branchId?: number }) {
         ) : !session ? (
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground">
-              <T>Chưa có phiên kiểm kê nào đang mở. Mở phiên sẽ chụp tồn sổ hiện tại của mọi nguyên liệu.</T>
+              <T>
+                Chưa có phiên kiểm kê nào đang mở. Mở phiên sẽ chụp tồn sổ hiện
+                tại của mọi nguyên liệu.
+              </T>
             </p>
             <div className="space-y-1">
               <Label htmlFor="stocktake-note">
@@ -253,7 +303,11 @@ export default function StocktakeBoard({ branchId }: { branchId?: number }) {
                 placeholder={t('Ví dụ: kiểm kê cuối ca sáng')}
               />
             </div>
-            <Button data-testid="stocktake-open" onClick={openSession} disabled={busy}>
+            <Button
+              data-testid="stocktake-open"
+              onClick={openSession}
+              disabled={busy}
+            >
               <T>Mở phiên kiểm kê</T>
             </Button>
           </div>
@@ -262,11 +316,14 @@ export default function StocktakeBoard({ branchId }: { branchId?: number }) {
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-sm font-semibold">{session.code}</span>
+                  <span className="font-mono text-sm font-semibold">
+                    {session.code}
+                  </span>
                   <Badge variant="secondary">{t('Đang mở')}</Badge>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  {t('Mở lúc')}: {new Date(session.openedAt).toLocaleString('vi-VN')} ·{' '}
+                  {t('Mở lúc')}:{' '}
+                  {new Date(session.openedAt).toLocaleString('vi-VN')} ·{' '}
                   {t('Đã đếm {counted}/{total} dòng', {
                     counted: countedCount,
                     total: session.lines.length,
@@ -274,13 +331,29 @@ export default function StocktakeBoard({ branchId }: { branchId?: number }) {
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <Button data-testid="stocktake-save" variant="outline" size="sm" onClick={saveCounts} disabled={busy}>
+                <Button
+                  data-testid="stocktake-save"
+                  variant="outline"
+                  size="sm"
+                  onClick={saveCounts}
+                  disabled={busy}
+                >
                   <T>Lưu số đếm</T>
                 </Button>
-                <Button data-testid="stocktake-close" size="sm" onClick={closeSession} disabled={busy}>
+                <Button
+                  data-testid="stocktake-close"
+                  size="sm"
+                  onClick={closeSession}
+                  disabled={busy}
+                >
                   <T>Chốt phiên</T>
                 </Button>
-                <Button variant="destructive" size="sm" onClick={cancelSession} disabled={busy}>
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={cancelSession}
+                  disabled={busy}
+                >
                   <T>Huỷ phiên</T>
                 </Button>
               </div>
@@ -288,8 +361,9 @@ export default function StocktakeBoard({ branchId }: { branchId?: number }) {
 
             <p className="rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">
               <T>
-                Chênh lệch chính thức được tính tại lúc chốt, sau khi trừ phần đã bán trong lúc kiểm kê — nên một
-                dòng có thể hiện lệch dù số đếm bằng tồn lúc mở.
+                Chênh lệch chính thức được tính tại lúc chốt, sau khi trừ phần
+                đã bán trong lúc kiểm kê — nên một dòng có thể hiện lệch dù số
+                đếm bằng tồn lúc mở.
               </T>
             </p>
 
@@ -321,12 +395,24 @@ export default function StocktakeBoard({ branchId }: { branchId?: number }) {
                   {session.lines.map((line) => {
                     const item = lineOfDraft(line);
                     const diff = hintDiff(line);
-                    const needsReason = missingReason.includes(line.ingredientId);
+                    const needsReason = missingReason.includes(
+                      line.ingredientId,
+                    );
                     return (
-                      <TableRow key={line.ingredientId} data-testid={`line-${line.ingredientId}`} className={needsReason ? 'bg-destructive/10' : ''}>
-                        <TableCell className="font-medium">{line.ingredient.name}</TableCell>
-                        <TableCell className="text-muted-foreground">{line.ingredient.unitId}</TableCell>
-                        <TableCell className="text-right tabular-nums">{fmtQty(line.bookQtyAtOpen)}</TableCell>
+                      <TableRow
+                        key={line.ingredientId}
+                        data-testid={`line-${line.ingredientId}`}
+                        className={needsReason ? 'bg-destructive/10' : ''}
+                      >
+                        <TableCell className="font-medium">
+                          {line.ingredient.name}
+                        </TableCell>
+                        <TableCell className="text-muted-foreground">
+                          {line.ingredient.unitId}
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          {fmtQty(line.bookQtyAtOpen)}
+                        </TableCell>
                         <TableCell>
                           <Input
                             data-testid={`count-${line.ingredientId}`}
@@ -336,7 +422,10 @@ export default function StocktakeBoard({ branchId }: { branchId?: number }) {
                             onChange={(event) =>
                               setDraft((prev) => ({
                                 ...prev,
-                                [line.ingredientId]: { ...item, counted: event.target.value },
+                                [line.ingredientId]: {
+                                  ...item,
+                                  counted: event.target.value,
+                                },
                               }))
                             }
                             placeholder="—"
@@ -352,7 +441,9 @@ export default function StocktakeBoard({ branchId }: { branchId?: number }) {
                                 ...prev,
                                 [line.ingredientId]: {
                                   ...item,
-                                  reason: event.target.value as StockVarianceReasonType | '',
+                                  reason: event.target.value as
+                                    | StockVarianceReasonType
+                                    | '',
                                 },
                               }))
                             }
@@ -380,7 +471,10 @@ export default function StocktakeBoard({ branchId }: { branchId?: number }) {
         )}
 
         {closed && (
-          <div data-testid="stocktake-result" className="space-y-2 rounded-lg border p-3">
+          <div
+            data-testid="stocktake-result"
+            className="space-y-2 rounded-lg border p-3"
+          >
             <p className="text-sm font-semibold">
               <T>Kết quả vừa chốt</T>
             </p>
@@ -408,9 +502,15 @@ export default function StocktakeBoard({ branchId }: { branchId?: number }) {
                 {closed.map((line) => (
                   <TableRow key={line.ingredientId}>
                     <TableCell>{line.ingredient.name}</TableCell>
-                    <TableCell className="text-right tabular-nums">{fmtQty(line.bookQtyAtClose)}</TableCell>
-                    <TableCell className="text-right tabular-nums">{fmtQty(line.countedQty)}</TableCell>
-                    <TableCell className="text-right tabular-nums">{fmtQty(line.variance)}</TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {fmtQty(line.bookQtyAtClose)}
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {fmtQty(line.countedQty)}
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {fmtQty(line.variance)}
+                    </TableCell>
                     <TableCell className="text-right tabular-nums">
                       {formatCurrency(toNumber(line.adjustmentValue))}
                     </TableCell>
@@ -448,26 +548,43 @@ export default function StocktakeBoard({ branchId }: { branchId?: number }) {
             </TableHeader>
             <TableBody>
               {!(history?.data ?? []).length && isLoadingHistory && (
-                <SkeletonRows columns={5} rows={4} label={t('Đang tải lịch sử kiểm kê…')} />
+                <SkeletonRows
+                  columns={5}
+                  rows={4}
+                  label={t('Đang tải lịch sử kiểm kê…')}
+                />
               )}
               {!isLoadingHistory && (history?.data ?? []).length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={5} className="text-center text-sm text-muted-foreground">
+                  <TableCell
+                    colSpan={5}
+                    className="text-center text-sm text-muted-foreground"
+                  >
                     <T>Chưa có phiên kiểm kê nào</T>
                   </TableCell>
                 </TableRow>
               )}
               {(history?.data ?? []).map((row) => (
                 <TableRow key={row.id}>
-                  <TableCell className="font-mono text-xs">{row.code}</TableCell>
-                  <TableCell>{new Date(row.openedAt).toLocaleString('vi-VN')}</TableCell>
+                  <TableCell className="font-mono text-xs">
+                    {row.code}
+                  </TableCell>
                   <TableCell>
-                    <Badge variant={row.status === 'OPEN' ? 'secondary' : 'outline'}>
+                    {new Date(row.openedAt).toLocaleString('vi-VN')}
+                  </TableCell>
+                  <TableCell>
+                    <Badge
+                      variant={row.status === 'OPEN' ? 'secondary' : 'outline'}
+                    >
                       {t(statusLabel[row.status] ?? row.status)}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">{row.variances ?? 0}</TableCell>
-                  <TableCell className="text-right font-mono text-xs">{row.ledgerEntryId ?? '—'}</TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {row.variances ?? 0}
+                  </TableCell>
+                  <TableCell className="text-right font-mono text-xs">
+                    {row.ledgerEntryId ?? '—'}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>

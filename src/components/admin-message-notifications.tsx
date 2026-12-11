@@ -102,19 +102,19 @@ export default function AdminMessageNotifications() {
       const messageIds = messageId ? [messageId] : selectedMessageIds;
 
       if (messageIds.length === 0) {
-        toast.warning(t("Vui lòng chọn tin nhắn để đánh dấu đã đọc"));
+        toast.warning(t('Vui lòng chọn tin nhắn để đánh dấu đã đọc'));
         return;
       }
 
       await markAsRead.mutateAsync({ messageIds });
 
-      toast.success(t("Đã đánh dấu đã đọc!"));
+      toast.success(t('Đã đánh dấu đã đọc!'));
 
       // Refresh messages
       refetch();
       setSelectedMessageIds([]);
     } catch (error) {
-      toast.error(t("Không thể đánh dấu đã đọc"));
+      toast.error(t('Không thể đánh dấu đã đọc'));
     }
   };
 
@@ -132,7 +132,7 @@ export default function AdminMessageNotifications() {
         <DialogContent className="max-w-2xl max-h-[80vh] overflow-hidden flex flex-col">
           <DialogHeader>
             <DialogTitle className="flex items-center justify-between">
-              <span>{t("Tin nhắn từ khách hàng")}</span>
+              <span>{t('Tin nhắn từ khách hàng')}</span>
               <Badge variant="secondary">{unreadCountLocal} chưa đọc</Badge>
             </DialogTitle>
             <DialogDescription>
@@ -144,7 +144,7 @@ export default function AdminMessageNotifications() {
             {unreadMessages.length === 0 ? (
               <div className="text-center py-8 text-muted-foreground">
                 <MessageSquare className="w-12 h-12 mx-auto mb-4 opacity-50" />
-                <p>{t("Không có tin nhắn mới")}</p>
+                <p>{t('Không có tin nhắn mới')}</p>
               </div>
             ) : (
               <div className="space-y-3">

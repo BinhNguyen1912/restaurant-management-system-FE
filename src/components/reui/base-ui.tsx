@@ -1,4 +1,4 @@
-'use client'
+'use client';
 
 /**
  * Base UI primitives for the vendored REUI Gantt.
@@ -12,32 +12,46 @@
  * Only the Gantt tree imports from here. The rest of the app keeps using `@/components/ui/*`.
  */
 
-import * as React from 'react'
-import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip'
-import { Popover as BasePopover } from '@base-ui/react/popover'
-import { Menu as BaseMenu } from '@base-ui/react/menu'
-import { ContextMenu as BaseContextMenu } from '@base-ui/react/context-menu'
-import { ScrollArea as BaseScrollArea } from '@base-ui/react/scroll-area'
+import * as React from 'react';
+import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
+import { Popover as BasePopover } from '@base-ui/react/popover';
+import { Menu as BaseMenu } from '@base-ui/react/menu';
+import { ContextMenu as BaseContextMenu } from '@base-ui/react/context-menu';
+import { ScrollArea as BaseScrollArea } from '@base-ui/react/scroll-area';
 
-import { cn } from '@/lib/utils'
+import { cn } from '@/lib/utils';
 
 /* ---------------------------------------------------------------- tooltip */
 
-const TooltipProvider = BaseTooltip.Provider
-const Tooltip = BaseTooltip.Root
-const TooltipTrigger = BaseTooltip.Trigger
+const TooltipProvider = BaseTooltip.Provider;
+const Tooltip = BaseTooltip.Root;
+const TooltipTrigger = BaseTooltip.Trigger;
 
 const TooltipContent = React.forwardRef<
   HTMLDivElement,
   React.ComponentPropsWithoutRef<typeof BaseTooltip.Popup> & {
-    side?: React.ComponentPropsWithoutRef<typeof BaseTooltip.Positioner>['side']
-    align?: React.ComponentPropsWithoutRef<typeof BaseTooltip.Positioner>['align']
-    sideOffset?: React.ComponentPropsWithoutRef<typeof BaseTooltip.Positioner>['sideOffset']
+    side?: React.ComponentPropsWithoutRef<
+      typeof BaseTooltip.Positioner
+    >['side'];
+    align?: React.ComponentPropsWithoutRef<
+      typeof BaseTooltip.Positioner
+    >['align'];
+    sideOffset?: React.ComponentPropsWithoutRef<
+      typeof BaseTooltip.Positioner
+    >['sideOffset'];
   }
->(function TooltipContent({ className, side = 'top', align, sideOffset = 6, children, ...props }, ref) {
+>(function TooltipContent(
+  { className, side = 'top', align, sideOffset = 6, children, ...props },
+  ref,
+) {
   return (
     <BaseTooltip.Portal>
-      <BaseTooltip.Positioner side={side} align={align} sideOffset={sideOffset} className="z-50">
+      <BaseTooltip.Positioner
+        side={side}
+        align={align}
+        sideOffset={sideOffset}
+        className="z-50"
+      >
         <BaseTooltip.Popup
           ref={ref}
           className={cn(
@@ -53,24 +67,33 @@ const TooltipContent = React.forwardRef<
         </BaseTooltip.Popup>
       </BaseTooltip.Positioner>
     </BaseTooltip.Portal>
-  )
-})
+  );
+});
 
 /* ---------------------------------------------------------------- popover */
 
-const Popover = BasePopover.Root
-const PopoverTrigger = BasePopover.Trigger
+const Popover = BasePopover.Root;
+const PopoverTrigger = BasePopover.Trigger;
 
 const PopoverContent = React.forwardRef<
   HTMLDivElement,
   React.ComponentPropsWithoutRef<typeof BasePopover.Popup> & {
-    align?: React.ComponentPropsWithoutRef<typeof BasePopover.Positioner>['align']
-    sideOffset?: number
+    align?: React.ComponentPropsWithoutRef<
+      typeof BasePopover.Positioner
+    >['align'];
+    sideOffset?: number;
   }
->(function PopoverContent({ className, align = 'start', sideOffset = 4, children, ...props }, ref) {
+>(function PopoverContent(
+  { className, align = 'start', sideOffset = 4, children, ...props },
+  ref,
+) {
   return (
     <BasePopover.Portal>
-      <BasePopover.Positioner align={align} sideOffset={sideOffset} className="z-50">
+      <BasePopover.Positioner
+        align={align}
+        sideOffset={sideOffset}
+        className="z-50"
+      >
         <BasePopover.Popup
           ref={ref}
           className={cn(
@@ -86,8 +109,8 @@ const PopoverContent = React.forwardRef<
         </BasePopover.Popup>
       </BasePopover.Positioner>
     </BasePopover.Portal>
-  )
-})
+  );
+});
 
 /* ------------------------------------------------------------------- menu */
 
@@ -95,21 +118,28 @@ const PopoverContent = React.forwardRef<
  * The Gantt only needs a flat menu (scale switcher). Upstream lingers on `Group`/`GroupLabel`,
  * which Base UI exposes on the same `Menu` namespace — re-exported so the source is untouched.
  */
-const DropdownMenu = BaseMenu.Root
-const DropdownMenuTrigger = BaseMenu.Trigger
-const DropdownMenuGroup = BaseMenu.Group
-const DropdownMenuLabel = BaseMenu.GroupLabel
+const DropdownMenu = BaseMenu.Root;
+const DropdownMenuTrigger = BaseMenu.Trigger;
+const DropdownMenuGroup = BaseMenu.Group;
+const DropdownMenuLabel = BaseMenu.GroupLabel;
 
 const DropdownMenuContent = React.forwardRef<
   HTMLDivElement,
   React.ComponentPropsWithoutRef<typeof BaseMenu.Popup> & {
-    align?: React.ComponentPropsWithoutRef<typeof BaseMenu.Positioner>['align']
-    sideOffset?: number
+    align?: React.ComponentPropsWithoutRef<typeof BaseMenu.Positioner>['align'];
+    sideOffset?: number;
   }
->(function DropdownMenuContent({ className, align = 'start', sideOffset = 4, children, ...props }, ref) {
+>(function DropdownMenuContent(
+  { className, align = 'start', sideOffset = 4, children, ...props },
+  ref,
+) {
   return (
     <BaseMenu.Portal>
-      <BaseMenu.Positioner align={align} sideOffset={sideOffset} className="z-50">
+      <BaseMenu.Positioner
+        align={align}
+        sideOffset={sideOffset}
+        className="z-50"
+      >
         <BaseMenu.Popup
           ref={ref}
           className={cn(
@@ -125,8 +155,8 @@ const DropdownMenuContent = React.forwardRef<
         </BaseMenu.Popup>
       </BaseMenu.Positioner>
     </BaseMenu.Portal>
-  )
-})
+  );
+});
 
 const DropdownMenuItem = React.forwardRef<
   HTMLDivElement,
@@ -141,13 +171,13 @@ const DropdownMenuItem = React.forwardRef<
       )}
       {...props}
     />
-  )
-})
+  );
+});
 
 /* ----------------------------------------------------------- context menu */
 
-const ContextMenu = BaseContextMenu.Root
-const ContextMenuTrigger = BaseContextMenu.Trigger
+const ContextMenu = BaseContextMenu.Root;
+const ContextMenuTrigger = BaseContextMenu.Trigger;
 
 const ContextMenuContent = React.forwardRef<
   HTMLDivElement,
@@ -168,8 +198,8 @@ const ContextMenuContent = React.forwardRef<
         </BaseContextMenu.Popup>
       </BaseContextMenu.Positioner>
     </BaseContextMenu.Portal>
-  )
-})
+  );
+});
 
 /* ------------------------------------------------------------ scroll area */
 
@@ -177,9 +207,9 @@ const ContextMenuContent = React.forwardRef<
  * The Gantt measures overflow once per mount, so it needs Base UI's real
  * ScrollArea (Viewport + Content + Scrollbar) rather than a styled Radix one.
  */
-const ScrollAreaViewport = BaseScrollArea.Viewport
-const ScrollAreaContent = BaseScrollArea.Content
-const ScrollAreaCorner = BaseScrollArea.Corner
+const ScrollAreaViewport = BaseScrollArea.Viewport;
+const ScrollAreaContent = BaseScrollArea.Content;
+const ScrollAreaCorner = BaseScrollArea.Corner;
 
 /**
  * Root + Viewport in one part, like the shadcn ScrollArea REUI expects.
@@ -198,29 +228,38 @@ const ScrollArea = React.forwardRef<
    * scrollbars in one flat child list, so split them here: scrollbars go up
    * to Root, everything else stays inside the Viewport.
    */
-  const scrollbars: React.ReactNode[] = []
-  const content: React.ReactNode[] = []
+  const scrollbars: React.ReactNode[] = [];
+  const content: React.ReactNode[] = [];
   React.Children.forEach(children, (child) => {
-    if (React.isValidElement(child) && (child.type as { isScrollBar?: boolean }).isScrollBar) {
-      scrollbars.push(child)
+    if (
+      React.isValidElement(child) &&
+      (child.type as { isScrollBar?: boolean }).isScrollBar
+    ) {
+      scrollbars.push(child);
     } else {
-      content.push(child)
+      content.push(child);
     }
-  })
+  });
   return (
     <BaseScrollArea.Root ref={ref} {...props}>
-      <BaseScrollArea.Viewport data-slot="scroll-area-viewport" className="h-full w-full">
+      <BaseScrollArea.Viewport
+        data-slot="scroll-area-viewport"
+        className="h-full w-full"
+      >
         {content}
       </BaseScrollArea.Viewport>
       {scrollbars}
     </BaseScrollArea.Root>
-  )
-})
+  );
+});
 
 const ScrollBar = React.forwardRef<
   HTMLDivElement,
   React.ComponentPropsWithoutRef<typeof BaseScrollArea.Scrollbar>
->(function ScrollBar({ className, orientation = 'vertical', children, ...props }, ref) {
+>(function ScrollBar(
+  { className, orientation = 'vertical', children, ...props },
+  ref,
+) {
   return (
     <BaseScrollArea.Scrollbar
       ref={ref}
@@ -238,11 +277,11 @@ const ScrollBar = React.forwardRef<
         <BaseScrollArea.Thumb className="bg-border relative flex-1 rounded-full" />
       )}
     </BaseScrollArea.Scrollbar>
-  )
-})
+  );
+});
 
 // Lets <ScrollArea> recognise its own bars and hoist them under Root.
-;(ScrollBar as unknown as { isScrollBar?: boolean }).isScrollBar = true
+(ScrollBar as unknown as { isScrollBar?: boolean }).isScrollBar = true;
 
 export {
   ContextMenu,
@@ -266,4 +305,4 @@ export {
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-}
+};

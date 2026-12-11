@@ -48,7 +48,10 @@ import type {
 } from '@/components/reui/gantt/gantt-types';
 import { GanttView } from '@/components/reui/gantt/gantt-view';
 
-import { useListReservationStaff, useReservationTransitionMutation } from '@/app/queries/useReservation';
+import {
+  useListReservationStaff,
+  useReservationTransitionMutation,
+} from '@/app/queries/useReservation';
 import { useMeProfile } from '@/app/queries/useAccount';
 import { useListTableNode } from '@/app/queries/useTableNode';
 import { getApiErrorMessage } from '@/lib/api-error';
@@ -98,7 +101,10 @@ const statusBarColor: Record<ReservationStatusType, string> = {
   NO_SHOW: 'var(--color-rose-600)',
 };
 
-const statusBadgeVariant: Record<ReservationStatusType, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+const statusBadgeVariant: Record<
+  ReservationStatusType,
+  'default' | 'secondary' | 'destructive' | 'outline'
+> = {
   PENDING: 'outline',
   DEPOSITED: 'default',
   CONFIRMED: 'default',
@@ -147,10 +153,12 @@ const timeRange = (date: string, from: string, to: string) => {
   const fromMinutes = minutesOf(from);
   const toMinutes = minutesOf(to);
   if (fromMinutes === null && toMinutes === null) return {};
-  if (fromMinutes !== null && toMinutes !== null && fromMinutes >= toMinutes) return null;
+  if (fromMinutes !== null && toMinutes !== null && fromMinutes >= toMinutes)
+    return null;
 
   const dayStart = startOfDay(new Date(`${date}T00:00:00`));
-  const at = (minutes: number) => new Date(dayStart.getTime() + minutes * 60_000).toISOString();
+  const at = (minutes: number) =>
+    new Date(dayStart.getTime() + minutes * 60_000).toISOString();
   return {
     ...(fromMinutes !== null ? { fromDate: at(fromMinutes) } : {}),
     ...(toMinutes !== null ? { toDate: at(toMinutes) } : {}),
@@ -170,7 +178,10 @@ const dayRange = (value: string) => {
 };
 
 const formatTime = (iso: string) =>
-  new Date(iso).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+  new Date(iso).toLocaleTimeString('vi-VN', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 
 const formatMoney = (value: number) => `${value.toLocaleString('vi-VN')} đ`;
 
@@ -190,7 +201,13 @@ const GANTT_I18N = {
     resizePanel: 'Kéo để đổi độ rộng',
     selectView: 'Chọn khung thời gian',
     resources: 'Bàn',
-    scales: { day: 'Ngày', week: 'Tuần', month: 'Tháng', quarter: 'Quý', year: 'Năm' },
+    scales: {
+      day: 'Ngày',
+      week: 'Tuần',
+      month: 'Tháng',
+      quarter: 'Quý',
+      year: 'Năm',
+    },
   },
   formats: {
     dayTitle: 'EEEE, dd/MM/yyyy',
@@ -213,7 +230,9 @@ export default function ReservationBoard() {
   const [view, setView] = useState<BoardView>('timeline');
 
   const { data: profileData } = useMeProfile();
-  const profile = profileData?.payload as { branch?: { id: number } | null } | undefined;
+  const profile = profileData?.payload as
+    | { branch?: { id: number } | null }
+    | undefined;
   const branchId = profile?.branch?.id;
 
   const tablesQuery = useListTableNode({ limit: 200, page: 1 });
@@ -233,7 +252,7 @@ export default function ReservationBoard() {
   const query = useMemo(
     () => ({
       ...dayRange(date),
-      ...(rangeInvalid ? {} : range ?? {}),
+      ...(rangeInvalid ? {} : (range ?? {})),
       ...(status === 'ALL' ? {} : { status }),
       ...(tableNodeId === ALL_TABLES || tableNodeId === UNASSIGNED
         ? {}
@@ -257,7 +276,8 @@ export default function ReservationBoard() {
    * `tableNode = null`. Lọc tại đây để không gửi lên một tham số mà BE không hiểu.
    */
   const visibleRows = useMemo(
-    () => (tableNodeId === UNASSIGNED ? rows.filter((row) => !row.tableNode) : rows),
+    () =>
+      tableNodeId === UNASSIGNED ? rows.filter((row) => !row.tableNode) : rows,
     [rows, tableNodeId],
   );
 
@@ -284,7 +304,9 @@ export default function ReservationBoard() {
       toast.success(t('Đã cập nhật lượt đặt bàn'));
     } catch (error) {
       // 409 = người khác vừa đổi trước; 400 = sai chiều. Cả hai đều nói rõ lý do bằng tiếng Việt.
-      toast.error(getApiErrorMessage(error, t('Không đổi được trạng thái lượt đặt bàn')));
+      toast.error(
+        getApiErrorMessage(error, t('Không đổi được trạng thái lượt đặt bàn')),
+      );
     }
   };
 
@@ -334,18 +356,22 @@ export default function ReservationBoard() {
           </label>
           <Select
             value={status}
-            onValueChange={(value) => setStatus(value as ReservationStatusType | 'ALL')}
+            onValueChange={(value) =>
+              setStatus(value as ReservationStatusType | 'ALL')
+            }
           >
             <SelectTrigger id="reservation-status" className="w-48">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="ALL">{t('Tất cả')}</SelectItem>
-              {(Object.keys(statusLabels) as ReservationStatusType[]).map((value) => (
-                <SelectItem key={value} value={value}>
-                  {t(statusLabels[value])}
-                </SelectItem>
-              ))}
+              {(Object.keys(statusLabels) as ReservationStatusType[]).map(
+                (value) => (
+                  <SelectItem key={value} value={value}>
+                    {t(statusLabels[value])}
+                  </SelectItem>
+                ),
+              )}
             </SelectContent>
           </Select>
         </div>
@@ -362,7 +388,9 @@ export default function ReservationBoard() {
               <SelectItem value={UNASSIGNED}>{t('Chưa xếp bàn')}</SelectItem>
               {tableOptions.map((node) => (
                 <SelectItem key={node.id} value={String(node.id)}>
-                  {node.area?.name ? `${node.name} · ${node.area.name}` : node.name}
+                  {node.area?.name
+                    ? `${node.name} · ${node.area.name}`
+                    : node.name}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -387,7 +415,9 @@ export default function ReservationBoard() {
           {t('Xoá lọc')}
         </Button>
         <div className="ml-auto text-sm text-muted-foreground">
-          {t('{count} lượt', { count: listQuery.data?.payload?.total ?? visibleRows.length })}
+          {t('{count} lượt', {
+            count: listQuery.data?.payload?.total ?? visibleRows.length,
+          })}
         </div>
       </div>
 
@@ -398,7 +428,11 @@ export default function ReservationBoard() {
       )}
 
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1 rounded-md border p-0.5" role="tablist" aria-label={t('Cách xem')}>
+        <div
+          className="flex items-center gap-1 rounded-md border p-0.5"
+          role="tablist"
+          aria-label={t('Cách xem')}
+        >
           {(['timeline', 'list'] as const).map((mode) => (
             <Button
               key={mode}
@@ -440,14 +474,24 @@ export default function ReservationBoard() {
                 <TableHead>{t('Bàn')}</TableHead>
                 <TableHead className="w-32">{t('Trạng thái')}</TableHead>
                 <TableHead className="w-40">{t('Cọc')}</TableHead>
-                <TableHead className="w-[22rem] text-right">{t('Hành động')}</TableHead>
+                <TableHead className="w-[22rem] text-right">
+                  {t('Hành động')}
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {listQuery.isLoading && <SkeletonRows columns={6} label={t('Đang tải danh sách đặt bàn…')} />}
+              {listQuery.isLoading && (
+                <SkeletonRows
+                  columns={6}
+                  label={t('Đang tải danh sách đặt bàn…')}
+                />
+              )}
               {!listQuery.isLoading && visibleRows.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={6} className="py-8 text-center text-sm text-muted-foreground">
+                  <TableCell
+                    colSpan={6}
+                    className="py-8 text-center text-sm text-muted-foreground"
+                  >
                     {/* câu khác nhau để lễ tân biết "ngày này không có khách" ≠ "bộ lọc không khớp" */}
                     {dirty
                       ? t('Không có lượt đặt bàn nào khớp bộ lọc')
@@ -463,7 +507,8 @@ export default function ReservationBoard() {
                   <TableCell>
                     <div className="font-medium">{row.customerName}</div>
                     <div className="text-xs text-muted-foreground">
-                      {row.customerPhone} · {t('{count} người', { count: row.guestCount })}
+                      {row.customerPhone} ·{' '}
+                      {t('{count} người', { count: row.guestCount })}
                     </div>
                   </TableCell>
                   <TableCell>
@@ -482,11 +527,15 @@ export default function ReservationBoard() {
                       <span className="text-sm">
                         {formatMoney(row.depositAmount)}
                         <span className="ml-1 text-xs text-muted-foreground">
-                          {row.depositKind === 'PREPAYMENT' ? t('trả trước') : t('bảo đảm')}
+                          {row.depositKind === 'PREPAYMENT'
+                            ? t('trả trước')
+                            : t('bảo đảm')}
                         </span>
                       </span>
                     ) : (
-                      <span className="text-sm text-muted-foreground">{t('không cọc')}</span>
+                      <span className="text-sm text-muted-foreground">
+                        {t('không cọc')}
+                      </span>
                     )}
                   </TableCell>
                   <TableCell className="text-right">
@@ -495,7 +544,11 @@ export default function ReservationBoard() {
                         <Button
                           key={action}
                           size="sm"
-                          variant={destructiveActions.includes(action) ? 'destructive' : 'outline'}
+                          variant={
+                            destructiveActions.includes(action)
+                              ? 'destructive'
+                              : 'outline'
+                          }
                           disabled={transition.isPending}
                           onClick={() => runAction(row.id, action)}
                         >
@@ -529,9 +582,16 @@ export default function ReservationBoard() {
  */
 function buildTimeline(
   rows: ReservationStaffRowType[],
-  tableOptions: Array<{ id: number; name: string; area?: { name: string } | null }>,
+  tableOptions: Array<{
+    id: number;
+    name: string;
+    area?: { name: string } | null;
+  }>,
   date: string,
-): { resources: GanttResource[]; events: GanttEvent<ReservationStaffRowType>[] } {
+): {
+  resources: GanttResource[];
+  events: GanttEvent<ReservationStaffRowType>[];
+} {
   const dayStart = startOfDay(new Date(`${date}T00:00:00`));
   const known = new Map(tableOptions.map((node) => [node.id, node]));
 
@@ -541,7 +601,9 @@ function buildTimeline(
   for (const row of rows) {
     const id = row.tableNode?.id ? String(row.tableNode.id) : UNASSIGNED;
     if (byId.has(id)) continue;
-    const fromList = row.tableNode?.id ? known.get(row.tableNode.id) : undefined;
+    const fromList = row.tableNode?.id
+      ? known.get(row.tableNode.id)
+      : undefined;
     byId.set(id, {
       id,
       title: row.tableNode?.name ?? fromList?.name ?? 'Chưa xếp bàn',
@@ -551,7 +613,8 @@ function buildTimeline(
   // Sàn trống vẫn hiện đủ bàn để thấy chỗ còn trống — đó chính là câu hỏi của quầy.
   for (const node of tableOptions) {
     const id = String(node.id);
-    if (!byId.has(id)) byId.set(id, { id, title: node.name, area: node.area?.name ?? 'Khác' });
+    if (!byId.has(id))
+      byId.set(id, { id, title: node.name, area: node.area?.name ?? 'Khác' });
   }
 
   const groups = new Map<string, GanttResource[]>();
@@ -562,7 +625,9 @@ function buildTimeline(
   }
   // "Chưa xếp bàn" luôn ở cuối: nó là việc cần xử lý, không phải một khu vực.
   const resources: GanttResource[] = Array.from(groups.entries())
-    .sort(([a], [b]) => (a === 'Khác' ? 1 : b === 'Khác' ? -1 : a.localeCompare(b, 'vi')))
+    .sort(([a], [b]) =>
+      a === 'Khác' ? 1 : b === 'Khác' ? -1 : a.localeCompare(b, 'vi'),
+    )
     .map(([area, children]) => ({
       id: `area-${area}`,
       title: area,
@@ -574,7 +639,9 @@ function buildTimeline(
     // BE không trả thời lượng: mỗi lượt chiếm SLOT_MINUTES để thanh có độ dài đọc được. Lượt đã
     // xong/huỷ/không tới vẫn vẽ đúng giờ, chỉ khác màu.
     const end = new Date(start.getTime() + SLOT_MINUTES * 60_000);
-    const resourceId = row.tableNode?.id ? String(row.tableNode.id) : UNASSIGNED;
+    const resourceId = row.tableNode?.id
+      ? String(row.tableNode.id)
+      : UNASSIGNED;
     return {
       id: `res-${row.id}`,
       title: `${formatTime(row.reservationTime)} · ${row.customerName} (${row.guestCount})`,
@@ -611,7 +678,10 @@ function ReservationTimeline({
   const { t } = useI18n();
   // Ngày đang xem là mốc của trục thời gian, không phải "bây giờ": mở sơ đồ của ngày mai mà nhảy
   // về hôm nay là sai ngay từ cái nhìn đầu.
-  const anchor = useMemo(() => startOfDay(new Date(`${date}T00:00:00`)), [date]);
+  const anchor = useMemo(
+    () => startOfDay(new Date(`${date}T00:00:00`)),
+    [date],
+  );
 
   if (!loading && events.length === 0) {
     return (
@@ -639,7 +709,10 @@ function ReservationTimeline({
         loading={loading}
         interactions={{ drag: false, resize: false, selectSlot: false }}
         // Ngày đang xem là toàn bộ phạm vi: lượt đặt ngoài ngày này không thuộc màn hình.
-        rangeBounds={{ min: anchor, max: new Date(anchor.getTime() + 24 * 60 * 60 * 1000 - 1) }}
+        rangeBounds={{
+          min: anchor,
+          max: new Date(anchor.getTime() + 24 * 60 * 60 * 1000 - 1),
+        }}
         infiniteScroll={false}
         rowCheckboxes={false}
         summaryBars={false}

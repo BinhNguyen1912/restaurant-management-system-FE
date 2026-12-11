@@ -68,7 +68,8 @@ export default function MenuOrder() {
   /** mã giảm giá khách nhập — BE kiểm hạn/lượt rồi ghi snapshot, giảm giá hiện sau khi đặt món */
   const [voucherCode, setVoucherCode] = useState('');
   const route = useRouter();
-  const { mutateAsync, isPending: isPlacingOrder } = useCreateGuestOrderMutation();
+  const { mutateAsync, isPending: isPlacingOrder } =
+    useCreateGuestOrderMutation();
   const callStaffMutation = useCallStaffMutation();
   const socket = useAppStore((state) => state.socket);
 
@@ -215,9 +216,12 @@ export default function MenuOrder() {
     if (isPlacingOrder) return;
 
     try {
-      const result = await mutateAsync({ data: orders, voucherCode: voucherCode.trim() || undefined });
+      const result = await mutateAsync({
+        data: orders,
+        voucherCode: voucherCode.trim() || undefined,
+      });
       console.log('Order result:', result);
-      toast.success(t("Đặt món thành công!"), {
+      toast.success(t('Đặt món thành công!'), {
         hideProgressBar: true,
         autoClose: 3000,
       });
@@ -231,7 +235,7 @@ export default function MenuOrder() {
 
   const handleCallStaff = async () => {
     if (!mounted || !guestInfo?.tableNodeId || !guestInfo?.tableName) {
-      toast.error(t("Không thể xác định thông tin bàn"));
+      toast.error(t('Không thể xác định thông tin bàn'));
       return;
     }
 
@@ -247,7 +251,7 @@ export default function MenuOrder() {
 
     try {
       await callStaffMutation.mutateAsync(callStaffData);
-      toast.success(t("Quý khách đợi xíu, nhân viên sẽ đến ngay!"), {
+      toast.success(t('Quý khách đợi xíu, nhân viên sẽ đến ngay!'), {
         hideProgressBar: true,
         autoClose: 3000,
       });
@@ -398,7 +402,11 @@ export default function MenuOrder() {
                       >
                         <Plus className="h-4 w-4" aria-hidden />
                         <span className="ml-1">
-                          {dish.skus && dish.skus.length > 1 ? <T>Chọn & thêm</T> : <T>Thêm vào giỏ</T>}
+                          {dish.skus && dish.skus.length > 1 ? (
+                            <T>Chọn & thêm</T>
+                          ) : (
+                            <T>Thêm vào giỏ</T>
+                          )}
                         </span>
                       </Button>
                     </div>
@@ -430,7 +438,7 @@ export default function MenuOrder() {
                     </Button>
                   </TooltipTrigger>
                   <TooltipContent>
-                    <p>{t("Gọi nhân viên")}</p>
+                    <p>{t('Gọi nhân viên')}</p>
                   </TooltipContent>
                 </Tooltip>
               </TooltipProvider>
@@ -440,7 +448,9 @@ export default function MenuOrder() {
             <div className="h-[60vh] grid place-items-center text-center text-gray-500">
               <div>
                 <div className="text-4xl xl:text-6xl mb-4">📝</div>
-                <p className="text-sm xl:text-base">{t("Chưa có món được chọn")}</p>
+                <p className="text-sm xl:text-base">
+                  {t('Chưa có món được chọn')}
+                </p>
               </div>
             </div>
           ) : (
@@ -486,20 +496,25 @@ export default function MenuOrder() {
           <div className="mt-4 xl:mt-6 pt-3 xl:pt-4 border-t border-gray-200">
             <div className="mb-3 xl:mb-4">
               <div className="mb-2 grid gap-1">
-                <label htmlFor="voucher-code" className="text-xs text-muted-foreground">
+                <label
+                  htmlFor="voucher-code"
+                  className="text-xs text-muted-foreground"
+                >
                   <T>Mã giảm giá (không bắt buộc)</T>
                 </label>
                 <Input
                   id="voucher-code"
                   placeholder="VD: GIAM10"
                   value={voucherCode}
-                  onChange={(event: React.ChangeEvent<HTMLInputElement>) => setVoucherCode(event.target.value.toUpperCase())}
+                  onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
+                    setVoucherCode(event.target.value.toUpperCase())
+                  }
                   className="h-9 uppercase"
                 />
                 {voucherCode.trim() ? (
                   <span className="text-[11px] text-muted-foreground">
-                    Mã được kiểm khi bấm &quot;Đặt món&quot;: hết hạn, hết lượt hay không giảm được đồng nào
-                    thì báo lỗi và chưa tạo đơn.
+                    Mã được kiểm khi bấm &quot;Đặt món&quot;: hết hạn, hết lượt
+                    hay không giảm được đồng nào thì báo lỗi và chưa tạo đơn.
                   </span>
                 ) : null}
               </div>
@@ -516,7 +531,9 @@ export default function MenuOrder() {
                 />
               ) : (
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-sm xl:text-base">{t("Tổng:")}</span>
+                  <span className="font-semibold text-sm xl:text-base">
+                    {t('Tổng:')}
+                  </span>
                   <span className="text-base xl:text-lg font-bold text-red-600">
                     {formatCurrency(totalPrice)}
                   </span>
@@ -559,7 +576,7 @@ export default function MenuOrder() {
                 </Button>
               </TooltipTrigger>
               <TooltipContent>
-                <p>{t("Gọi nhân viên")}</p>
+                <p>{t('Gọi nhân viên')}</p>
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
@@ -573,9 +590,12 @@ export default function MenuOrder() {
             <div className="flex w-full items-center justify-between text-sm">
               {/* Tổng SỐ MÓN, không phải số dòng: 2 phần Phở vẫn là 2 món khách phải trả. */}
               <span>
-                Giỏ hàng · {selectedSkus.reduce((sum, item) => sum + item.quantity, 0)} món
+                Giỏ hàng ·{' '}
+                {selectedSkus.reduce((sum, item) => sum + item.quantity, 0)} món
               </span>
-              <span className="font-bold">{formatCurrency(money.grandTotal)}</span>
+              <span className="font-bold">
+                {formatCurrency(money.grandTotal)}
+              </span>
             </div>
           </Button>
         </div>

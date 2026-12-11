@@ -294,8 +294,12 @@ export const MergeOrdersResSchema = z.object({
   sourceTableReleased: z.boolean(),
 });
 
-export type TransferOrderTableBodyType = z.infer<typeof TransferOrderTableBodySchema>;
-export type TransferOrderTableResType = z.infer<typeof TransferOrderTableResSchema>;
+export type TransferOrderTableBodyType = z.infer<
+  typeof TransferOrderTableBodySchema
+>;
+export type TransferOrderTableResType = z.infer<
+  typeof TransferOrderTableResSchema
+>;
 export type MergeOrdersBodyType = z.infer<typeof MergeOrdersBodySchema>;
 export type MergeOrdersResType = z.infer<typeof MergeOrdersResSchema>;
 export type OrderQueryType = z.infer<typeof OrderQuerySchema>;

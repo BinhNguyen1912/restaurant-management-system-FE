@@ -12,8 +12,11 @@ export const useGetRoleListQuery = () => {
 export const useCreateRole = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (body: { name: string; description: string; isActive: boolean }) =>
-      roleRequestApi.create(body),
+    mutationFn: (body: {
+      name: string;
+      description: string;
+      isActive: boolean;
+    }) => roleRequestApi.create(body),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['roles'] }),
   });
 };

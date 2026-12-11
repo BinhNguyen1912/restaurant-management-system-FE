@@ -27,8 +27,12 @@ export default function AccountsPage() {
       <div className="min-w-0 space-y-2">
         <Card x-chunk="dashboard-06-chunk-0">
           <CardHeader>
-            <CardTitle><T>Đơn hàng</T></CardTitle>
-            <CardDescription><T>Quản lý đơn hàng</T></CardDescription>
+            <CardTitle>
+              <T>Đơn hàng</T>
+            </CardTitle>
+            <CardDescription>
+              <T>Quản lý đơn hàng</T>
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <Suspense>

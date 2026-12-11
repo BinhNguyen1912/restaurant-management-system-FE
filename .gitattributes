@@ -1,0 +1,45 @@
+# Chuẩn hoá line-ending cho cả repo.
+#
+# Vì sao cần: repo này không có `.gitattributes`, nên Git trên Windows checkout ra CRLF
+# (`core.autocrlf` mặc định của bản Git for Windows), trong khi Prettier mặc định là LF.
+# Kết quả là `next lint` báo "Delete ␍" trên ~300 file mà không ai sửa gì — cổng lint đỏ
+# sẵn, nên lỗi thật lẫn vào đó không ai thấy.
+#
+# `text=auto` để Git tự chuẩn hoá về LF trong kho, và `eol=lf` giữ working tree cũng là LF.
+# Từ đây CRLF không còn sinh ra khi clone/checkout trên Windows.
+* text=auto eol=lf
+
+# Ảnh và font là nhị phân: đừng để Git "chuẩn hoá" chúng.
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.pdf binary
+*.zip binary
+
+# Khoá và file thực thi giữ nguyên như gửi lên.
+*.pem binary
+*.sh text eol=lf
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Lockfile và tài liệu: LF như phần còn lại.
+*.md text eol=lf
+*.mdx text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.css text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.js text eol=lf
+*.jsx text eol=lf
+*.cjs text eol=lf
+*.mjs text eol=lf

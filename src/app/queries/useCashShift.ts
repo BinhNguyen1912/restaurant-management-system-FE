@@ -17,7 +17,9 @@ export const useGetCashShiftCurrent = () => {
   });
 };
 
-export const useGetCashShifts = (query: { page?: number; limit?: number } = {}) => {
+export const useGetCashShifts = (
+  query: { page?: number; limit?: number } = {},
+) => {
   return useQuery({
     queryKey: [...QUERY_KEY, 'list', query],
     queryFn: () => cashShiftApiRequest.list(query),

@@ -37,7 +37,7 @@ export default function ChangePasswordForm() {
     if (ChangePasswordMutaion.isPending) return;
     try {
       const resuft = await accountApiRequests.changePassword(values);
-      toast.success(t("Cập nhật thành công"));
+      toast.success(t('Cập nhật thành công'));
       reset();
     } catch (error) {
       handleErrorApi({
@@ -56,7 +56,7 @@ export default function ChangePasswordForm() {
       >
         <Card className="overflow-hidden" x-chunk="dashboard-07-chunk-4">
           <CardHeader>
-            <CardTitle>{t("Đổi mật khẩu")}</CardTitle>
+            <CardTitle>{t('Đổi mật khẩu')}</CardTitle>
             {/* <CardDescription>Lipsum dolor sit amet, consectetur adipiscing elit</CardDescription> */}
           </CardHeader>
           <CardContent>
@@ -67,7 +67,7 @@ export default function ChangePasswordForm() {
                 render={({ field }) => (
                   <FormItem>
                     <div className="grid gap-3">
-                      <Label htmlFor="oldPassword">{t("Mật khẩu cũ")}</Label>
+                      <Label htmlFor="oldPassword">{t('Mật khẩu cũ')}</Label>
                       <Input
                         id="oldPassword"
                         type="password"
@@ -86,7 +86,7 @@ export default function ChangePasswordForm() {
                 render={({ field }) => (
                   <FormItem>
                     <div className="grid gap-3">
-                      <Label htmlFor="password">{t("Mật khẩu mới")}</Label>
+                      <Label htmlFor="password">{t('Mật khẩu mới')}</Label>
                       <Input
                         id="password"
                         type="password"

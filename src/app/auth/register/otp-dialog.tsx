@@ -47,7 +47,7 @@ export default function OTPDialog() {
     if (sendOTPMutation.isPending) return;
     try {
       await sendOTPMutation.mutateAsync(values);
-      toast.success(t("Gửi thành công! Vui lòng kiểm tra Email của bạn"));
+      toast.success(t('Gửi thành công! Vui lòng kiểm tra Email của bạn'));
       setOpen(false);
     } catch (error) {
       handleErrorApi({
@@ -89,7 +89,7 @@ export default function OTPDialog() {
 
             <DialogFooter>
               <DialogClose asChild>
-                <Button variant="outline">{t("Hủy")}</Button>
+                <Button variant="outline">{t('Hủy')}</Button>
               </DialogClose>
               <Button type="submit" disabled={sendOTPMutation.isPending}>
                 {sendOTPMutation.isPending && (

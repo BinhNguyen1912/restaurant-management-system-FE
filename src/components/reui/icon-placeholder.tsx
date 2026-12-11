@@ -1,6 +1,6 @@
-'use client'
+'use client';
 
-import * as React from 'react'
+import * as React from 'react';
 import {
   Calendar as CalendarIcon,
   CheckIcon,
@@ -12,7 +12,7 @@ import {
   PlusIcon,
   RepeatIcon,
   XIcon,
-} from 'lucide-react'
+} from 'lucide-react';
 
 /**
  * Local stand-in for REUI's registry-only `IconPlaceholder`.
@@ -22,12 +22,12 @@ import {
  * it; the other icon-set props are accepted and ignored so the pasted source stays untouched.
  */
 type IconPlaceholderProps = React.ComponentProps<'svg'> & {
-  lucide?: string
-  tabler?: string
-  hugeicons?: string
-  phosphor?: string
-  remixicon?: string
-}
+  lucide?: string;
+  tabler?: string;
+  hugeicons?: string;
+  phosphor?: string;
+  remixicon?: string;
+};
 
 const ICONS = {
   CalendarIcon,
@@ -40,7 +40,7 @@ const ICONS = {
   PlusIcon,
   RepeatIcon,
   XIcon,
-} as const
+} as const;
 
 export function IconPlaceholder({
   lucide,
@@ -50,6 +50,6 @@ export function IconPlaceholder({
   remixicon: _remixicon,
   ...props
 }: IconPlaceholderProps) {
-  const Icon = (lucide && ICONS[lucide as keyof typeof ICONS]) || XIcon
-  return <Icon aria-hidden {...props} />
+  const Icon = (lucide && ICONS[lucide as keyof typeof ICONS]) || XIcon;
+  return <Icon aria-hidden {...props} />;
 }

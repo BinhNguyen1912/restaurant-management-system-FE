@@ -23,10 +23,13 @@ const PERMISSION_PROBE_PATH = '/role'; // ROLE: chi ADMIN + STAFF (STAFF chi duo
 
 async function isAdminOrStaff(token: string): Promise<boolean> {
   try {
-    const res = await fetch(`${envConfig.NEXT_PUBLIC_API_ENDPOINT}${PERMISSION_PROBE_PATH}`, {
-      headers: { Authorization: `Bearer ${token}` },
-      cache: 'no-store',
-    });
+    const res = await fetch(
+      `${envConfig.NEXT_PUBLIC_API_ENDPOINT}${PERMISSION_PROBE_PATH}`,
+      {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: 'no-store',
+      },
+    );
     return res.ok;
   } catch {
     return false;
@@ -35,7 +38,9 @@ async function isAdminOrStaff(token: string): Promise<boolean> {
 
 type TokenSource = 'header' | 'cookie';
 
-function getToken(request: NextRequest): { token: string; source: TokenSource } | null {
+function getToken(
+  request: NextRequest,
+): { token: string; source: TokenSource } | null {
   const header = request.headers.get('authorization');
   if (header?.startsWith('Bearer ')) {
     const fromHeader = header.slice('Bearer '.length).trim();
@@ -70,24 +75,36 @@ export async function POST(request: NextRequest) {
   const tag = request.nextUrl.searchParams.get('tag');
 
   if (!tag || !ALLOWED_TAGS.has(tag)) {
-    return Response.json({ revalidated: false, message: 'Tag khong hop le' }, { status: 400 });
+    return Response.json(
+      { revalidated: false, message: 'Tag khong hop le' },
+      { status: 400 },
+    );
   }
 
   const auth = getToken(request);
   // Chua dang nhap => 401 (client hieu la het phien, dang xuat).
   if (!auth) {
-    return Response.json({ revalidated: false, message: 'Chua dang nhap' }, { status: 401 });
+    return Response.json(
+      { revalidated: false, message: 'Chua dang nhap' },
+      { status: 401 },
+    );
   }
 
   // Chong CSRF khi phai dua vao cookie (browser tu gui cookie cross-site).
   if (auth.source === 'cookie' && !isSameOrigin(request)) {
-    return Response.json({ revalidated: false, message: 'Origin khong hop le' }, { status: 403 });
+    return Response.json(
+      { revalidated: false, message: 'Origin khong hop le' },
+      { status: 403 },
+    );
   }
 
   // Da dang nhap nhung khong du quyen => 403. KHONG duoc tra 401,
   // vi lib/http.ts coi 401 la het phien nen se xoa token va day ve trang login.
   if (!(await isAdminOrStaff(auth.token))) {
-    return Response.json({ revalidated: false, message: 'Khong co quyen revalidate' }, { status: 403 });
+    return Response.json(
+      { revalidated: false, message: 'Khong co quyen revalidate' },
+      { status: 403 },
+    );
   }
 
   revalidateTag(tag);
@@ -95,5 +112,8 @@ export async function POST(request: NextRequest) {
 }
 
 export async function GET() {
-  return Response.json({ revalidated: false, message: 'Method not allowed' }, { status: 405 });
+  return Response.json(
+    { revalidated: false, message: 'Method not allowed' },
+    { status: 405 },
+  );
 }

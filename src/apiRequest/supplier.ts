@@ -32,7 +32,9 @@ export type CreateSupplierBodyType = {
   isActive?: boolean;
 };
 
-export type UpdateSupplierBodyType = Partial<Omit<CreateSupplierBodyType, 'code'>>;
+export type UpdateSupplierBodyType = Partial<
+  Omit<CreateSupplierBodyType, 'code'>
+>;
 
 export type SupplierListQueryType = {
   search?: string;
@@ -50,16 +52,34 @@ export const supplierApiRequest = {
   list: async (query: SupplierListQueryType = {}) => {
     const params = new URLSearchParams();
     if (query.search) params.set('search', query.search);
-    if (query.isActive !== undefined) params.set('isActive', String(query.isActive));
+    if (query.isActive !== undefined)
+      params.set('isActive', String(query.isActive));
     const suffix = params.toString() ? `?${params.toString()}` : '';
-    return unwrap(await http.get<{ message: string; data: SupplierType[] }>(`${prefix}${suffix}`));
+    return unwrap(
+      await http.get<{ message: string; data: SupplierType[] }>(
+        `${prefix}${suffix}`,
+      ),
+    );
   },
   create: async (body: CreateSupplierBodyType) =>
-    unwrap(await http.post<{ message: string; data: SupplierType }>(prefix, body)),
+    unwrap(
+      await http.post<{ message: string; data: SupplierType }>(prefix, body),
+    ),
   update: async (id: number, body: UpdateSupplierBodyType) =>
-    unwrap(await http.put<{ message: string; data: SupplierType }>(`${prefix}/${id}`, body)),
-  remove: async (id: number) => unwrap(await http.delete<{ message: string; data: { id: number } }>(`${prefix}/${id}`)),
+    unwrap(
+      await http.put<{ message: string; data: SupplierType }>(
+        `${prefix}/${id}`,
+        body,
+      ),
+    ),
+  remove: async (id: number) =>
+    unwrap(
+      await http.delete<{ message: string; data: { id: number } }>(
+        `${prefix}/${id}`,
+      ),
+    ),
 };
 
 /** So tên theo cùng quy tắc với BE để biết người dùng gõ đúng một nhà cung cấp trong danh mục */
-export const normalizeSupplierName = (name: string) => name.trim().replace(/\s+/g, ' ').toLowerCase();
+export const normalizeSupplierName = (name: string) =>
+  name.trim().replace(/\s+/g, ' ').toLowerCase();

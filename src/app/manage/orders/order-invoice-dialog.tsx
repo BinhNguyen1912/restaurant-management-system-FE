@@ -2,7 +2,15 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'react-toastify';
-import { Ban, ArrowRightLeft, ChefHat, Download, GitMerge, Printer, ReceiptText } from 'lucide-react';
+import {
+  Ban,
+  ArrowRightLeft,
+  ChefHat,
+  Download,
+  GitMerge,
+  Printer,
+  ReceiptText,
+} from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -42,13 +50,19 @@ import {
   useIssueInvoice,
   useVoidOrderItem,
 } from '@/app/queries/useInvoice';
-import { buildReceiptHtml, receiptFileName } from '@/app/manage/orders/receipt-html';
+import {
+  buildReceiptHtml,
+  receiptFileName,
+} from '@/app/manage/orders/receipt-html';
 import { printKitchenTicket } from '@/app/manage/orders/kitchen-ticket';
 import { useSendToKitchen } from '@/app/queries/useKitchen';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { formatCurrency } from '@/lib/utils';
 import { OrderStatus } from '@/app/constants/type';
-import { OrderDetailType, OrderQueryType } from '@/app/ValidationSchemas/order.schema';
+import {
+  OrderDetailType,
+  OrderQueryType,
+} from '@/app/ValidationSchemas/order.schema';
 import { Skeleton, Loading } from '@/components/ui/skeleton';
 import { T } from '@/components/t';
 
@@ -113,26 +127,42 @@ export default function OrderInvoiceDialog({
   }, [open, orderId]);
 
   const invoice = invoiceQuery.data?.payload;
-  const receiptHtml = useMemo(() => (invoice ? buildReceiptHtml(invoice) : ''), [invoice]);
+  const receiptHtml = useMemo(
+    () => (invoice ? buildReceiptHtml(invoice) : ''),
+    [invoice],
+  );
 
   const orderStatus = order?.status as string | undefined;
-  const paid = order?.payment?.status === 'SUCCESS' || orderStatus === OrderStatus.PAID;
-  const canVoid = Boolean(order) && !paid && orderStatus !== OrderStatus.CANCELLED;
+  const paid =
+    order?.payment?.status === 'SUCCESS' || orderStatus === OrderStatus.PAID;
+  const canVoid =
+    Boolean(order) && !paid && orderStatus !== OrderStatus.CANCELLED;
   /** Chỉ đơn đang ngồi bàn, chưa thu tiền và chưa huỷ mới chuyển bàn được (BE cũng chặn đúng vậy) */
-  const canTransfer = Boolean(order?.tableNodeId) && !paid && orderStatus !== OrderStatus.CANCELLED;
+  const canTransfer =
+    Boolean(order?.tableNodeId) &&
+    !paid &&
+    orderStatus !== OrderStatus.CANCELLED;
   const currentTableId = order?.tableNode?.id as number | undefined;
-  const availableTables = ((tableListQuery.data?.payload?.data ?? []) as any[]).filter(
+  const availableTables = (
+    (tableListQuery.data?.payload?.data ?? []) as any[]
+  ).filter(
     (table) => table.status === 'AVAILABLE' && table.id !== currentTableId,
   );
   /**
    * Gộp đơn: chỉ hiện khi đơn chưa thu tiền và chưa huỷ. BE còn chặn thêm (đơn đã cấp phiếu,
    * đơn đang mang giảm giá) — FE không đoán được mấy điều đó, nên để BE trả 400 và hiện lý do.
    */
-  const canMerge = Boolean(order) && !paid && orderStatus !== OrderStatus.CANCELLED;
-  const mergeCandidatesQuery = useGetOrderListQuery({ limit: 50 } as unknown as OrderQueryType, {
-    enabled: canMerge,
-  });
-  const mergeCandidates = ((mergeCandidatesQuery.data?.payload?.data ?? []) as OrderDetailType[]).filter(
+  const canMerge =
+    Boolean(order) && !paid && orderStatus !== OrderStatus.CANCELLED;
+  const mergeCandidatesQuery = useGetOrderListQuery(
+    { limit: 50 } as unknown as OrderQueryType,
+    {
+      enabled: canMerge,
+    },
+  );
+  const mergeCandidates = (
+    (mergeCandidatesQuery.data?.payload?.data ?? []) as OrderDetailType[]
+  ).filter(
     (row) =>
       row.id !== orderId &&
       ['PENDING', 'CONFIRMED', 'PREPARING', 'READY'].includes(row.status),
@@ -143,12 +173,17 @@ export default function OrderInvoiceDialog({
    * Món CHƯA gửi bếp: nút "Gửi bếp" chỉ có nghĩa khi danh sách này khác rỗng. Món đã huỷ không bao
    * giờ vào bếp; món đã gửi rồi thì gửi lại không làm gì (BE bỏ qua, không nhân đôi).
    */
-  const unsentItems = items.filter((item) => !item.voidedAt && !item.sentToKitchenAt);
+  const unsentItems = items.filter(
+    (item) => !item.voidedAt && !item.sentToKitchenAt,
+  );
   const kitchenStatusLabel = (status?: string) =>
     status === 'COOKING' ? 'Đang làm' : status === 'READY' ? 'Xong' : 'Chờ làm';
   const liveSubtotal = items
     .filter((item) => !item.voidedAt)
-    .reduce((total, item) => total + Number(item.skuPrice) * Number(item.quantity), 0);
+    .reduce(
+      (total, item) => total + Number(item.skuPrice) * Number(item.quantity),
+      0,
+    );
 
   const handleVoid = async (itemId: number) => {
     if (!orderId) return;
@@ -157,7 +192,11 @@ export default function OrderInvoiceDialog({
       return;
     }
     try {
-      await voidItem.mutateAsync({ orderId, itemId, body: { reason: voidReason.trim() } });
+      await voidItem.mutateAsync({
+        orderId,
+        itemId,
+        body: { reason: voidReason.trim() },
+      });
       toast.success('Đã huỷ món');
       setVoidingItemId(null);
       setVoidReason('');
@@ -237,13 +276,19 @@ export default function OrderInvoiceDialog({
           targetOrderId: Number(mergeTargetId),
           reason: mergeReason.trim() || undefined,
         },
-      })) as { payload?: { movedLines?: number; grandTotal?: string; sourceTableReleased?: boolean } };
+      })) as {
+        payload?: {
+          movedLines?: number;
+          grandTotal?: string;
+          sourceTableReleased?: boolean;
+        };
+      };
       const movedLines = res?.payload?.movedLines ?? 0;
       const grandTotal = formatCurrency(Number(res?.payload?.grandTotal ?? 0));
       toast.success(
         res?.payload?.sourceTableReleased
           ? `Đã gộp ${movedLines} dòng món — đơn nhận giờ là ${grandTotal}, bàn cũ đã trống`
-          : `Đã gộp ${movedLines} dòng món — đơn nhận giờ là ${grandTotal}`
+          : `Đã gộp ${movedLines} dòng món — đơn nhận giờ là ${grandTotal}`,
       );
       setMergeTargetId('');
       setMergeReason('');
@@ -320,15 +365,15 @@ export default function OrderInvoiceDialog({
           </DialogTitle>
           <DialogDescription>
             <T>
-              In phiếu cho khách hoặc huỷ món trước khi thu tiền. Phiếu này là chứng từ nội bộ,
-              không thay thế hoá đơn điện tử.
+              In phiếu cho khách hoặc huỷ món trước khi thu tiền. Phiếu này là
+              chứng từ nội bộ, không thay thế hoá đơn điện tử.
             </T>
           </DialogDescription>
         </DialogHeader>
 
         {orderDetail.isLoading && (
-          <Loading className='grid gap-3' label='Đang tải đơn…'>
-            <Skeleton width='40%' height={18} />
+          <Loading className="grid gap-3" label="Đang tải đơn…">
+            <Skeleton width="40%" height={18} />
             <Skeleton height={120} radius={12} />
           </Loading>
         )}
@@ -339,25 +384,47 @@ export default function OrderInvoiceDialog({
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead><T>Món</T></TableHead>
-                    <TableHead className="text-center"><T>SL</T></TableHead>
-                    <TableHead className="text-right"><T>Đơn giá</T></TableHead>
-                    <TableHead className="text-right"><T>Thành tiền</T></TableHead>
+                    <TableHead>
+                      <T>Món</T>
+                    </TableHead>
+                    <TableHead className="text-center">
+                      <T>SL</T>
+                    </TableHead>
+                    <TableHead className="text-right">
+                      <T>Đơn giá</T>
+                    </TableHead>
+                    <TableHead className="text-right">
+                      <T>Thành tiền</T>
+                    </TableHead>
                     <TableHead className="w-[92px]" />
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {items.map((item) => (
-                    <TableRow key={item.id} className={item.voidedAt ? 'opacity-50' : ''}>
+                    <TableRow
+                      key={item.id}
+                      className={item.voidedAt ? 'opacity-50' : ''}
+                    >
                       <TableCell>
                         <div className={item.voidedAt ? 'line-through' : ''}>
                           {item.productName}{' '}
-                          <span className="text-xs text-muted-foreground">{item.skuValue}</span>
+                          <span className="text-xs text-muted-foreground">
+                            {item.skuValue}
+                          </span>
                         </div>
                         {!item.voidedAt && (
-                          <div className="mt-1 text-xs" data-testid={`order-item-kitchen-${item.id}`}>
+                          <div
+                            className="mt-1 text-xs"
+                            data-testid={`order-item-kitchen-${item.id}`}
+                          >
                             {item.sentToKitchenAt ? (
-                              <Badge variant={item.kitchenStatus === 'READY' ? 'default' : 'secondary'}>
+                              <Badge
+                                variant={
+                                  item.kitchenStatus === 'READY'
+                                    ? 'default'
+                                    : 'secondary'
+                                }
+                              >
                                 <T>{kitchenStatusLabel(item.kitchenStatus)}</T>
                               </Badge>
                             ) : (
@@ -378,10 +445,16 @@ export default function OrderInvoiceDialog({
                               autoFocus
                               value={voidReason}
                               placeholder="Lý do huỷ món"
-                              onChange={(event) => setVoidReason(event.target.value)}
+                              onChange={(event) =>
+                                setVoidReason(event.target.value)
+                              }
                             />
                             <div className="flex gap-2">
-                              <Button size="sm" onClick={() => handleVoid(item.id)} disabled={voidItem.isPending}>
+                              <Button
+                                size="sm"
+                                onClick={() => handleVoid(item.id)}
+                                disabled={voidItem.isPending}
+                              >
                                 <T>Xác nhận huỷ</T>
                               </Button>
                               <Button
@@ -398,12 +471,18 @@ export default function OrderInvoiceDialog({
                           </div>
                         )}
                       </TableCell>
-                      <TableCell className="text-center">{item.quantity}</TableCell>
-                      <TableCell className="text-right">{formatCurrency(Number(item.skuPrice))}</TableCell>
+                      <TableCell className="text-center">
+                        {item.quantity}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {formatCurrency(Number(item.skuPrice))}
+                      </TableCell>
                       <TableCell className="text-right">
                         {item.voidedAt
                           ? '—'
-                          : formatCurrency(Number(item.skuPrice) * Number(item.quantity))}
+                          : formatCurrency(
+                              Number(item.skuPrice) * Number(item.quantity),
+                            )}
                       </TableCell>
                       <TableCell>
                         {canVoid && !item.voidedAt && (
@@ -460,7 +539,8 @@ export default function OrderInvoiceDialog({
             <div className="flex justify-end text-sm">
               <div className="space-y-1 text-right">
                 <div>
-                  <T>Tiền món hiện tại</T>: <strong>{formatCurrency(liveSubtotal)}</strong>
+                  <T>Tiền món hiện tại</T>:{' '}
+                  <strong>{formatCurrency(liveSubtotal)}</strong>
                 </div>
                 <div className="text-muted-foreground">
                   <T>Tổng trên đơn (đã tính thuế/phí)</T>:{' '}
@@ -474,11 +554,14 @@ export default function OrderInvoiceDialog({
                 <div className="flex flex-wrap items-center gap-2 text-sm font-medium">
                   <ArrowRightLeft className="h-4 w-4" />
                   <T>Chuyển bàn</T>
-                  {order.tableNode?.name && <Badge variant="secondary">{order.tableNode.name}</Badge>}
+                  {order.tableNode?.name && (
+                    <Badge variant="secondary">{order.tableNode.name}</Badge>
+                  )}
                 </div>
                 <p className="text-xs text-muted-foreground">
                   <T>
-                    Chỉ đổi chỗ ngồi — tiền của đơn giữ nguyên, không phải huỷ đơn rồi tạo lại.
+                    Chỉ đổi chỗ ngồi — tiền của đơn giữ nguyên, không phải huỷ
+                    đơn rồi tạo lại.
                   </T>
                 </p>
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -486,7 +569,10 @@ export default function OrderInvoiceDialog({
                     <Label>
                       <T>Bàn cần chuyển tới</T>
                     </Label>
-                    <Select value={transferTargetId} onValueChange={setTransferTargetId}>
+                    <Select
+                      value={transferTargetId}
+                      onValueChange={setTransferTargetId}
+                    >
                       <SelectTrigger>
                         <SelectValue placeholder="Chọn bàn trống" />
                       </SelectTrigger>
@@ -512,7 +598,9 @@ export default function OrderInvoiceDialog({
                       id="transfer-reason"
                       value={transferReason}
                       placeholder="Khách xin bàn gần cửa"
-                      onChange={(event) => setTransferReason(event.target.value)}
+                      onChange={(event) =>
+                        setTransferReason(event.target.value)
+                      }
                     />
                   </div>
                 </div>
@@ -535,8 +623,9 @@ export default function OrderInvoiceDialog({
                 </div>
                 <p className="text-xs text-muted-foreground">
                   <T>
-                    Đơn này sẽ bị huỷ và món dồn sang đơn nhận; tiền đơn nhận do BE tính lại từ món.
-                    Không gộp được khi một trong hai đơn đã thu tiền hoặc đã cấp phiếu.
+                    Đơn này sẽ bị huỷ và món dồn sang đơn nhận; tiền đơn nhận do
+                    BE tính lại từ món. Không gộp được khi một trong hai đơn đã
+                    thu tiền hoặc đã cấp phiếu.
                   </T>
                 </p>
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -544,7 +633,10 @@ export default function OrderInvoiceDialog({
                     <Label>
                       <T>Đơn nhận món</T>
                     </Label>
-                    <Select value={mergeTargetId} onValueChange={setMergeTargetId}>
+                    <Select
+                      value={mergeTargetId}
+                      onValueChange={setMergeTargetId}
+                    >
                       <SelectTrigger>
                         <SelectValue placeholder="Chọn đơn đang mở" />
                       </SelectTrigger>
@@ -595,7 +687,9 @@ export default function OrderInvoiceDialog({
                 )}
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="space-y-1">
-                    <Label htmlFor="invoice-customer-name"><T>Tên khách</T></Label>
+                    <Label htmlFor="invoice-customer-name">
+                      <T>Tên khách</T>
+                    </Label>
                     <Input
                       id="invoice-customer-name"
                       value={customerName}
@@ -604,7 +698,9 @@ export default function OrderInvoiceDialog({
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label htmlFor="invoice-customer-phone"><T>Số điện thoại</T></Label>
+                    <Label htmlFor="invoice-customer-phone">
+                      <T>Số điện thoại</T>
+                    </Label>
                     <Input
                       id="invoice-customer-phone"
                       value={customerPhone}
@@ -614,7 +710,9 @@ export default function OrderInvoiceDialog({
                   </div>
                 </div>
                 <div className="space-y-1">
-                  <Label htmlFor="invoice-note"><T>Ghi chú trên phiếu</T></Label>
+                  <Label htmlFor="invoice-note">
+                    <T>Ghi chú trên phiếu</T>
+                  </Label>
                   <Textarea
                     id="invoice-note"
                     value={note}
@@ -622,7 +720,10 @@ export default function OrderInvoiceDialog({
                     onChange={(event) => setNote(event.target.value)}
                   />
                 </div>
-                <Button onClick={handleIssue} disabled={!paid || issueInvoice.isPending}>
+                <Button
+                  onClick={handleIssue}
+                  disabled={!paid || issueInvoice.isPending}
+                >
                   <ReceiptText className="mr-2 h-4 w-4" />
                   <T>Cấp phiếu tính tiền</T>
                 </Button>
@@ -653,8 +754,9 @@ export default function OrderInvoiceDialog({
                 />
                 <p className="text-xs text-muted-foreground">
                   <T>
-                    “Tải hoá đơn” tải về một tệp HTML tự chứa (mở bằng trình duyệt là in được).
-                    Cần bản PDF thì bấm In rồi chọn “Lưu thành PDF”.
+                    “Tải hoá đơn” tải về một tệp HTML tự chứa (mở bằng trình
+                    duyệt là in được). Cần bản PDF thì bấm In rồi chọn “Lưu
+                    thành PDF”.
                   </T>
                 </p>
               </div>

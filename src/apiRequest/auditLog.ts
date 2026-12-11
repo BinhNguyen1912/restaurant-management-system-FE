@@ -16,7 +16,8 @@ export const auditLogApiRequest = {
   list: (query: AuditLogQuery = {}) => {
     const params = new URLSearchParams();
     Object.entries(query).forEach(([key, value]) => {
-      if (value !== undefined && value !== null && value !== '') params.set(key, String(value));
+      if (value !== undefined && value !== null && value !== '')
+        params.set(key, String(value));
     });
     const qs = params.toString();
     return http.get<AuditLogListTypeRes>(`/audit-logs${qs ? `?${qs}` : ''}`);

@@ -1,6 +1,6 @@
-'use client'
+'use client';
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react';
 
 import {
   ECOSYSTEM_MODULES,
@@ -8,10 +8,10 @@ import {
   WORKFLOW_DWELL_MS,
   WORKFLOW_SPIN_MS,
   type EcosystemModuleKey,
-} from '@/components/login/ecosystem/ecosystem-config'
+} from '@/components/login/ecosystem/ecosystem-config';
 
 /** Mỗi nhịp vành đi đúng một cung = một icon. */
-export const RING_STEP_DEG = 360 / ECOSYSTEM_MODULES.length
+export const RING_STEP_DEG = 360 / ECOSYSTEM_MODULES.length;
 
 /**
  * Điều khiển nhịp của hệ sinh thái: vành icon quay từng cung rồi dừng ở mỗi nghiệp vụ.
@@ -30,30 +30,30 @@ export function useEcosystemWorkflow({
   pausedRotation = null,
 }: { enabled?: boolean; pausedRotation?: number | null } = {}) {
   /** module đang được kể; `null` khi vành đang quay giữa hai icon */
-  const [active, setActive] = useState<EcosystemModuleKey | null>(null)
+  const [active, setActive] = useState<EcosystemModuleKey | null>(null);
   /** module của nhịp hiện tại (kể cả lúc vành còn đang quay tới) */
-  const [target, setTarget] = useState<EcosystemModuleKey>(WORKFLOW[0])
+  const [target, setTarget] = useState<EcosystemModuleKey>(WORKFLOW[0]);
   /** góc quay hiện tại của vành (âm dần = quay cùng chiều kim đồng hồ) */
-  const [rotation, setRotation] = useState(0)
+  const [rotation, setRotation] = useState(0);
   /** số vòng đã chạy */
-  const [cycle, setCycle] = useState(0)
+  const [cycle, setCycle] = useState(0);
   /** module đã đi qua trong vòng hiện tại (để đường nối sáng dần theo đúng thứ tự) */
-  const [visited, setVisited] = useState<EcosystemModuleKey[]>([])
+  const [visited, setVisited] = useState<EcosystemModuleKey[]>([]);
   /** vành đang di chuyển (true) hay đã dừng ở một icon (false) */
-  const [spinning, setSpinning] = useState(true)
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [spinning, setSpinning] = useState(true);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (!enabled) {
-      if (pausedRotation !== null) setRotation(pausedRotation)
-      setActive(null)
-      setVisited([])
-      setSpinning(false)
-      return
+      if (pausedRotation !== null) setRotation(pausedRotation);
+      setActive(null);
+      setVisited([]);
+      setSpinning(false);
+      return;
     }
 
-    let cancelled = false
-    let index = 0
+    let cancelled = false;
+    let index = 0;
 
     /**
      * Một nhịp gồm hai pha: QUAY (vành đi một cung) rồi DỪNG (icon phóng to + rung + banner).
@@ -65,39 +65,41 @@ export function useEcosystemWorkflow({
      * cùng nổi ở hai vị trí khác nhau.
      */
     const step = () => {
-      if (cancelled) return
+      if (cancelled) return;
       if (index >= WORKFLOW.length) {
-        setVisited([])
-        setCycle((value) => value + 1)
-        index = 0
+        setVisited([]);
+        setCycle((value) => value + 1);
+        index = 0;
       }
 
-      const key = WORKFLOW[index]
-      index += 1
+      const key = WORKFLOW[index];
+      index += 1;
 
-      setTarget(key)
-      setSpinning(true)
-      setActive(null)
+      setTarget(key);
+      setSpinning(true);
+      setActive(null);
       // Quay một cung; dấu âm để vành đi cùng chiều kim đồng hồ như chiều đọc.
-      setRotation((value) => value - RING_STEP_DEG)
+      setRotation((value) => value - RING_STEP_DEG);
 
       timer.current = setTimeout(() => {
-        if (cancelled) return
-        setSpinning(false)
-        setActive(key)
-        setVisited((current) => (current.includes(key) ? current : [...current, key]))
-        timer.current = setTimeout(step, WORKFLOW_DWELL_MS)
-      }, WORKFLOW_SPIN_MS)
-    }
+        if (cancelled) return;
+        setSpinning(false);
+        setActive(key);
+        setVisited((current) =>
+          current.includes(key) ? current : [...current, key],
+        );
+        timer.current = setTimeout(step, WORKFLOW_DWELL_MS);
+      }, WORKFLOW_SPIN_MS);
+    };
 
     // trễ một nhịp trước khi bắt đầu để entrance animation kịp xong
-    timer.current = setTimeout(step, 1400)
+    timer.current = setTimeout(step, 1400);
 
     return () => {
-      cancelled = true
-      if (timer.current) clearTimeout(timer.current)
-    }
-  }, [enabled, pausedRotation])
+      cancelled = true;
+      if (timer.current) clearTimeout(timer.current);
+    };
+  }, [enabled, pausedRotation]);
 
-  return { active, target, rotation, visited, cycle, spinning }
+  return { active, target, rotation, visited, cycle, spinning };
 }

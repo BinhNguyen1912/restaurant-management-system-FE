@@ -52,7 +52,7 @@ export default function TableDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t("Chỉnh sửa bàn")}</DialogTitle>
+          <DialogTitle>{t('Chỉnh sửa bàn')}</DialogTitle>
           <DialogDescription>
             <T>Cập nhật thông tin chi tiết cho bàn này.</T>
           </DialogDescription>
@@ -102,7 +102,7 @@ export default function TableDialog({
           </div>
 
           <div className="grid grid-cols-4 items-center gap-4">
-            <Label className="text-right">{t("Loại")}</Label>
+            <Label className="text-right">{t('Loại')}</Label>
             <div className="col-span-3 text-sm text-gray-500">{table.type}</div>
           </div>
         </div>
@@ -111,7 +111,7 @@ export default function TableDialog({
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             <T>Hủy</T>
           </Button>
-          <Button onClick={handleSave}>{t("Lưu thay đổi")}</Button>
+          <Button onClick={handleSave}>{t('Lưu thay đổi')}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

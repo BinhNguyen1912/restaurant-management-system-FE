@@ -1,6 +1,10 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { chapters, chapterHref, certaintyLabels } from '@/content/museum/chapters';
+import {
+  chapters,
+  chapterHref,
+  certaintyLabels,
+} from '@/content/museum/chapters';
 import { getLocaleFromCookies } from '@/i18n/server';
 
 /**
@@ -31,7 +35,9 @@ export default function MuseumIndexPage() {
           {l === 'vi' ? 'Bảo tàng ẩm thực' : 'A food museum'}
         </p>
         <h1 className="mt-3 text-3xl font-bold md:text-5xl">
-          {l === 'vi' ? 'Ẩm thực Việt Nam qua hiện vật' : 'Vietnamese food, told through objects'}
+          {l === 'vi'
+            ? 'Ẩm thực Việt Nam qua hiện vật'
+            : 'Vietnamese food, told through objects'}
         </h1>
         <p className="mt-4 max-w-3xl leading-8 text-muted-foreground">
           {l === 'vi'
@@ -48,7 +54,9 @@ export default function MuseumIndexPage() {
               className="group flex h-full flex-col rounded-xl border p-5 transition-colors hover:border-amber-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
             >
               <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                {l === 'vi' ? `Phòng ${chapter.index}` : `Room ${chapter.index}`}
+                {l === 'vi'
+                  ? `Phòng ${chapter.index}`
+                  : `Room ${chapter.index}`}
               </span>
               <span className="mt-2 text-xl font-bold group-hover:text-amber-700 dark:group-hover:text-amber-400">
                 {chapter.title[l]}

@@ -16,12 +16,18 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { useGetCategoryTranslations, useSaveCategoryTranslation } from '@/app/queries/useCategoryTranslations';
+import {
+  useGetCategoryTranslations,
+  useSaveCategoryTranslation,
+} from '@/app/queries/useCategoryTranslations';
 import { Loading, Skeleton } from '@/components/ui/skeleton';
 import { useI18n } from '@/i18n/locale-provider';
 import { SUPPORTED_LOCALES, Locale } from '@/i18n/locale';
 
-const LANGUAGE_LABEL: Record<Locale, string> = { vi: 'Tiếng Việt', en: 'English' };
+const LANGUAGE_LABEL: Record<Locale, string> = {
+  vi: 'Tiếng Việt',
+  en: 'English',
+};
 type Draft = Record<string, { name: string; description: string }>;
 
 /** Quản lý bản dịch tên/mô tả danh mục; khách xem EN thấy tên EN, thiếu thì rơi về tiếng Việt */
@@ -34,7 +40,10 @@ export default function CategoryTranslationsDialog({
 }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
-  const { data, isLoading, refetch } = useGetCategoryTranslations(categoryId, open);
+  const { data, isLoading, refetch } = useGetCategoryTranslations(
+    categoryId,
+    open,
+  );
   const { mutateAsync: save, isPending } = useSaveCategoryTranslation();
   const [drafts, setDrafts] = useState<Draft>({});
 
@@ -55,8 +64,14 @@ export default function CategoryTranslationsDialog({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, translations.length, categoryName]);
 
-  const patch = (locale: Locale, change: Partial<{ name: string; description: string }>) =>
-    setDrafts((current) => ({ ...current, [locale]: { ...current[locale], ...change } }));
+  const patch = (
+    locale: Locale,
+    change: Partial<{ name: string; description: string }>,
+  ) =>
+    setDrafts((current) => ({
+      ...current,
+      [locale]: { ...current[locale], ...change },
+    }));
 
   const submit = async () => {
     const changed = SUPPORTED_LOCALES.filter((locale) => {
@@ -85,7 +100,11 @@ export default function CategoryTranslationsDialog({
       toast.success(t('Đã lưu bản dịch'));
       setOpen(false);
     } catch (error: any) {
-      toast.error(error?.payload?.message ?? error?.message ?? t('Không lưu được bản dịch'));
+      toast.error(
+        error?.payload?.message ??
+          error?.message ??
+          t('Không lưu được bản dịch'),
+      );
     }
   };
 
@@ -110,7 +129,10 @@ export default function CategoryTranslationsDialog({
         </DialogHeader>
 
         {isLoading ? (
-          <Loading className="grid gap-4 sm:grid-cols-2" label={t('Đang tải bản dịch danh mục…')}>
+          <Loading
+            className="grid gap-4 sm:grid-cols-2"
+            label={t('Đang tải bản dịch danh mục…')}
+          >
             <Skeleton height={132} radius={10} />
             <Skeleton height={132} radius={10} />
           </Loading>
@@ -118,22 +140,32 @@ export default function CategoryTranslationsDialog({
           <div className="grid gap-4 sm:grid-cols-2">
             {SUPPORTED_LOCALES.map((locale) => (
               <div key={locale} className="grid gap-2 rounded-lg border p-3">
-                <p className="text-sm font-semibold">{LANGUAGE_LABEL[locale]}</p>
+                <p className="text-sm font-semibold">
+                  {LANGUAGE_LABEL[locale]}
+                </p>
                 <div className="grid gap-1">
-                  <Label htmlFor={`category-translation-name-${locale}`}>{t('Tên danh mục')}</Label>
+                  <Label htmlFor={`category-translation-name-${locale}`}>
+                    {t('Tên danh mục')}
+                  </Label>
                   <Input
                     id={`category-translation-name-${locale}`}
                     value={drafts[locale]?.name ?? ''}
-                    onChange={(event) => patch(locale, { name: event.target.value })}
+                    onChange={(event) =>
+                      patch(locale, { name: event.target.value })
+                    }
                   />
                 </div>
                 <div className="grid gap-1">
-                  <Label htmlFor={`category-translation-desc-${locale}`}>{t('Mô tả')}</Label>
+                  <Label htmlFor={`category-translation-desc-${locale}`}>
+                    {t('Mô tả')}
+                  </Label>
                   <Textarea
                     id={`category-translation-desc-${locale}`}
                     rows={3}
                     value={drafts[locale]?.description ?? ''}
-                    onChange={(event) => patch(locale, { description: event.target.value })}
+                    onChange={(event) =>
+                      patch(locale, { description: event.target.value })
+                    }
                   />
                 </div>
               </div>

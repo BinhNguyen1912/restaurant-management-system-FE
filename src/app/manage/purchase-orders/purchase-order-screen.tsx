@@ -2,16 +2,44 @@
 
 import { useState } from 'react';
 import { toast } from 'react-toastify';
-import { Eye, PackageCheck, Pencil, Plus, Send, XCircle, Lock } from 'lucide-react';
+import {
+  Eye,
+  PackageCheck,
+  Pencil,
+  Plus,
+  Send,
+  XCircle,
+  Lock,
+} from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import {
   PURCHASE_ORDER_STATUSES,
   PurchaseOrderStatusType,
@@ -36,7 +64,8 @@ import { useI18n } from '@/i18n/locale-provider';
 import { getApiErrorMessage } from '@/lib/api-error';
 import { formatCurrency } from '@/lib/utils';
 
-const formatDate = (value: string | null) => (value ? new Date(value).toLocaleDateString('vi-VN') : '—');
+const formatDate = (value: string | null) =>
+  value ? new Date(value).toLocaleDateString('vi-VN') : '—';
 
 /**
  * Đơn mua hàng (vé #08, F2 đợt 2).
@@ -67,7 +96,10 @@ export default function PurchaseOrderScreen() {
   const [receiving, setReceiving] = useState<PurchaseOrderType | null>(null);
   const [detailId, setDetailId] = useState<number | null>(null);
   /** hộp nhập lý do — dùng cho cả huỷ và đóng phần còn lại */
-  const [reasonFor, setReasonFor] = useState<{ kind: 'cancel' | 'close'; order: PurchaseOrderType } | null>(null);
+  const [reasonFor, setReasonFor] = useState<{
+    kind: 'cancel' | 'close';
+    order: PurchaseOrderType;
+  } | null>(null);
   const [reason, setReason] = useState('');
   const [working, setWorking] = useState(false);
 
@@ -86,7 +118,9 @@ export default function PurchaseOrderScreen() {
   const handleConfirm = async (order: PurchaseOrderType) => {
     try {
       await confirmOrder.mutateAsync(order.id);
-      toast.success(t('Đã gửi đơn {code} cho nhà cung cấp', { code: order.code }));
+      toast.success(
+        t('Đã gửi đơn {code} cho nhà cung cấp', { code: order.code }),
+      );
     } catch (error) {
       toast.error(getApiErrorMessage(error, t('Không xác nhận được đơn')));
     }
@@ -101,16 +135,25 @@ export default function PurchaseOrderScreen() {
     setWorking(true);
     try {
       if (reasonFor.kind === 'cancel') {
-        await cancelOrder.mutateAsync({ id: reasonFor.order.id, reason: reason || undefined });
+        await cancelOrder.mutateAsync({
+          id: reasonFor.order.id,
+          reason: reason || undefined,
+        });
         toast.success(t('Đã huỷ đơn {code}', { code: reasonFor.order.code }));
       } else {
         await closeOrder.mutateAsync({ id: reasonFor.order.id, reason });
-        toast.success(t('Đã đóng phần còn lại của đơn {code}', { code: reasonFor.order.code }));
+        toast.success(
+          t('Đã đóng phần còn lại của đơn {code}', {
+            code: reasonFor.order.code,
+          }),
+        );
       }
       setReasonFor(null);
       setReason('');
     } catch (error) {
-      toast.error(getApiErrorMessage(error, t('Không đổi được trạng thái đơn')));
+      toast.error(
+        getApiErrorMessage(error, t('Không đổi được trạng thái đơn')),
+      );
     } finally {
       setWorking(false);
     }
@@ -145,7 +188,13 @@ export default function PurchaseOrderScreen() {
           <select
             className="h-9 rounded-md border border-input bg-background px-2 text-sm"
             value={status}
-            onChange={(event) => setStatus(event.target.value === '' ? '' : (event.target.value as PurchaseOrderStatusType))}
+            onChange={(event) =>
+              setStatus(
+                event.target.value === ''
+                  ? ''
+                  : (event.target.value as PurchaseOrderStatusType),
+              )
+            }
             data-testid="po-status-filter"
           >
             <option value="">{t('Tất cả trạng thái')}</option>
@@ -171,33 +220,63 @@ export default function PurchaseOrderScreen() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {isLoading && <SkeletonRows columns={8} label={t('Đang tải danh sách đơn mua…')} />}
+            {isLoading && (
+              <SkeletonRows
+                columns={8}
+                label={t('Đang tải danh sách đơn mua…')}
+              />
+            )}
             {!isLoading && rows.length === 0 && (
               <TableRow>
-                <TableCell colSpan={8} className="text-center text-muted-foreground">
-                  {t('Chưa có đơn mua nào. Tạo đơn đầu tiên để đặt hàng với nhà cung cấp.')}
+                <TableCell
+                  colSpan={8}
+                  className="text-center text-muted-foreground"
+                >
+                  {t(
+                    'Chưa có đơn mua nào. Tạo đơn đầu tiên để đặt hàng với nhà cung cấp.',
+                  )}
                 </TableCell>
               </TableRow>
             )}
             {rows.map((order) => {
-              const pendingLines = order.lines.filter((line) => line.remainingQty > 0);
+              const pendingLines = order.lines.filter(
+                (line) => line.remainingQty > 0,
+              );
               return (
                 <TableRow key={order.id} data-testid={`po-row-${order.id}`}>
-                  <TableCell className="font-mono text-xs">{order.code}</TableCell>
+                  <TableCell className="font-mono text-xs">
+                    {order.code}
+                  </TableCell>
                   <TableCell className="font-medium">
                     {order.supplierName}
-                    <p className="text-xs text-muted-foreground">{order.supplierCode}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {order.supplierCode}
+                    </p>
                   </TableCell>
                   <TableCell>
-                    <Badge variant={statusVariant(order.status)} data-testid={`po-status-${order.id}`}>
+                    <Badge
+                      variant={statusVariant(order.status)}
+                      data-testid={`po-status-${order.id}`}
+                    >
                       {t(PURCHASE_ORDER_STATUS_LABEL_KEY[order.status])}
                     </Badge>
                   </TableCell>
                   <TableCell>{formatDate(order.expectedAt)}</TableCell>
-                  <TableCell className="text-right">{formatCurrency(order.totalAmount)}</TableCell>
-                  <TableCell className="text-right">{formatCurrency(order.receivedAmount)}</TableCell>
-                  <TableCell className="text-right" data-testid={`po-remaining-${order.id}`}>
-                    {pendingLines.length === 0 ? '—' : pendingLines.map((line) => `${line.remainingQty} ${line.unitId}`).join(', ')}
+                  <TableCell className="text-right">
+                    {formatCurrency(order.totalAmount)}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    {formatCurrency(order.receivedAmount)}
+                  </TableCell>
+                  <TableCell
+                    className="text-right"
+                    data-testid={`po-remaining-${order.id}`}
+                  >
+                    {pendingLines.length === 0
+                      ? '—'
+                      : pendingLines
+                          .map((line) => `${line.remainingQty} ${line.unitId}`)
+                          .join(', ')}
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-1">
@@ -257,7 +336,8 @@ export default function PurchaseOrderScreen() {
                           <Lock className="h-4 w-4" />
                         </Button>
                       )}
-                      {(order.status === 'DRAFT' || order.status === 'ORDERED') && (
+                      {(order.status === 'DRAFT' ||
+                        order.status === 'ORDERED') && (
                         <Button
                           variant="ghost"
                           size="icon"
@@ -280,19 +360,32 @@ export default function PurchaseOrderScreen() {
         </Table>
       </CardContent>
 
-      <OrderFormDialog open={formOpen} onOpenChange={setFormOpen} order={editing} />
-      <ReceiveDialog open={receiving !== null} onOpenChange={(open) => !open && setReceiving(null)} order={receiving} />
+      <OrderFormDialog
+        open={formOpen}
+        onOpenChange={setFormOpen}
+        order={editing}
+      />
+      <ReceiveDialog
+        open={receiving !== null}
+        onOpenChange={(open) => !open && setReceiving(null)}
+        order={receiving}
+      />
       <OrderDetailDialog
         open={detailId !== null}
         onOpenChange={(open) => !open && setDetailId(null)}
         orderId={detailId}
       />
 
-      <Dialog open={reasonFor !== null} onOpenChange={(open) => !open && setReasonFor(null)}>
+      <Dialog
+        open={reasonFor !== null}
+        onOpenChange={(open) => !open && setReasonFor(null)}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {reasonFor?.kind === 'close' ? t('Đóng phần còn lại') : t('Huỷ đơn')}
+              {reasonFor?.kind === 'close'
+                ? t('Đóng phần còn lại')
+                : t('Huỷ đơn')}
               {reasonFor ? ` — ${reasonFor.order.code}` : ''}
             </DialogTitle>
             <DialogDescription>
@@ -300,13 +393,17 @@ export default function PurchaseOrderScreen() {
                 ? t(
                     'Phần đã nhận vẫn nằm trong kho và vẫn ghi công nợ; phần còn lại thôi đòi. Lý do bắt buộc để giải trình chỗ thiếu.',
                   )
-                : t('Huỷ chỉ được khi đơn chưa nhận được gì. Đơn đã có hàng về thì dùng "đóng phần còn lại".')}
+                : t(
+                    'Huỷ chỉ được khi đơn chưa nhận được gì. Đơn đã có hàng về thì dùng "đóng phần còn lại".',
+                  )}
             </DialogDescription>
           </DialogHeader>
 
           <div className="grid gap-1">
             <Label htmlFor="po-reason">
-              {reasonFor?.kind === 'close' ? t('Lý do đóng phần còn lại (bắt buộc)') : t('Lý do huỷ (không bắt buộc)')}
+              {reasonFor?.kind === 'close'
+                ? t('Lý do đóng phần còn lại (bắt buộc)')
+                : t('Lý do huỷ (không bắt buộc)')}
             </Label>
             <Textarea
               id="po-reason"
@@ -319,7 +416,11 @@ export default function PurchaseOrderScreen() {
           </div>
 
           <DialogFooter>
-            <Button variant="outline" onClick={() => setReasonFor(null)} disabled={working}>
+            <Button
+              variant="outline"
+              onClick={() => setReasonFor(null)}
+              disabled={working}
+            >
               {t('Quay lại')}
             </Button>
             <Button
@@ -328,7 +429,11 @@ export default function PurchaseOrderScreen() {
               disabled={working}
               data-testid="po-reason-submit"
             >
-              {working ? t('Đang xử lý…') : reasonFor?.kind === 'close' ? t('Đóng đơn') : t('Huỷ đơn')}
+              {working
+                ? t('Đang xử lý…')
+                : reasonFor?.kind === 'close'
+                  ? t('Đóng đơn')
+                  : t('Huỷ đơn')}
             </Button>
           </DialogFooter>
         </DialogContent>

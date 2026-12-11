@@ -31,7 +31,11 @@ const orderApiRequest = {
       `guest/new-order${voucherCode ? `?voucherCode=${encodeURIComponent(voucherCode)}` : ''}`,
       body,
     ),
-  createOrderForGuest: (guestId: number, body: GuestCreateNewOrderType, voucherCode?: string) =>
+  createOrderForGuest: (
+    guestId: number,
+    body: GuestCreateNewOrderType,
+    voucherCode?: string,
+  ) =>
     http.post<OrderResType>(
       `orders/create-order-for-guest/${guestId}${voucherCode ? `?voucherCode=${encodeURIComponent(voucherCode)}` : ''}`,
       body,
@@ -105,11 +109,17 @@ const orderApiRequest = {
    * Thu tiền các đơn đang mở của khách — POST (trước đây GET, endpoint ghi tiền mà khai báo GET
    * thì bị prefetch/retry gọi hộ, và không có body để ghi phương thức thu).
    */
-  payOrdersByGuest: (guestId: number, body: { method?: 'CASH'; note?: string } = {}) =>
-    http.post<{ payload: OrderDetailType[] }>(`${prefix}/pay-guest/${guestId}`, {
-      method: body.method ?? 'CASH',
-      note: body.note,
-    }),
+  payOrdersByGuest: (
+    guestId: number,
+    body: { method?: 'CASH'; note?: string } = {},
+  ) =>
+    http.post<{ payload: OrderDetailType[] }>(
+      `${prefix}/pay-guest/${guestId}`,
+      {
+        method: body.method ?? 'CASH',
+        note: body.note,
+      },
+    ),
 };
 
 export default orderApiRequest;

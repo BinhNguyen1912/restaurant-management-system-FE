@@ -1,5 +1,11 @@
 import { Suspense } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import CashBookPanel from '@/app/manage/cash-book/cash-book-panel';
 import { T } from '@/components/t';
 
@@ -12,9 +18,7 @@ export default function CashBookPage() {
             <T>Sổ quỹ</T>
           </CardTitle>
           <CardDescription>
-            <T>
-              Tiền mặt và tiền gửi ngân hàng trong kỳ.
-            </T>
+            <T>Tiền mặt và tiền gửi ngân hàng trong kỳ.</T>
           </CardDescription>
         </CardHeader>
         <CardContent>

@@ -128,7 +128,7 @@ function PaymentFailedContent() {
 
           {data?.errorCode && (
             <div className="flex justify-between p-3 bg-gray-50 rounded-lg">
-              <span className="font-medium text-gray-600">{t("Mã lỗi:")}</span>
+              <span className="font-medium text-gray-600">{t('Mã lỗi:')}</span>
               <span className="font-semibold text-red-600">
                 {data.errorCode}
               </span>
@@ -136,7 +136,7 @@ function PaymentFailedContent() {
           )}
 
           <div className="flex justify-between p-3 bg-gray-50 rounded-lg">
-            <span className="font-medium text-gray-600">{t("Mã khách:")}</span>
+            <span className="font-medium text-gray-600">{t('Mã khách:')}</span>
             <span className="font-semibold">#{data?.guestId}</span>
           </div>
         </div>
@@ -171,7 +171,9 @@ export default function PaymentFailedPage() {
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center">
-          <p className="text-muted-foreground">{t("Đang tải kết quả thanh toán...")}</p>
+          <p className="text-muted-foreground">
+            {t('Đang tải kết quả thanh toán...')}
+          </p>
         </div>
       }
     >
