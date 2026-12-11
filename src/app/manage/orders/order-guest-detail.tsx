@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 'use client';
 import { OrderStatus } from '@/app/constants/type';
+import { isOrderSettled } from '@/lib/order-settlement';
 // import { usePayGuestOrders } from '@/app/queries/useOrder';
 
 import { Badge } from '@/components/ui/badge';
@@ -56,15 +57,23 @@ export default function OrderGuestDetail({
   const safeGuest = guest!;
   const safeOrders = orders!;
 
+  /**
+   * Hai nhóm đơn của khách, phân theo **tiền đã thu** chứ không theo `order.status`.
+   *
+   * Quy tắc nằm ở `@/lib/order-settlement` để màn khách và màn quản lý không thể lệch nhau: in
+   * hai bản sao thì một bản sẽ bị sửa trước bản kia.
+   */
   const ordersFilterToPurchase = safeGuest
     ? safeOrders.filter(
         (order) =>
-          order.status !== OrderStatus.COMPLETED &&
-          order.status !== OrderStatus.CANCELLED,
+          !isOrderSettled(order) && order.status !== OrderStatus.CANCELLED,
       )
     : [];
   const purchasedOrderFilter = safeGuest
-    ? safeOrders.filter((order) => order.status === OrderStatus.COMPLETED)
+    ? safeOrders.filter(
+        (order) =>
+          isOrderSettled(order) && order.status !== OrderStatus.CANCELLED,
+      )
     : [];
 
   const usePayForGuest = usePayOrdersByGuestMutation();
@@ -97,7 +106,7 @@ export default function OrderGuestDetail({
       // Refresh orders list
       if (refetch) {
         await refetch();
-        toast.info(t("Đang làm mới dữ liệu..."), {
+        toast.info(t('Đang làm mới dữ liệu...'), {
           autoClose: 1000,
         });
       }
@@ -155,25 +164,25 @@ export default function OrderGuestDetail({
       {safeGuest && (
         <Fragment>
           <div className="space-x-1">
-            <span className="font-semibold">{t("Tên:")}</span>
+            <span className="font-semibold">{t('Tên:')}</span>
             <span>{safeGuest.name}</span>
             <span className="font-semibold">(#{safeGuest.id})</span>
             <span>|</span>
-            <span className="font-semibold">{t("Tên bàn:")}</span>
+            <span className="font-semibold">{t('Tên bàn:')}</span>
             <span>{safeGuest.tableNode?.name}</span>
           </div>
         </Fragment>
       )}
 
       <div className="space-y-1">
-        <div className="font-semibold">{t("Đơn hàng:")}</div>
+        <div className="font-semibold">{t('Đơn hàng:')}</div>
         {safeOrders.map((order, index) => {
           // Kiểm tra nếu order không có items hoặc items rỗng
           if (!order.items || order.items.length === 0) {
             return (
               <div key={order.id} className="flex gap-2 items-center text-xs">
                 <span className="w-[10px]">{index + 1}</span>
-                <span>{t("Không có sản phẩm")}</span>
+                <span>{t('Không có sản phẩm')}</span>
               </div>
             );
           }
@@ -254,7 +263,7 @@ export default function OrderGuestDetail({
       </div>
 
       <div className="rounded-md border p-2">
-        <div className="mb-1 text-xs font-semibold">{t("Chưa thanh toán")}</div>
+        <div className="mb-1 text-xs font-semibold">{t('Chưa thanh toán')}</div>
         <OrderMoneyBreakdown
           subtotal={unpaidTotals.subtotal}
           discountTotal={unpaidTotals.discountTotal}
@@ -268,7 +277,7 @@ export default function OrderGuestDetail({
         />
       </div>
       <div className="space-x-1">
-        <span className="font-semibold">{t("Đã thanh toán:")}</span>
+        <span className="font-semibold">{t('Đã thanh toán:')}</span>
         <Badge variant={'outline'}>
           <span>
             {formatCurrency(
@@ -294,12 +303,16 @@ export default function OrderGuestDetail({
           className="w-full"
           size={'sm'}
           variant={'secondary'}
-          disabled={ordersFilterToPurchase.length === 0 || usePayForGuest.isPending || splitIsOpen}
+          disabled={
+            ordersFilterToPurchase.length === 0 ||
+            usePayForGuest.isPending ||
+            splitIsOpen
+          }
           onClick={() => setConfirmOpen(true)}
         >
           {usePayForGuest.isPending
-            ? t("Đang thu tiền...")
-            : `${t("Thanh toán tất cả")} (${ordersFilterToPurchase.length} ${t("đơn")})`}
+            ? t('Đang thu tiền...')
+            : `${t('Thanh toán tất cả')} (${ordersFilterToPurchase.length} ${t('đơn')})`}
         </Button>
       </div>
 
@@ -313,20 +326,25 @@ export default function OrderGuestDetail({
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{t("Xác nhận thu tiền mặt")}</AlertDialogTitle>
+            <AlertDialogTitle>{t('Xác nhận thu tiền mặt')}</AlertDialogTitle>
             <AlertDialogDescription>
-              {t("Thu tiền")} <b>{ordersFilterToPurchase.length}</b> {t("đơn của khách")}{' '}
-              <b>{safeGuest?.name}</b>, {t("tổng")} <b>{formatCurrency(unpaidTotals.grandTotal)}</b>.{' '}
-              {t("Thao tác này ghi sổ cái và không hoàn tác được (sai phải huỷ đơn để hoàn tiền).")}
+              {t('Thu tiền')} <b>{ordersFilterToPurchase.length}</b>{' '}
+              {t('đơn của khách')} <b>{safeGuest?.name}</b>, {t('tổng')}{' '}
+              <b>{formatCurrency(unpaidTotals.grandTotal)}</b>.{' '}
+              {t(
+                'Thao tác này ghi sổ cái và không hoàn tác được (sai phải huỷ đơn để hoàn tiền).',
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={usePayForGuest.isPending}>
-              {t("Huỷ")}
+              {t('Huỷ')}
             </AlertDialogCancel>
             <Button onClick={pay} disabled={usePayForGuest.isPending}>
               <HandCoins className="mr-1 h-4 w-4" />
-              {usePayForGuest.isPending ? t("Đang thu...") : t("Xác nhận thu tiền")}
+              {usePayForGuest.isPending
+                ? t('Đang thu...')
+                : t('Xác nhận thu tiền')}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>

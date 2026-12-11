@@ -161,9 +161,9 @@ export function EditorialClosing() {
           <br />
           <em>bên bàn ăn.</em>
         </h2>
-        <a className="cta" href="#menu">
-          Khám phá thực đơn
-        </a>
+        <Link className="cta" href="/dat-lich">
+          Đặt lịch
+        </Link>{' '}
       </section>
     </>
   );

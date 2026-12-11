@@ -25,7 +25,6 @@ import { DishStatus } from '@/app/constants/type';
 import Quantity from '@/app/guest/menu/quatity';
 import { Plus, Bell } from 'lucide-react';
 import CategoryTabs from '@/components/CategoryTabs';
-import PromotionBanner from '@/components/PromotionBanner';
 import { ProductStatus } from '@/app/constants/product.constant';
 import ProductDetailDialog from './product-detail-dialog';
 import MobileCartModal from '@/components/MobileCartModal';

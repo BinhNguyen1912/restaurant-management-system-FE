@@ -571,3 +571,71 @@ for (const path of ['/about', '/privacy-policy', '/term-of-service']) {
     },
   );
 }
+
+test(
+  'the pill header hides on downward scroll and returns on upward scroll',
+  { timeout: 90000 },
+  async () => {
+    // Regression: the header used to hide on the story boundary and never come back, because the
+    // exit blend was computed from the story's position instead of the scroll direction — once the
+    // story scrolled fully past, the header stayed translated out for the rest of the page.
+    const { page, context, errors } = await open({ width: 1440, height: 900 });
+    try {
+      const read = () =>
+        page.evaluate(() => {
+          const header = document.querySelector('.editorial-header');
+          const style = getComputedStyle(header);
+          return {
+            y: Math.round(window.scrollY),
+            opacity: Number(style.opacity),
+            inert: header.inert,
+          };
+        });
+
+      assert.equal(
+        (await read()).opacity,
+        1,
+        'header hidden at the top of the page',
+      );
+
+      for (let step = 0; step < 12; step += 1) {
+        await page.mouse.wheel(0, 300);
+        await page.waitForTimeout(50);
+      }
+      await page.waitForTimeout(350);
+      const scrolledDown = await read();
+      assert.ok(
+        scrolledDown.y > 1000,
+        'did not scroll far enough to test hiding',
+      );
+      assert.equal(
+        scrolledDown.opacity,
+        0,
+        'header still visible after scrolling down',
+      );
+      assert.equal(
+        scrolledDown.inert,
+        true,
+        'hidden header still reachable by keyboard',
+      );
+
+      for (let step = 0; step < 6; step += 1) {
+        await page.mouse.wheel(0, -300);
+        await page.waitForTimeout(50);
+      }
+      await page.waitForTimeout(350);
+      const scrolledUp = await read();
+      assert.ok(scrolledUp.y < scrolledDown.y, 'did not scroll back up');
+      assert.equal(
+        scrolledUp.opacity,
+        1,
+        'header did not return after scrolling up',
+      );
+      assert.equal(scrolledUp.inert, false, 'returned header is still inert');
+
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  },
+);

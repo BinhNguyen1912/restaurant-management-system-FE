@@ -3,6 +3,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 import { OrderStatus } from '@/app/constants/type';
+import { isOrderSettled } from '@/lib/order-settlement';
 import { useGetGuestOrderList } from '@/app/queries/useGuest';
 import {
   GuestOrderType,
@@ -90,33 +91,31 @@ export default function OrderList() {
             { price: 0, quantity: 0 },
           );
 
+        /**
+         * Đã trả hay chưa do `isOrderSettled` quyết định — cùng một quy tắc với màn quản lý.
+         * `COMPLETED` KHÔNG phải đã trả: đó là "bếp đã lên món xong", đơn vẫn chờ thu.
+         */
+        if (isOrderSettled(order)) {
+          return {
+            ...result,
+            paid: {
+              price: result.paid.price + orderTotal.price,
+              quantity: result.paid.quantity + orderTotal.quantity,
+            },
+          };
+        }
         if (
           order.status === OrderStatus.PENDING ||
           order.status === OrderStatus.CONFIRMED ||
           order.status === OrderStatus.PREPARING ||
-          order.status === OrderStatus.READY
+          order.status === OrderStatus.READY ||
+          order.status === OrderStatus.COMPLETED
         ) {
           return {
             ...result,
             waitingForPay: {
               price: result.waitingForPay.price + orderTotal.price,
               quantity: result.waitingForPay.quantity + orderTotal.quantity,
-            },
-          };
-        }
-        /**
-         * `PAID` phải tính là đã trả.
-         *
-         * Thu tiền mặt ghi `Order.status = PAID` (chỉ `COMPLETED` xuất hiện khi đơn được đóng
-         * nghiệp vụ sau đó), nên trước đây khách vừa trả tiền vẫn thấy số tiền nằm ở "chờ trả" và
-         * hoang mang bấm trả lần nữa.
-         */
-        if (order.status === OrderStatus.PAID || order.status === OrderStatus.COMPLETED) {
-          return {
-            ...result,
-            paid: {
-              price: result.paid.price + orderTotal.price,
-              quantity: result.paid.quantity + orderTotal.quantity,
             },
           };
         }
@@ -182,7 +181,7 @@ export default function OrderList() {
 
   const handleCallStaff = async () => {
     if (!mounted || !guestInfo?.tableNodeId || !guestInfo?.tableName) {
-      toast.error(t("Không thể xác định thông tin bàn"));
+      toast.error(t('Không thể xác định thông tin bàn'));
       return;
     }
 
@@ -195,7 +194,7 @@ export default function OrderList() {
 
     try {
       await callStaffMutation.mutateAsync(callStaffData);
-      toast.success(t("Quý khách đợi xíu, nhân viên sẽ đến ngay!"), {
+      toast.success(t('Quý khách đợi xíu, nhân viên sẽ đến ngay!'), {
         autoClose: 2000,
         hideProgressBar: true,
       });
@@ -208,7 +207,7 @@ export default function OrderList() {
     console.log('guestInfo', guestInfo);
 
     if (!guestInfo?.id) {
-      toast.error(t("Không thể xác định thông tin khách hàng"));
+      toast.error(t('Không thể xác định thông tin khách hàng'));
       return;
     }
 
@@ -222,7 +221,7 @@ export default function OrderList() {
         }
       } else if (method === 'cash') {
         // Cash payment disabled for guest
-        toast.info(t("Hãy nhấn chuông để gọi nhân viên thanh toán"), {
+        toast.info(t('Hãy nhấn chuông để gọi nhân viên thanh toán'), {
           autoClose: 3000,
         });
       }
@@ -234,7 +233,9 @@ export default function OrderList() {
   return (
     <>
       <div className="flex items-center justify-between mb-4 md:mb-6">
-        <h1 className="text-lg md:text-xl lg:text-2xl font-bold">{t("Đơn hàng")}</h1>
+        <h1 className="text-lg md:text-xl lg:text-2xl font-bold">
+          {t('Đơn hàng')}
+        </h1>
 
         <div className="hidden md:block">
           <TooltipProvider>
@@ -251,7 +252,7 @@ export default function OrderList() {
                 </Button>
               </TooltipTrigger>
               <TooltipContent>
-                <p>{t("Gọi nhân viên")}</p>
+                <p>{t('Gọi nhân viên')}</p>
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
@@ -272,7 +273,7 @@ export default function OrderList() {
                 </Button>
               </TooltipTrigger>
               <TooltipContent>
-                <p>{t("Gọi nhân viên")}</p>
+                <p>{t('Gọi nhân viên')}</p>
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
@@ -295,7 +296,7 @@ export default function OrderList() {
               </Button>
             </TooltipTrigger>
             <TooltipContent>
-              <p>{t("Gọi nhân viên")}</p>
+              <p>{t('Gọi nhân viên')}</p>
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
@@ -323,7 +324,14 @@ export default function OrderList() {
             </div>
 
             {order.items.map((item, itemIndex) => (
-              <div key={item.id} className={item.voidedAt ? 'mb-2 flex gap-4 opacity-60' : 'mb-2 flex gap-4'}>
+              <div
+                key={item.id}
+                className={
+                  item.voidedAt
+                    ? 'mb-2 flex gap-4 opacity-60'
+                    : 'mb-2 flex gap-4'
+                }
+              >
                 <div className="flex items-center justify-center">
                   {itemIndex + 1}
                 </div>
@@ -384,7 +392,9 @@ export default function OrderList() {
                   </div>
                   <p className="text-xs text-gray-600">{item.skuValue}</p>
                   {item.voidedAt && (
-                    <p className="text-xs font-semibold text-red-600">Đã huỷ — không tính tiền</p>
+                    <p className="text-xs font-semibold text-red-600">
+                      Đã huỷ — không tính tiền
+                    </p>
                   )}
                   <div className="text-xs font-semibold">
                     {formatCurrency(item.skuPrice)}
@@ -405,7 +415,10 @@ export default function OrderList() {
                   order.subtotal ??
                   order.items
                     .filter((item) => !item.voidedAt)
-                    .reduce((total, item) => total + item.quantity * item.skuPrice, 0)
+                    .reduce(
+                      (total, item) => total + item.quantity * item.skuPrice,
+                      0,
+                    )
                 }
                 discountTotal={order.discountTotal}
                 serviceChargeAmount={order.serviceChargeAmount ?? 0}
@@ -416,7 +429,10 @@ export default function OrderList() {
                   order.grandTotal ??
                   order.items
                     .filter((item) => !item.voidedAt)
-                    .reduce((total, item) => total + item.quantity * item.skuPrice, 0)
+                    .reduce(
+                      (total, item) => total + item.quantity * item.skuPrice,
+                      0,
+                    )
                 }
               />
             </div>
