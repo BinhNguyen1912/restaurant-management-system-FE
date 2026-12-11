@@ -30,6 +30,9 @@ export default function PublicHeader() {
   const pathname = usePathname();
   const isGuestRoute = pathname?.includes('/guest/');
 
+  // The editorial homepage owns its chrome; every other route keeps this header.
+  if (pathname === '/') return null;
+
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b border-border bg-background px-4 md:px-6">
       <Link
@@ -54,7 +57,11 @@ export default function PublicHeader() {
         </SheetTrigger>
         <SheetContent side="left">
           <nav className="grid gap-6 text-lg font-medium">
-            <Link href="/" aria-label="Qrder, về trang chủ" className="flex items-center gap-2 text-lg font-semibold">
+            <Link
+              href="/"
+              aria-label="Qrder, về trang chủ"
+              className="flex items-center gap-2 text-lg font-semibold"
+            >
               <span className="qrder-mark" aria-hidden="true">
                 Q
               </span>

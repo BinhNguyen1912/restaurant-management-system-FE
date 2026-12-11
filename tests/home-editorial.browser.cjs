@@ -1,0 +1,452 @@
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const { chromium } = require(
+  process.env.PLAYWRIGHT_MODULE ||
+    'D:/res-mana-system/.ux-probe/node_modules/playwright-core',
+);
+const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:3102';
+let browser;
+before(async () => {
+  browser = await chromium.launch({
+    executablePath:
+      process.env.CHROME_PATH ||
+      'C:/Program Files/Google/Chrome/Application/chrome.exe',
+    headless: true,
+  });
+});
+after(async () => {
+  await browser?.close();
+});
+
+for (const viewport of [
+  { width: 360, height: 740 },
+  { width: 390, height: 844 },
+  { width: 768, height: 1024 },
+  { width: 1440, height: 900 },
+  { width: 1920, height: 1080 },
+]) {
+  test(
+    `editorial layout and images fit ${viewport.width}x${viewport.height}`,
+    { timeout: 90000 },
+    async () => {
+      const { page, context, errors } = await open(viewport);
+      try {
+        assert.equal(await page.locator('header:visible').count(), 1);
+        assert.equal(await page.locator('footer:visible').count(), 1);
+        for (const selector of [
+          '#home',
+          '#story',
+          '#menu',
+          '#philosophy',
+          '#regions',
+          '#gallery',
+          '#workflow',
+          '.closing',
+        ]) {
+          await page.locator(selector).scrollIntoViewIfNeeded();
+          assert.ok(
+            await page.evaluate(
+              () => document.documentElement.scrollWidth <= innerWidth + 1,
+            ),
+            `horizontal overflow at ${selector}`,
+          );
+        }
+        await page.locator('img').evaluateAll(async (images) => {
+          await Promise.all(
+            images.map(async (img) => {
+              img.loading = 'eager';
+              try {
+                await img.decode();
+              } catch {}
+            }),
+          );
+        });
+        const badImages = await page
+          .locator('img')
+          .evaluateAll((images) =>
+            images
+              .filter((img) => !img.complete || img.naturalWidth === 0)
+              .map((img) => img.getAttribute('src')),
+          );
+        assert.deepEqual(badImages, []);
+        const heroPixels = await page
+          .locator('#home img')
+          .evaluate(async (img) => {
+            const decoded = new Image();
+            decoded.src = img.currentSrc;
+            await decoded.decode();
+            return decoded.naturalWidth;
+          });
+        assert.ok(
+          heroPixels >=
+            Math.min(
+              1672,
+              Math.max(viewport.width, (viewport.height * 1672) / 941),
+            ) *
+              0.9,
+          `hero image is undersized: ${heroPixels}px`,
+        );
+        assert.deepEqual(errors, []);
+        await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+        await page.screenshot({
+          path: `.t/home-current-${viewport.width}.png`,
+        });
+      } finally {
+        await context.close();
+      }
+    },
+  );
+}
+
+async function open(
+  viewport = { width: 1440, height: 900 },
+  reducedMotion = 'no-preference',
+  waitIntro = true,
+) {
+  const context = await browser.newContext({
+    viewport,
+    reducedMotion,
+    locale: 'vi-VN',
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.route('**/*', (route) => {
+    const url = new URL(route.request().url());
+    return url.origin === new URL(base).origin ||
+      ['data:', 'blob:'].includes(url.protocol)
+      ? route.continue()
+      : route.abort();
+  });
+  await page.goto(base, { waitUntil: 'networkidle' });
+  // Motion always plays (see home.css), and the intro keeps the page inert while
+  // it runs; wait it out unless the caller is testing the intro itself.
+  if (waitIntro)
+    await page.waitForSelector('.editorial-intro', {
+      state: 'detached',
+      timeout: 8000,
+    });
+  return { page, context, errors };
+}
+
+test(
+  'homepage presents the source editorial story and retains the workflow',
+  { timeout: 90000 },
+  async () => {
+    const { page, context, errors } = await open();
+    try {
+      assert.match(
+        await page.locator('h1').innerText(),
+        /Hương vị\s+của ký ức\./i,
+      );
+      const body = await page.locator('body').innerText();
+      for (const phrase of [
+        'Từ căn bếp',
+        'Những vị',
+        'Giữ vị.',
+        'hương vị Việt',
+        'Phở bò.',
+        'Từng góc nhỏ',
+        'Không chỉ là',
+        'Chậm lại.',
+        'Hẹn gặp bạn',
+        'vận hành ra sao',
+      ]) {
+        assert.ok(
+          body.toLowerCase().includes(phrase.toLowerCase()),
+          `Missing editorial content: ${phrase}`,
+        );
+      }
+      assert.equal(await page.locator('h1').count(), 1);
+      assert.equal(
+        await page.getByRole('tablist', { name: 'Các bước vận hành' }).count(),
+        1,
+      );
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  },
+);
+
+test(
+  'preserved workflow supports keyboard tabs and illustration hotspots',
+  { timeout: 60000 },
+  async () => {
+    const { page, context, errors } = await open();
+    try {
+      const tabs = page
+        .getByRole('tablist', { name: 'Các bước vận hành' })
+        .getByRole('tab');
+      await tabs.first().focus();
+      await page.keyboard.press('End');
+      assert.equal(await tabs.last().getAttribute('aria-selected'), 'true');
+      await page.keyboard.press('ArrowRight');
+      assert.equal(await tabs.first().getAttribute('aria-selected'), 'true');
+      await page.locator('#workflow .zone').nth(1).click();
+      assert.equal(await tabs.nth(1).getAttribute('aria-selected'), 'true');
+      // The panel swap is animated, so the accessible panel count settles a beat later.
+      await page
+        .getByRole('tabpanel')
+        .first()
+        .waitFor({ state: 'visible', timeout: 5000 });
+      assert.equal(await page.getByRole('tabpanel').count(), 1);
+      assert.ok(
+        await page
+          .locator('#workflow img')
+          .evaluate((img) => img.complete && img.naturalWidth > 0),
+      );
+      await page
+        .locator('#workflow')
+        .screenshot({ path: '.t/home-workflow-current.png' });
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  },
+);
+
+for (const viewport of [
+  { width: 1440, height: 900 },
+  { width: 390, height: 844 },
+]) {
+  test(
+    `intro, reversible story and header motion work at ${viewport.width}`,
+    { timeout: 60000 },
+    async () => {
+      const { page, context, errors } = await open(
+        viewport,
+        'no-preference',
+        false,
+      );
+      try {
+        assert.equal(
+          await page
+            .locator('.editorial-content')
+            .first()
+            .evaluate((el) => el.inert),
+          true,
+        );
+        await page.keyboard.press('Tab');
+        assert.equal(
+          await page.evaluate(() => document.activeElement?.className),
+          'intro-skip',
+        );
+        await page.keyboard.press('Tab');
+        await page.waitForSelector('.editorial-intro', {
+          state: 'detached',
+          timeout: 6000,
+        });
+        assert.equal(
+          await page
+            .locator('.editorial-content')
+            .first()
+            .evaluate((el) => el.inert),
+          false,
+        );
+        const initialHero = await page
+          .locator('.hero-photo')
+          .evaluate((el) => getComputedStyle(el).transform);
+        const story = await page.locator('#story').evaluate((el) => ({
+          top: el.getBoundingClientRect().top + scrollY,
+          distance: el.offsetHeight - innerHeight,
+        }));
+        const sample = async (progress) => {
+          await page.evaluate(
+            (y) => scrollTo({ top: y, behavior: 'instant' }),
+            story.top + story.distance * progress,
+          );
+          await page.waitForTimeout(150);
+          return page.locator('.story-picture').evaluate((el) => ({
+            width: el.getBoundingClientRect().width,
+            height: el.getBoundingClientRect().height,
+            lines: [...el.querySelectorAll('.story-lines p')].map((p) =>
+              Number(getComputedStyle(p).opacity),
+            ),
+          }));
+        };
+        const start = await sample(0);
+        const end = await sample(0.95);
+        assert.ok(end.width > start.width + viewport.width * 0.1);
+        assert.ok(end.height > start.height + viewport.height * 0.2);
+        assert.ok(
+          end.lines.every((opacity) => opacity > 0.99),
+          'all three story lines should resolve',
+        );
+        assert.ok(
+          start.lines[2] < 0.05,
+          'last line must not appear before its beat',
+        );
+        assert.equal(
+          await page.locator('.editorial-header').evaluate((el) => el.inert),
+          true,
+        );
+        assert.notEqual(
+          await page
+            .locator('.hero-photo')
+            .evaluate((el) => getComputedStyle(el).transform),
+          initialHero,
+        );
+        // Sticky pin is the whole point of the three-beat story: without it the frame
+        // scrolls away and leaves a blank paper gap (body overflow-x:hidden used to
+        // turn body into a scroll container and silently kill sticky).
+        await page.evaluate(
+          (y) => scrollTo({ top: y, behavior: 'instant' }),
+          story.top + story.distance * 0.5,
+        );
+        await page.waitForTimeout(150);
+        assert.ok(
+          Math.abs(
+            await page
+              .locator('.story-frame')
+              .evaluate((el) => el.getBoundingClientRect().top),
+          ) < 2,
+          'story frame must stay pinned while its section scrolls',
+        );
+        const reversed = await sample(0);
+        assert.ok(
+          Math.abs(reversed.width - start.width) < 2,
+          'reverse scroll must restore picture frame',
+        );
+        await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+        await page.waitForTimeout(150);
+        assert.equal(
+          await page.locator('.editorial-header').evaluate((el) => el.inert),
+          false,
+        );
+        await page.locator('#philosophy').scrollIntoViewIfNeeded();
+        await page.waitForFunction(
+          () =>
+            Number(
+              getComputedStyle(document.querySelector('#philosophy .reveal'))
+                .opacity,
+            ) > 0.99,
+        );
+        assert.deepEqual(errors, []);
+      } finally {
+        await context.close();
+      }
+    },
+  );
+}
+
+test(
+  'food rail and gallery respond to buttons, keyboard and dragging',
+  { timeout: 60000 },
+  async () => {
+    const { page, context, errors } = await open({ width: 390, height: 844 });
+    try {
+      const food = page.getByRole('region', {
+        name: 'Danh sách món — dùng phím mũi tên để cuộn',
+      });
+      await food.scrollIntoViewIfNeeded();
+      await page.getByRole('button', { name: 'Món tiếp', exact: true }).click();
+      await page.waitForFunction(
+        () => document.querySelector('#menu .rail').scrollLeft > 50,
+      );
+      await food.focus();
+      await page.keyboard.press('Home');
+      await page.waitForFunction(
+        () => document.querySelector('#menu .rail').scrollLeft < 2,
+      );
+      const gallery = page.getByRole('region', {
+        name: 'Khoảnh khắc Qrder — ảnh minh họa',
+      });
+      await gallery.scrollIntoViewIfNeeded();
+      await page.getByRole('button', { name: 'Ảnh tiếp theo' }).click();
+      await page.waitForFunction(
+        () =>
+          document.querySelector('.gallery-caption').textContent ===
+          'Bàn tay người đầu bếp',
+      );
+      await gallery.focus();
+      await page.keyboard.press('End');
+      await page.waitForFunction(
+        () =>
+          document.querySelector('.gallery-caption').textContent ===
+          'Bánh xèo vàng giòn',
+      );
+      assert.equal(
+        await page.getByRole('button', { name: 'Ảnh tiếp theo' }).isDisabled(),
+        true,
+      );
+      await page
+        .getByRole('button', { name: 'Xem Không gian bàn ăn', exact: true })
+        .click();
+      await page.waitForFunction(
+        () =>
+          document.querySelector('.gallery-caption').textContent ===
+          'Không gian bàn ăn',
+      );
+      const rail = page.locator('.gallery-main');
+      const box = await rail.boundingBox();
+      await page.mouse.move(box.x + box.width - 15, box.y + 45);
+      await page.mouse.down();
+      await page.mouse.move(box.x + 10, box.y + 45, { steps: 12 });
+      await page.mouse.up();
+      await page.waitForFunction(
+        () =>
+          document.querySelector('.gallery-caption').textContent ===
+          'Bàn tay người đầu bếp',
+      );
+      assert.equal(
+        await page.locator('.gallery-thumb[aria-current="true"]').count(),
+        1,
+      );
+      assert.equal(
+        await page
+          .locator('.gallery-thumbs')
+          .evaluate((el) => getComputedStyle(el).touchAction),
+        'auto',
+      );
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  },
+);
+
+test(
+  'navigation restores shared chrome even when the OS asks to reduce motion',
+  { timeout: 90000 },
+  async () => {
+    // The homepage deliberately keeps its motion under `reduce` (see home.css), so
+    // this only asserts the route handoff still restores the shared header/footer.
+    const { page, context, errors } = await open(
+      { width: 1440, height: 900 },
+      'reduce',
+    );
+    try {
+      // Motion plays even under `reduce`, so the intro must finish before the page
+      // behind it becomes reachable.
+      await page.waitForSelector('.editorial-intro', {
+        state: 'detached',
+        timeout: 8000,
+      });
+      await page
+        .getByRole('navigation', { name: 'Điều hướng chính' })
+        .getByRole('link', { name: 'Giới thiệu', exact: true })
+        .click();
+      await page.waitForURL('**/about');
+      assert.equal(await page.locator('header:visible').count(), 1);
+      assert.equal(await page.locator('footer:visible').count(), 1);
+      assert.equal(await page.locator('.qrder-editorial').count(), 0);
+      assert.equal(
+        await page.locator('header').evaluate((el) => el.inert),
+        false,
+      );
+      assert.notEqual(
+        await page
+          .locator('body')
+          .evaluate((el) => getComputedStyle(el).overflow),
+        'hidden',
+      );
+      await page.goBack({ waitUntil: 'networkidle' });
+      await page.waitForSelector('#hero-title');
+      assert.equal(await page.locator('header:visible').count(), 1);
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  },
+);

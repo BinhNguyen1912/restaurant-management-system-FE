@@ -1,8 +1,15 @@
+'use client';
+
+import { usePathname } from 'next/navigation';
 import { Beef } from 'lucide-react';
 import Link from 'next/link';
 import { T } from '@/components/t';
 
 export default function Footer() {
+  const pathname = usePathname();
+  // The editorial homepage supplies its own footer, not the shared public one.
+  if (pathname === '/') return null;
+
   return (
     <footer className="w-full p-4 md:p-8 text-muted-foreground border-t">
       <div className=" flex flex-col items-center justify-between gap-4 md:flex-row md:gap-0">
