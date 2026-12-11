@@ -130,6 +130,40 @@ async function open(
 }
 
 test(
+  'primary navigation is readable in full at every width',
+  { timeout: 120000 },
+  async () => {
+    // Regression: an `overflow-x: auto` + `nowrap` nav clipped labels mid-word
+    // between 360px and 1024px, and the hidden scrollbar left no way to read them.
+    for (const width of [360, 390, 430, 768, 900, 1024, 1440]) {
+      const { page, context, errors } = await open({ width, height: 900 });
+      try {
+        const nav = page.locator('.editorial-header nav');
+        const box = await nav.evaluate((el) => ({
+          clipped: el.scrollWidth > el.clientWidth + 1,
+          links: el.querySelectorAll('a').length,
+        }));
+        assert.equal(box.clipped, false, `nav clipped at ${width}px`);
+        assert.equal(box.links, 5, `nav lost a link at ${width}px`);
+        // Every label must sit inside the viewport, not past its right edge.
+        const offscreen = await nav.evaluate((el) =>
+          [...el.querySelectorAll('a')]
+            .filter((a) => {
+              const r = a.getBoundingClientRect();
+              return r.right > innerWidth + 1 || r.left < -1;
+            })
+            .map((a) => a.textContent),
+        );
+        assert.deepEqual(offscreen, [], `nav link offscreen at ${width}px`);
+        assert.deepEqual(errors, []);
+      } finally {
+        await context.close();
+      }
+    }
+  },
+);
+
+test(
   'homepage presents the source editorial story and retains the workflow',
   { timeout: 90000 },
   async () => {
