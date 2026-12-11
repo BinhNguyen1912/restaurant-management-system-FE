@@ -8,6 +8,7 @@
 export const EDITORIAL_ROUTES = [
   '/',
   '/about',
+  '/booking',
   '/privacy-policy',
   '/term-of-service',
 ] as const;

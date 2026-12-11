@@ -144,7 +144,7 @@ test(
           links: el.querySelectorAll('a').length,
         }));
         assert.equal(box.clipped, false, `nav clipped at ${width}px`);
-        assert.equal(box.links, 5, `nav lost a link at ${width}px`);
+        assert.equal(box.links, 6, `nav lost a link at ${width}px`);
         // Every label must sit inside the viewport, not past its right edge.
         const offscreen = await nav.evaluate((el) =>
           [...el.querySelectorAll('a')]
@@ -639,3 +639,95 @@ test(
     }
   },
 );
+
+const BOOKING_PATHS = ['/booking'];
+
+for (const path of BOOKING_PATHS) {
+  test(
+    `${path} renders the public booking form without auth`,
+    { timeout: 90000 },
+    async () => {
+      for (const viewport of [
+        { width: 390, height: 844 },
+        { width: 1440, height: 900 },
+      ]) {
+        const context = await browser.newContext({ viewport, locale: 'vi-VN' });
+        const page = await context.newPage();
+        const errors = [];
+        page.on('pageerror', (error) => errors.push(error.message));
+        try {
+          /*
+           * `/booking` cannot run the homepage suite's "same-origin only" route mock: branches and
+           * availability come from the Nest API on another origin (`NEXT_PUBLIC_API_ENDPOINT`), so
+           * aborting cross-origin requests leaves the form empty and the test would be asserting on
+           * a page that never loaded its data. Allow the configured API origin, keep blocking the
+           * rest (third-party scripts, analytics).
+           */
+          const apiOrigin = new URL(
+            process.env.TEST_API_URL || 'http://localhost:4000',
+          ).origin;
+          await page.route('**/*', (route) => {
+            const url = new URL(route.request().url());
+            return url.origin === new URL(base).origin ||
+              url.origin === apiOrigin ||
+              ['data:', 'blob:'].includes(url.protocol)
+              ? route.continue()
+              : route.abort();
+          });
+          const response = await page.goto(`${base}${path}`, {
+            waitUntil: 'networkidle',
+          });
+          // A guest must never be bounced to the login page from the booking flow.
+          assert.equal(response.status(), 200);
+          assert.equal(
+            page.url().includes('/auth/login'),
+            false,
+            'redirected to login',
+          );
+          assert.equal(await page.locator('header').count(), 1, 'header count');
+          assert.equal(await page.locator('footer').count(), 1, 'footer count');
+          assert.equal(
+            await page.evaluate(
+              () => document.documentElement.scrollWidth <= innerWidth + 1,
+            ),
+            true,
+            'horizontal overflow',
+          );
+          // Branches come from the public API, so the select must be populated.
+          const branches = await page.locator('#branch option').count();
+          assert.ok(branches > 0, 'no branch options rendered');
+          // Slots come from the availability endpoint and must be clickable. The query only
+          // starts once a branch and a date are known, so wait for it instead of asserting
+          // on the first paint.
+          await page
+            .locator('.booking-slot')
+            .first()
+            .waitFor({ state: 'visible', timeout: 20000 });
+          const slots = await page.locator('.booking-slot').count();
+          assert.ok(slots > 0, 'no time slots rendered');
+          // Submitting is blocked until a slot and the contact fields are filled.
+          assert.equal(
+            await page
+              .locator('.booking-form button[type=submit]')
+              .isDisabled(),
+            true,
+            'submit enabled before the form is complete',
+          );
+          await page.locator('.booking-slot').first().click();
+          await page.fill('#name', 'Khách Kiểm Thử');
+          await page.fill('#phone', '0901234567');
+          assert.equal(
+            await page
+              .locator('.booking-form button[type=submit]')
+              .isDisabled(),
+            false,
+            'submit still disabled after filling the form',
+          );
+          assert.deepEqual(errors, []);
+        } finally {
+          await context.close();
+        }
+      }
+    },
+  );
+}

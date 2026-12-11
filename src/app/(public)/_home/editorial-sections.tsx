@@ -146,8 +146,8 @@ export function EditorialClosing() {
             kể. Một không gian hiện đại, vẫn giữ tinh thần Việt.
           </p>
           <p className="booking-note">
-            Để gọi món, hãy quét mã QR tại bàn. Trang này không nhận đặt bàn
-            trực tuyến.
+            Gọi món bằng cách quét mã QR tại bàn. Muốn giữ bàn trước, bạn dùng
+            trang đặt bàn.
           </p>
           <Link className="cta dark" href="/about">
             Tìm hiểu về Qrder
@@ -161,8 +161,8 @@ export function EditorialClosing() {
           <br />
           <em>bên bàn ăn.</em>
         </h2>
-        <Link className="cta" href="/dat-lich">
-          Đặt lịch
+        <Link className="cta" href="/booking">
+          Đặt bàn
         </Link>{' '}
       </section>
     </>

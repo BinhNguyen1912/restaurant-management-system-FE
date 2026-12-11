@@ -21,6 +21,7 @@ import { useEditorialMotion } from './editorial-motion';
  */
 export const editorialNavigation = [
   ['/', 'Trang chủ'],
+  ['/booking', 'Đặt bàn'],
   ['/auth/login', 'Đăng nhập'],
   ['/privacy-policy', 'Chính sách bảo mật'],
   ['/term-of-service', 'Điều khoản dịch vụ'],

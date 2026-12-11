@@ -99,8 +99,8 @@ export default function About() {
             </p>
             <p>
               <T>
-                Để gọi món, hãy quét mã QR tại bàn; trang này không nhận đặt bàn
-                trực tuyến.
+                Gọi món bằng cách quét mã QR tại bàn, hoặc đặt bàn trước qua
+                trang đặt bàn của Qrder.
               </T>
             </p>
           </article>

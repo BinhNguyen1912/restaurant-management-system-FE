@@ -1156,13 +1156,18 @@
   }
 }
 /*
- * Primary navigation keeps all five links at every viewport width.
+ * Primary navigation keeps every link reachable at every viewport width.
  *
- * Below 1100px the pill is too narrow to hold nav + brand + actions on one line, and
+ * Below `1500px` the pill is too narrow to hold nav + brand + actions on one line, and
  * the middle column used to clip the labels mid-word (`overflow-x: auto` + `nowrap`
  * leaves no way to read the rest: the scrollbar is hidden and a drag is undiscoverable).
  * The nav therefore takes its own full-width row and wraps, so every link stays
  * readable instead of being truncated.
+ *
+ * The threshold moved up from 1100px when `Đặt bàn` joined the nav: at 1280–1440 the
+ * middle column was still ~580px against 585px of labels, so the last one was clipped
+ * by a few pixels. The breakpoint follows the content, not a round number — re-measure
+ * if a link is added again.
  */
 .qrder-editorial .editorial-content header {
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -1177,7 +1182,7 @@
 .qrder-editorial .editorial-content header nav a:nth-child(n) {
   display: inline-block;
 }
-@media (max-width: 1100px) {
+@media (max-width: 1500px) {
   .qrder-editorial .editorial-content header {
     grid-template-columns: 1fr auto;
   }
@@ -1631,4 +1636,163 @@ body.qrder-home-body {
 .qrder-editorial .editorial-content .prose-nav a:hover {
   background: var(--ink);
   color: var(--paper);
+}
+
+/*
+ * Form đặt bàn công khai (/booking).
+ *
+ * Cùng hệ với `.prose` (khung đọc được, đo đúng chiều cao thanh điều hướng) nhưng có thêm các ô
+ * nhập, dãy khung giờ và bảng tóm tắt. Màu và font lấy từ biến của `.qrder-editorial` để không phải
+ * khai lại palette ở đây.
+ */
+.qrder-editorial .editorial-content .booking-page {
+  max-width: 780px;
+}
+.qrder-editorial .editorial-content .booking-form {
+  display: grid;
+  gap: clamp(18px, 2.4vh, 26px);
+}
+.qrder-editorial .editorial-content .booking-row {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 640px) {
+  .qrder-editorial .editorial-content .booking-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.qrder-editorial .editorial-content .booking-field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.qrder-editorial .editorial-content .booking-field > label,
+.qrder-editorial .editorial-content .booking-field > legend {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7c7f63;
+  padding: 0;
+}
+.qrder-editorial .editorial-content .booking-field input,
+.qrder-editorial .editorial-content .booking-field select,
+.qrder-editorial .editorial-content .booking-field textarea {
+  font: inherit;
+  width: 100%;
+  border: 1px solid #cfc8b8;
+  border-radius: 2px;
+  background: #fffdf7;
+  color: var(--ink);
+  padding: 12px 14px;
+}
+.qrder-editorial .editorial-content .booking-field textarea {
+  resize: vertical;
+  min-height: 84px;
+}
+.qrder-editorial .editorial-content .booking-field input:focus-visible,
+.qrder-editorial .editorial-content .booking-field select:focus-visible,
+.qrder-editorial .editorial-content .booking-field textarea:focus-visible,
+.qrder-editorial .editorial-content .booking-slot:focus-visible,
+.qrder-editorial .editorial-content .booking-form .cta:focus-visible {
+  outline: 2px solid var(--olive);
+  outline-offset: 2px;
+}
+/* Dãy khung giờ: đủ lớn để bấm bằng ngón tay, xuống dòng thay vì cuộn ngang. */
+.qrder-editorial .editorial-content .booking-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.qrder-editorial .editorial-content .booking-slot {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  min-width: 92px;
+  padding: 10px 12px;
+  border: 1px solid #cfc8b8;
+  background: #fffdf7;
+  border-radius: 2px;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+.qrder-editorial .editorial-content .booking-slot:hover {
+  border-color: var(--olive);
+}
+.qrder-editorial .editorial-content .booking-slot.selected {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.qrder-editorial .editorial-content .booking-slot .slot-time {
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.qrder-editorial .editorial-content .booking-slot .slot-left {
+  font-size: 11px;
+  opacity: 0.72;
+}
+.qrder-editorial .editorial-content .booking-hint {
+  font-size: 14px;
+  color: #626655;
+  margin: 0;
+}
+.qrder-editorial .editorial-content .booking-fineprint {
+  margin-top: 2px;
+}
+.qrder-editorial .editorial-content .booking-error {
+  font-size: 14px;
+  color: #9c2d1b;
+  margin: 0;
+}
+.qrder-editorial .editorial-content .booking-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  color: #4b4f3f;
+  line-height: 1.5;
+}
+.qrder-editorial .editorial-content .booking-consent input {
+  width: auto;
+  margin-top: 3px;
+  accent-color: var(--ink);
+}
+.qrder-editorial .editorial-content .booking-form .cta {
+  justify-self: start;
+  border: 1px solid var(--ink);
+}
+.qrder-editorial .editorial-content .booking-form .cta:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+/* Tóm tắt sau khi gửi: bảng hai cột nhãn/giá trị, đọc nhanh bằng mắt. */
+.qrder-editorial .editorial-content .booking-summary dl {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  gap: 10px clamp(16px, 3vw, 36px);
+  margin: 0 0 22px;
+}
+.qrder-editorial .editorial-content .booking-summary dt {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8b8e73;
+  padding-top: 3px;
+}
+.qrder-editorial .editorial-content .booking-summary dd {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.qrder-editorial .editorial-content .booking-note-inline {
+  font-size: 14px;
+  color: #626655;
+  margin: 0 0 20px;
 }
