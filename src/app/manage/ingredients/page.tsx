@@ -5,7 +5,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import DishTable from '@/app/manage/products/product-table';
 import { Suspense } from 'react';
 import IngredientTable from '@/app/manage/ingredients/ingredient-table';
 import LowStockWarningDialog from '@/components/lowStockWarningDialog';

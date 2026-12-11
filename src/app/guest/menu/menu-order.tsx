@@ -21,7 +21,6 @@ import { useCallStaffMutation } from '@/app/queries/useAccount';
 import { GuestCreateNewOrderType } from '@/app/ValidationSchemas/order.schema';
 import { useRouter } from 'next/navigation';
 import { useAppStore } from '@/components/app-provider';
-import { DishStatus } from '@/app/constants/type';
 import Quantity from '@/app/guest/menu/quatity';
 import { Plus, Bell } from 'lucide-react';
 import CategoryTabs from '@/components/CategoryTabs';
@@ -35,12 +34,6 @@ interface SkuSelection {
   skuId: number;
   quantity: number;
   productId: number;
-}
-
-interface Category {
-  id: number;
-  name: string;
-  logo: string;
 }
 
 export default function MenuOrder() {
@@ -201,7 +194,7 @@ export default function MenuOrder() {
     });
   };
 
-  const getCurrentQuantity = (productId: number, skuId: number): number => {
+  const _getCurrentQuantity = (productId: number, skuId: number): number => {
     return (
       selectedSkus.find(
         (item) => item.productId === productId && item.skuId === skuId,

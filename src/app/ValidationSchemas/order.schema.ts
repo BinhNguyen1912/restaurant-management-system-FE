@@ -1,7 +1,6 @@
 import {
   OrderStatus,
   OrderType,
-  PaymentStatus,
   TypeToOrderStatus,
 } from '@/app/constants/type';
 import { guestSchema } from '@/app/ValidationSchemas/guest.schema';

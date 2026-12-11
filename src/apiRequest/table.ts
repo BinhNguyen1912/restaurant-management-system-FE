@@ -9,7 +9,7 @@ import http from '@/lib/http';
 
 const prefix = '/tables';
 export const tableRequestApi = {
-  list: (params?: { areaId?: number }) =>
+  list: (_params?: { areaId?: number }) =>
     http.get<TableListResType>(`${prefix}`),
   getDetail: (id: number) =>
     http.get<TableDetailResType>(`${prefix}/getTableDetail/${id}`),

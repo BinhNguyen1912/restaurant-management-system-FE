@@ -3,13 +3,7 @@
 import { useMemo, useState } from 'react';
 import { endOfDay, startOfDay } from 'date-fns';
 import { vi } from 'date-fns/locale';
-import {
-  CalendarClock,
-  ChevronDown,
-  CircleDashed,
-  Search,
-  Users,
-} from 'lucide-react';
+import { CalendarClock, CircleDashed, Search, Users } from 'lucide-react';
 import { toast } from 'react-toastify';
 
 import { Badge } from '@/components/ui/badge';
@@ -32,7 +26,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Gantt, type GanttApi } from '@/components/reui/gantt/gantt';
+import { Gantt } from '@/components/reui/gantt/gantt';
 import {
   GanttDatePicker,
   GanttNav,
@@ -236,7 +230,10 @@ export default function ReservationBoard() {
   const branchId = profile?.branch?.id;
 
   const tablesQuery = useListTableNode({ limit: 200, page: 1 });
-  const tables = tablesQuery.data?.payload?.data ?? [];
+  const tables = useMemo(
+    () => tablesQuery.data?.payload?.data ?? [],
+    [tablesQuery.data?.payload?.data],
+  );
   const tableOptions = useMemo(
     () =>
       [...tables]
@@ -269,7 +266,10 @@ export default function ReservationBoard() {
   // Bộ lọc giờ sai (từ ≥ đến) thì KHÔNG gọi BE: gửi lên vẫn ra danh sách rỗng và lễ tân tưởng
   // "hôm nay không có khách". Giữ dữ liệu cũ, báo lỗi ngay tại chỗ.
   const listQuery = useListReservationStaff(query, { enabled: !rangeInvalid });
-  const rows = listQuery.data?.payload?.data ?? [];
+  const rows = useMemo(
+    () => listQuery.data?.payload?.data ?? [],
+    [listQuery.data?.payload?.data],
+  );
 
   /**
    * Lọc "chưa xếp bàn" ở FE: BE nhận `tableNodeId` của một bàn cụ thể, còn "chưa xếp bàn" là

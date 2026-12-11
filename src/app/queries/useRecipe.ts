@@ -1,11 +1,7 @@
 'use client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { recipeRequestApi } from '@/apiRequest/recipe';
-import {
-  SkuRecipeIngredientBodyType,
-  SkuRecipeIngredientDetailResType,
-  skuRecipeIngredientListResType,
-} from '@/app/ValidationSchemas/recipe.schema';
+import { SkuRecipeIngredientBodyType } from '@/app/ValidationSchemas/recipe.schema';
 import { PagitionQueryType } from '@/app/ValidationSchemas/pagination.schema';
 
 const QUERY_KEYS = {

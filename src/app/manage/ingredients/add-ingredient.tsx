@@ -1,8 +1,14 @@
 'use client';
+/*
+ * `@next/next/no-img-element` tắt ở tệp này: ảnh xem trước lấy từ `URL.createObjectURL(file)`
+ * (blob:) — `next/image` không nhận scheme `blob:`, nên `<img>` là lựa chọn đúng chứ không
+ * phải chỗ lười tối ưu. Ảnh tĩnh/CDN thì vẫn dùng `next/image` như các trang khác.
+ */
+/* eslint-disable @next/next/no-img-element */
 
 import { useState, useMemo, useRef } from 'react';
 import { useForm, Controller } from 'react-hook-form';
-import { PlusCircle, Upload, Plus, X, CalendarIcon } from 'lucide-react';
+import { PlusCircle, Upload, X } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,7 +20,6 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import {
   Form,
@@ -26,21 +31,7 @@ import {
 } from '@/components/ui/form';
 import DialogCategory from './dialog-category';
 import { Switch } from '@/components/ui/switch';
-import {
-  CreateProductBodyType,
-  VariantOption,
-  VariantsType,
-  VariantType,
-} from '@/app/ValidationSchemas/product.schema';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
-import { format } from 'date-fns';
-import { Calendar } from '@/components/ui/calendar';
 import { mediaApiRequest } from '@/apiRequest/media';
-import { useAddProductMutation } from '@/app/queries/useProducts';
 import { useAddIngredientMutation } from '@/app/queries/useIngredient';
 import { CreateIngredientBodyType } from '@/app/ValidationSchemas/ingredient.model';
 import { useGetUnits } from '@/app/queries/useUnit';
@@ -86,13 +77,13 @@ export default function AddIngredient({
   const image = form.watch('image');
   const enableLowStockWarning = form.watch('enableLowStockWarning');
 
-  const previewImages = useMemo(() => {
+  const _previewImages = useMemo(() => {
     if (files && files.length) {
       return files.map((f) => URL.createObjectURL(f)); // files là files[]
     }
     return image; // fallback: mảng string từ form
   }, [files, image]);
-  const handleFilesChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const _handleFilesChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFiles = e.target.files;
     if (selectedFiles && selectedFiles.length > 0) {
       const newFiles = Array.from(selectedFiles);

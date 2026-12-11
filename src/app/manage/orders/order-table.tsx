@@ -55,7 +55,6 @@ import {
   handleErrorApi,
 } from '@/lib/utils';
 import { useAppStore } from '@/components/app-provider';
-import { getAccessTokenFormLocalStorage, generateSocketIo } from '@/lib/utils';
 import { OrderStatus, OrderStatusValues } from '@/app/constants/type';
 import {
   OrderResType,

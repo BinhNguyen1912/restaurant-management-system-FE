@@ -46,7 +46,7 @@ export default function ProductDetailDialog({
   const { mutateAsync } = useCreateGuestOrderMutation();
   const router = useRouter();
 
-  const { data: productData, isLoading } = useGetProduct({
+  const { data: productData } = useGetProduct({
     id: productId || 0,
     enabled: isOpen && !!productId,
   });

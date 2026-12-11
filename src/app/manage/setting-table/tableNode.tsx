@@ -4,11 +4,9 @@ import { useState } from 'react';
 import { Handle, Position, useUpdateNodeInternals } from 'reactflow';
 import { Button } from '@/components/ui/button';
 import { RotateCcw, X } from 'lucide-react';
-import { TableNodeData, TableStatus } from './types/table';
+import { TableNodeData } from './types/table';
 import SafeImage from '@/components/SafeImage';
 import TableDialog from '@/app/manage/setting-table/tableDialog';
-import { TableStatusValues } from '@/app/constants/table.constant';
-import { Badge } from '@/components/ui/badge';
 import { getVietnameseTableStatus } from '@/lib/utils';
 
 interface TableNodeProps {

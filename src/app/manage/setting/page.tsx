@@ -1,6 +1,5 @@
 import ChangePasswordForm from '@/app/manage/setting/change-password-form';
 import UpdateProfileForm from '@/app/manage/setting/update-profile-form';
-import { Badge } from '@/components/ui/badge';
 import LowStockWarningDialog from '@/components/lowStockWarningDialog';
 import { T } from '@/components/t';
 

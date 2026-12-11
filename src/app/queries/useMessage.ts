@@ -97,7 +97,7 @@ export const useSendMessageToGuestMutation = () => {
   return useMutation({
     mutationFn: (data: SendUserMessageType) =>
       messageApiRequest.sendMessageToGuest(data),
-    onSuccess: (_, variables) => {
+    onSuccess: () => {
       // Invalidate conversation queries after sending message
       queryClient.invalidateQueries({ queryKey: ['conversation'] });
       queryClient.invalidateQueries({ queryKey: ['unread-messages'] });

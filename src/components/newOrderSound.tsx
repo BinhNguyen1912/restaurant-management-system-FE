@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { useAppStore } from '@/components/app-provider';
 import { toast } from 'react-toastify';
 
@@ -11,7 +11,6 @@ export default function NewOrderSound({
   hasNewOrder = false,
 }: NewOrderSoundProps) {
   const socket = useAppStore((state) => state.socket);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     if (!socket) return;

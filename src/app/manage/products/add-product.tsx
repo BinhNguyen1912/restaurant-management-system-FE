@@ -1,4 +1,10 @@
 'use client';
+/*
+ * `@next/next/no-img-element` tắt ở tệp này: ảnh xem trước lấy từ `URL.createObjectURL(file)`
+ * (blob:) — `next/image` không nhận scheme `blob:`, nên `<img>` là lựa chọn đúng chứ không
+ * phải chỗ lười tối ưu. Ảnh tĩnh/CDN thì vẫn dùng `next/image` như các trang khác.
+ */
+/* eslint-disable @next/next/no-img-element */
 
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';

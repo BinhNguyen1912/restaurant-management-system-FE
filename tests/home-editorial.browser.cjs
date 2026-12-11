@@ -696,9 +696,20 @@ for (const path of BOOKING_PATHS) {
           // Branches come from the public API, so the select must be populated.
           const branches = await page.locator('#branch option').count();
           assert.ok(branches > 0, 'no branch options rendered');
-          // Slots come from the availability endpoint and must be clickable. The query only
-          // starts once a branch and a date are known, so wait for it instead of asserting
-          // on the first paint.
+          /*
+           * Khung giờ phụ thuộc GIỜ CHẠY THẬT: quán nghỉ lúc 23:00 và khung cuối bắt đầu 21:00, nên
+           * chạy test sau 21:00 thì hôm nay không còn khung nào và trang (đúng) báo hết giờ. Chọn
+           * ngày mai để test không đỏ vì đồng hồ, không phải vì code.
+           */
+          const tomorrow = await page.evaluate(() => {
+            const d = new Date();
+            d.setDate(d.getDate() + 1);
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+          });
+          await page.fill('#date', tomorrow);
           await page
             .locator('.booking-slot')
             .first()

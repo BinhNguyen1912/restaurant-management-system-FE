@@ -43,7 +43,10 @@ export default function LedgerAccountTable() {
   const [typeFilter, setTypeFilter] =
     useState<(typeof TYPE_OPTIONS)[number]>('ALL');
 
-  const accounts = data?.payload?.data ?? [];
+  const accounts = useMemo(
+    () => data?.payload?.data ?? [],
+    [data?.payload?.data],
+  );
 
   const filtered = useMemo(() => {
     const keyword = search.trim().toLowerCase();

@@ -1,6 +1,6 @@
 'use client';
-import React, { useEffect } from 'react';
-import { Bell, X, CheckCircle, Clock, AlertCircle } from 'lucide-react';
+import { Bell, CheckCircle, Clock } from 'lucide-react';
+import React from 'react';
 import {
   Dialog,
   DialogContent,

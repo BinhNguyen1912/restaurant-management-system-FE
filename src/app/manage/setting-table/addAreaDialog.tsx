@@ -57,7 +57,7 @@ export default function AddAreaDialog({
         form.reset();
         onOpenChange(false);
       },
-      onError: (err: any) => {
+      onError: (_err: any) => {
         toast('Lỗi khi thêm khu vực');
       },
     });

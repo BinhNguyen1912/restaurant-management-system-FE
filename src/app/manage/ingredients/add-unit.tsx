@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import {
   Dialog,
   DialogClose,
@@ -9,7 +9,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Plus, Upload } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -17,8 +17,6 @@ import {
   unitBodyShema,
   unitBodyType,
 } from '@/app/ValidationSchemas/unit.model';
-import { toast } from 'react-toastify';
-import { handleErrorApi } from '@/lib/utils';
 import {
   Form,
   FormControl,
@@ -27,15 +25,6 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Avatar } from '@radix-ui/react-avatar';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { useAddUnitMutation } from '@/app/queries/useUnit';
 
 export default function DialogAddUnit({
@@ -61,7 +50,7 @@ export default function DialogAddUnit({
       await addUnitMutation.mutateAsync(values);
       setOpen(false);
       reset();
-    } catch (error) {
+    } catch (_error) {
       // handle error
     }
   };

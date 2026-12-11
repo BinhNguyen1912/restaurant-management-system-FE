@@ -14,7 +14,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { TableData, TableStatus } from './types/table';
 import { TableStatusValues } from '@/app/constants/table.constant';
-import { keyof } from 'zod';
 import { getVietnameseTableStatus } from '@/lib/utils';
 import { useI18n } from '@/i18n/locale-provider';
 import { T } from '@/components/t';

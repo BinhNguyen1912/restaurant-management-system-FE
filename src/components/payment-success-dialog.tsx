@@ -4,11 +4,9 @@ import React from 'react';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
 import { CheckCircle } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
 import { useI18n } from '@/i18n/locale-provider';
@@ -40,7 +38,7 @@ export default function PaymentSuccessDialog({
   const resolvedAmountText =
     data?.amountText ??
     (data?.amount !== undefined ? String(data.amount) : undefined);
-  const fallbackMsg =
+  const _fallbackMsg =
     data?.message ||
     `Khách ${data?.guestName || ''} tại ${data?.tableName || ''} đã thanh toán${
       data?.orderCount ? ` ${data.orderCount} đơn hàng` : ''

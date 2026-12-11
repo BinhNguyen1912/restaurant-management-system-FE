@@ -1,6 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { unitApiRequest } from '@/apiRequest/unit';
-import { unitBodyType } from '@/app/ValidationSchemas/unit.model';
 
 export const useGetUnits = () => {
   return useQuery({

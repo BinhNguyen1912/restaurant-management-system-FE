@@ -1,4 +1,4 @@
-import { TypeOfVerification, UserStatus } from '@/app/constants/auth.constant';
+import { TypeOfVerification } from '@/app/constants/auth.constant';
 import { UserSchema } from '@/app/ValidationSchemas/user.schema';
 // import { RoleSchema } from '@/shared/models/shared-role.model';
 // import { UserSchema } from '@/shared/models/shared-user.model';

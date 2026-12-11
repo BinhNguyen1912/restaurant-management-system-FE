@@ -3,7 +3,6 @@ import orderApiRequest from '@/apiRequest/order';
 import {
   OrderQueryType,
   GuestCreateNewOrderType,
-  OrdersListResType,
   UpdateOrderType,
   TransferOrderTableBodyType,
   MergeOrdersBodyType,

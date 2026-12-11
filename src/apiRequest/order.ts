@@ -11,7 +11,6 @@
 // } from '@/app/SchemaModel/order.schema';
 import {
   GuestCreateNewOrderType,
-  OrderType,
   OrderQueryType,
   OrderDetailType,
   OrdersListResType,

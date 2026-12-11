@@ -12,7 +12,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { XCircle, AlertCircle } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
-import Link from 'next/link';
 import { useI18n } from '@/i18n/locale-provider';
 import { T } from '@/components/t';
 

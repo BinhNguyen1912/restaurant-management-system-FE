@@ -25,7 +25,20 @@ module.exports = {
   ignorePatterns: ['.eslintrc.js', 'generated', '.prisma', 'src/components/reui'],
   rules: {
     'prettier/prettier': 'error',
-    '@typescript-eslint/no-unused-vars': 'warn',
+    /*
+     * Cho phép tiền tố `_` đánh dấu "cố ý không dùng": tham số bắt buộc theo chữ ký (callback,
+     * interface implement, rest-omit `const { a: _a, ...rest }`). Không có quy ước này thì mỗi chỗ
+     * phải thêm một dòng `eslint-disable`, và dòng disable sẽ nằm lại rất lâu sau khi lý do hết.
+     */
+    '@typescript-eslint/no-unused-vars': [
+      'warn',
+      {
+        argsIgnorePattern: '^_',
+        varsIgnorePattern: '^_',
+        caughtErrorsIgnorePattern: '^_',
+        destructuredArrayIgnorePattern: '^_',
+      },
+    ],
     '@typescript-eslint/no-explicit-any': 'off',
   },
 };

@@ -156,7 +156,6 @@ export function useEditorialMotion(rootRef: RefObject<HTMLDivElement>) {
         line.style.setProperty('--line-opacity', String(alpha));
         line.style.setProperty('--line-y', `${(1 - alpha) * 13}px`);
       });
-      const y = window.scrollY;
       if (hero)
         hero.style.transform = `translateY(${Math.min(Math.max(0, window.scrollY) * 0.22, 160)}px) scale(1.04)`;
 

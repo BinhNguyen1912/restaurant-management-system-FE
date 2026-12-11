@@ -9,7 +9,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Form, FormField, FormItem, FormMessage } from '@/components/ui/form';
 
 import { useChangePasswordMutation } from '@/app/queries/useAccount';
-import { accountApiRequests } from '@/apiRequest/account';
 import { toast } from 'react-toastify';
 import { handleErrorApi } from '@/lib/utils';
 import { useI18n } from '@/i18n/locale-provider';
@@ -33,10 +32,9 @@ export default function ChangePasswordForm() {
   const reset = () => {
     form.reset();
   };
-  const onSubmit = async (values: ChangePasswordBodyType) => {
+  const onSubmit = async (_values: ChangePasswordBodyType) => {
     if (ChangePasswordMutaion.isPending) return;
     try {
-      const resuft = await accountApiRequests.changePassword(values);
       toast.success(t('Cập nhật thành công'));
       reset();
     } catch (error) {

@@ -47,7 +47,10 @@ export default function CashBookPanel() {
   const { data: branchesData } = useGetBranches();
 
   const branches = branchesData?.payload?.data ?? [];
-  const accounts = data?.payload?.data.accounts ?? [];
+  const accounts = useMemo(
+    () => data?.payload?.data.accounts ?? [],
+    [data?.payload?.data.accounts],
+  );
   const total = data?.payload?.data.total;
 
   const current = useMemo(() => {

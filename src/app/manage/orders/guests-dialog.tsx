@@ -102,8 +102,8 @@ export default function GuestsDialog({
   const { t } = useI18n();
   // State management
   const [open, setOpen] = useState(false);
-  const [fromDate, setFromDate] = useState(initFromDate);
-  const [toDate, setToDate] = useState(initToDate);
+  const [_fromDate, setFromDate] = useState(initFromDate);
+  const [_toDate, setToDate] = useState(initToDate);
   /** Mốc đang áp ở nút khoảng ngày; `undefined` = khoảng tuỳ chọn. */
   const [preset, setPreset] = useState<DatePreset | undefined>('today');
 

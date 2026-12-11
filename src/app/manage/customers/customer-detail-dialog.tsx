@@ -64,12 +64,19 @@ const ORDER_STATUS_LABEL: Record<string, string> = {
 /** Quyền của vai trò hiện tại — cùng nguồn với menu (profile.role.permissions). */
 const useGranted = () => {
   const { data: profile } = useMeProfile();
-  const permissions =
-    (
-      profile?.payload as {
-        role?: { permissions?: { module: string; method: string }[] };
-      }
-    )?.role?.permissions ?? [];
+  /*
+   * `useMemo`: `?? []` tạo mảng mới mỗi render, làm `useMemo` bên dưới (line ~80) thấy dependency
+   * đổi liên tục và tính lại vô ích. Đây là cảnh báo thật, không phải hình thức.
+   */
+  const permissions = useMemo(
+    () =>
+      (
+        profile?.payload as {
+          role?: { permissions?: { module: string; method: string }[] };
+        }
+      )?.role?.permissions ?? [],
+    [profile],
+  );
   const granted = useMemo(
     () =>
       new Set(

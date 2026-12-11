@@ -1,12 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'react-toastify';
 import { Percent, Save } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import {
   Card,
@@ -53,7 +52,10 @@ export default function TaxSettings() {
   const { mutateAsync: save, isPending } = useUpdateBranchSettings();
   const [drafts, setDrafts] = useState<Record<number, Draft>>({});
 
-  const branches = data?.payload?.data ?? [];
+  const branches = useMemo(
+    () => data?.payload?.data ?? [],
+    [data?.payload?.data],
+  );
 
   useEffect(() => {
     if (!branches.length) return;

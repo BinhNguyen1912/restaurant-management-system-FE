@@ -42,11 +42,9 @@ import { useGetRoleListQuery } from '@/app/queries/useRole';
 import { toast } from 'react-toastify';
 import { RepeatModeType } from '@/app/constants/reminder.constant';
 import type { CreateReminderType } from '@/app/ValidationSchemas/reminder.schema';
-import { RoleValues } from '@/app/constants/type';
 import { roleName } from '@/app/constants/role.constant';
 import { getVietnameseRoleStatus } from '@/lib/utils';
 import { T } from '@/components/t';
-import { useI18n } from '@/i18n/locale-provider';
 import { tr } from '@/i18n/tr';
 
 type QuickReminderDialogProps = {

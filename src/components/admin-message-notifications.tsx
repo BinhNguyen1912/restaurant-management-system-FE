@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Bell, MessageSquare, X } from 'lucide-react';
+import { Bell, MessageSquare } from 'lucide-react';
 import {
   useGetUnreadMessagesQuery,
   useMarkAsReadMutation,
@@ -50,7 +50,7 @@ export default function AdminMessageNotifications() {
         const audio = new Audio('/message.mp3');
         audio.volume = 0.8;
         const tryPlay = () =>
-          audio.play().catch((err) => {
+          audio.play().catch(() => {
             // Autoplay blocked -> wait for first user interaction then play once
             const onInteract = () => {
               audio.play().catch(() => {});
@@ -113,7 +113,7 @@ export default function AdminMessageNotifications() {
       // Refresh messages
       refetch();
       setSelectedMessageIds([]);
-    } catch (error) {
+    } catch (_error) {
       toast.error(t('Không thể đánh dấu đã đọc'));
     }
   };

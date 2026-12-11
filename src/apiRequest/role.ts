@@ -2,12 +2,6 @@ import {
   GetRolesResType,
   RoleBodyResType,
 } from '@/app/ValidationSchemas/role.schema';
-import {
-  CreateTableBodyType,
-  TableDetailResType,
-  TableListResType,
-  UpdateTableBodyType,
-} from '@/app/ValidationSchemas/table.schema';
 
 import http from '@/lib/http';
 

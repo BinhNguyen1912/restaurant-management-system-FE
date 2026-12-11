@@ -14,12 +14,10 @@ import { toast } from 'react-toastify';
 
 // Giả sử TableNode bạn dùng trong quản lý có thể reuse
 import TableNode from '@/app/manage/setting-table/tableNode';
-import { TableData } from '@/app/manage/setting-table/types/table';
 import { useListTableNode } from '@/app/queries/useTableNode';
 import { AreaType } from '@/app/ValidationSchemas/area.schema';
 import { useListArea } from '@/app/queries/useArea';
 import { Button } from '@/components/ui/button';
-import { Select } from '@/components/ui/select';
 import { useI18n } from '@/i18n/locale-provider';
 import { T } from '@/components/t';
 

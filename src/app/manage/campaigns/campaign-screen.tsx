@@ -77,7 +77,7 @@ export default function CampaignScreen() {
   const { t } = useI18n();
   const segments = useGetCampaignSegments();
   const sendCampaign = useSendCampaign();
-  const [listPage, setListPage] = useState(1);
+  const [listPage, _setListPage] = useState(1);
   const campaignList = useGetCampaignList(listPage, 20);
 
   const [segment, setSegment] = useState<CampaignSegmentType>('NEW');

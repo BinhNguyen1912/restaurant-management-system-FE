@@ -309,7 +309,7 @@ export default function TableManagementPage() {
     [setNodes, saveHistory, currentArea, handleRotateTable, handleDeleteTable],
   );
 
-  const handleAddArea = useCallback(async (name: string) => {
+  const _handleAddArea = useCallback(async (name: string) => {
     try {
       const newArea: AreaType = {
         id: Date.now(),

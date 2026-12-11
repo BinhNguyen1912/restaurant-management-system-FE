@@ -175,7 +175,8 @@ const createVariantsWithTransition = (
 ): Variants => {
   if (!transition) return baseVariants;
 
-  const { exit: _, ...mainTransition } = transition;
+  // Bỏ `exit` khỏi transition rồi chuyển phần còn lại: idiom "omit by rest".
+  const { exit: _exit, ...mainTransition } = transition;
 
   return {
     ...baseVariants,

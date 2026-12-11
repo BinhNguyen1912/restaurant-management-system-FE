@@ -148,7 +148,7 @@ export default function ReminderSocketHandler() {
       console.error(' Socket connect_error (reminder):', err?.message || err);
     });
     if (process.env.NODE_ENV !== 'production') {
-      socket.onAny((event, ...args) => {});
+      socket.onAny(() => {});
     }
 
     return () => {

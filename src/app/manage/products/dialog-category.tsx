@@ -1,7 +1,6 @@
 'use client';
 import DialogAddCategory from '@/app/manage/products/add-category';
 import { useGetCategories } from '@/app/queries/useCategory';
-import { CategoryType } from '@/app/ValidationSchemas/category.schema';
 import { Button } from '@/components/ui/button';
 import {
   Command,

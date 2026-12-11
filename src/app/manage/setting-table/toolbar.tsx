@@ -60,7 +60,6 @@ export default function Toolbar({
   const deleteAllMutation = useDeleteAllTableNodeByAreaMutation();
   const handleDeleteAll = () => setOpenConfirm(true);
   const handleConfirmDelete = () => {
-    const resuft = deleteAllMutation.mutate(areaId);
     toast.success(`Xóa thành công`);
     setOpenConfirm(false);
   };

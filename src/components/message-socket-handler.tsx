@@ -23,7 +23,7 @@ export default function MessageSocketHandler() {
     }
 
     // Listen for message sent confirmation
-    function onMessageSent(data: any) {}
+    function onMessageSent(_data: any) {}
 
     // Listen for message errors
     function onMessageError(error: any) {

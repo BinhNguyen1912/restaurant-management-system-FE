@@ -5,9 +5,7 @@ import {
 } from '@/app/ValidationSchemas/user.schema';
 import {
   GuestListQueryType,
-  GuestListType,
   CreateGuestType,
-  GuestType,
   CallStaffType,
 } from '@/app/ValidationSchemas/guest.schema';
 

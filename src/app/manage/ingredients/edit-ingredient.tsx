@@ -11,8 +11,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Plus, Upload, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Upload } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { Resolver, useForm } from 'react-hook-form';
 import {
   Form,
@@ -22,24 +22,11 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { handleErrorApi } from '@/lib/utils';
 import { mediaApiRequest } from '@/apiRequest/media';
 import { toast } from 'react-toastify';
 import { revalidateApiRequest } from '@/apiRequest/revalidateApiRequest';
-import {
-  useGetProduct,
-  useUpdateProductMutation,
-} from '@/app/queries/useProducts';
-import {
-  GenerateSKU,
-  UpdateProductBodySchema,
-  UpdateProductBodyType,
-} from '@/app/ValidationSchemas/product.schema';
-import DialogCategory from '@/app/manage/products/dialog-category';
-import { useGetCategories } from '@/app/queries/useCategory';
 import { Switch } from '@/components/ui/switch';
-import { UpsertSKUBody } from '@/app/ValidationSchemas/sku.schema';
 import {
   useGetIngredient,
   useUpdateIngredientMutation,
@@ -71,11 +58,11 @@ export default function EditIngredient({
 }) {
   const { t } = useI18n();
   const [files, setFiles] = useState<File[]>([]);
-  const [image, setImage] = useState<string>('');
+  const [image, _setImage] = useState<string>('');
 
   const imageInputRef = useRef<HTMLInputElement | null>(null);
   const updateMutation = useUpdateIngredientMutation();
-  const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
+  const [_showCategoryDropdown, _setShowCategoryDropdown] = useState(false);
 
   const { data } = useGetIngredient({
     id: id as number,

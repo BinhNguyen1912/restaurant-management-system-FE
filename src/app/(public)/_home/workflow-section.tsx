@@ -16,6 +16,7 @@
  * CSS (`.workflow-shell[data-step="0"] .annotation[data-stage="0"]`) để chỉ hiện
  * nhãn của bước đang chọn. Thiếu chúng thì cả tám nhãn hiện cùng lúc.
  */
+import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { workflow } from './sections';
 
@@ -115,9 +116,13 @@ export function WorkflowSection() {
 
           <div className="workflow-content">
             <div className="diorama">
-              <img
+              <Image
                 src="/qrder-assets/restaurant-workflow-toast-style.jpg"
                 alt="Mô hình isometric màu nhạt của nhà hàng: quầy gọi món, khu bàn ăn, bếp, thu ngân và nơi quản lý"
+                width={1672}
+                height={941}
+                sizes="(max-width: 700px) 100vw, 60vw"
+                priority
               />
               <div className="scene-layers" aria-hidden="true">
                 <div className="scene-piece piece-order" />

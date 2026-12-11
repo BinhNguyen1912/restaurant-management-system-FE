@@ -33,7 +33,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -368,7 +368,7 @@ export default function ReminderTable() {
 
   const { data: remindersData, isLoading } = useGetReminderList();
   const { data: rolesData } = useGetRoleListQuery();
-  const roles = rolesData?.payload?.data || [];
+  const roles = useMemo(() => rolesData?.payload?.data || [], [rolesData]);
 
   // API có thể trả về:
   // 1. payload là mảng trực tiếp

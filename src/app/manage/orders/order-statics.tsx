@@ -10,12 +10,7 @@ import {
 import AddOrder from '@/app/manage/orders/add-order';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import {
-  OrderStatusIcon,
-  cn,
-  formatCurrency,
-  getVietnameseOrderStatus,
-} from '@/lib/utils';
+import { cn, getVietnameseOrderStatus } from '@/lib/utils';
 import {
   Tooltip,
   TooltipContent,
@@ -78,7 +73,7 @@ export default function OrderStatics({
     );
 
   // Fetch tableNode data nếu không được truyền vào
-  const { data: fetchedTableNodeData, isLoading, error } = useListTableNode();
+  const { data: fetchedTableNodeData, isLoading } = useListTableNode();
   const tableList = tableNodeList || fetchedTableNodeData?.payload?.data || [];
 
   // console.log('OrderStatics Render Debug:', {

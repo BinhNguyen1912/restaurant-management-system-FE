@@ -30,7 +30,6 @@ import { usePayOrdersByGuestMutation } from '@/app/queries/useOrder';
 import { useOpenOrderSplit } from '@/app/queries/useOrderSplit';
 import OrderSplitPanel from '@/app/manage/orders/order-split-panel';
 import { toast } from 'react-toastify';
-import { T } from '@/components/t';
 import { useI18n } from '@/i18n/locale-provider';
 import {
   AlertDialog,

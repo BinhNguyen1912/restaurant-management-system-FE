@@ -90,7 +90,7 @@ export default function GuestMessageDialog() {
 
       setMessageContent('');
       inputRef.current?.focus();
-    } catch (error) {
+    } catch (_error) {
       toast.error(t('Không thể gửi tin nhắn. Vui lòng thử lại!'));
     }
   };

@@ -1,6 +1,5 @@
 import { PermissionSchema } from '@/app/ValidationSchemas/permission.schema';
 import { z } from 'zod';
-const REQUEST_ROLE_KEY = 'role';
 export const RoleSchema = z.object({
   id: z.number(),
   name: z.string(),

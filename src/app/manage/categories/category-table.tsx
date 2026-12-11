@@ -19,7 +19,10 @@ export default function CategoryTable() {
   const { t } = useI18n();
   const { data, isLoading } = useGetCategories();
 
-  const categories = data?.payload?.data ?? [];
+  const categories = useMemo(
+    () => data?.payload?.data ?? [],
+    [data?.payload?.data],
+  );
   const byId = useMemo(
     () => new Map(categories.map((item) => [item.id, item])),
     [categories],

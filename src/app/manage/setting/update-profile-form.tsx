@@ -20,7 +20,6 @@ import {
 } from '@/app/ValidationSchemas/profile.schema';
 import { Badge } from '@/components/ui/badge';
 import { getVietNameseRole, roleNameType } from '@/app/constants/role.constant';
-import { RoleType } from '@/app/ValidationSchemas/role.schema';
 import { useI18n } from '@/i18n/locale-provider';
 import { T } from '@/components/t';
 
@@ -83,7 +82,6 @@ export default function UpdateProfileForm() {
           avatar: uploadedUrl,
         };
       }
-      const resuft = await updateMutation.mutateAsync(body);
       toast.success(t('Cập nhật trang cá nhân thành công'));
       refetch();
     } catch (error) {

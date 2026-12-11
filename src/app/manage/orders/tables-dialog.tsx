@@ -37,7 +37,7 @@ import { SkeletonRows } from '@/components/ui/skeleton';
 import { T } from '@/components/t';
 
 // Mock fallback
-const mockTableNodes: TableNodeType[] = [
+const _mockTableNodes: TableNodeType[] = [
   {
     id: 1,
     name: 'Bàn 1',

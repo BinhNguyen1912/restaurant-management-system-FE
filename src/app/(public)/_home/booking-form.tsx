@@ -34,6 +34,24 @@ function localDateString(date: Date) {
   return `${year}-${month}-${day}`;
 }
 
+/**
+ * Ngày mặc định cho ô chọn.
+ *
+ * Không phải "hôm nay" một cách máy móc: quán đóng lúc 23:00 và khung cuối bắt đầu 21:00, nên sau
+ * 21:00 hôm nay KHÔNG còn khung nào — mở trang ra là thấy "ngày này không còn khung giờ phù hợp".
+ * Khách đọc câu đó sẽ tưởng quán kín cả tuần. Mặc định sang ngày mai thì lần mở trang nào cũng có
+ * giờ để chọn.
+ */
+function defaultBookingDate(now = new Date()) {
+  const LAST_SLOT_HOUR = 21;
+  if (now.getHours() >= LAST_SLOT_HOUR) {
+    return localDateString(
+      new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1),
+    );
+  }
+  return localDateString(now);
+}
+
 function formatSlotTime(iso: string) {
   const date = new Date(iso);
   return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
@@ -51,7 +69,7 @@ function formatSlotDay(iso: string) {
 export default function BookingForm() {
   const [step, setStep] = useState<Step>('form');
   const [branchId, setBranchId] = useState<number | null>(null);
-  const [date, setDate] = useState(() => localDateString(new Date()));
+  const [date, setDate] = useState(() => defaultBookingDate());
   const [guestCount, setGuestCount] = useState(2);
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');

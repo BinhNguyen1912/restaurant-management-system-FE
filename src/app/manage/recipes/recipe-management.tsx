@@ -5,7 +5,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,
@@ -29,7 +28,6 @@ import {
   useDeleteRecipeMutation,
   useGetRecipeDetail,
 } from '@/app/queries/useRecipe';
-import { SkuRecipeIngredientBodyType } from '@/app/ValidationSchemas/recipe.schema';
 import { z } from 'zod';
 import { Plus, Trash2, Save } from 'lucide-react';
 import { handleErrorApi } from '@/lib/utils';
@@ -60,7 +58,7 @@ export default function RecipeManagement() {
     null,
   );
   const [selectedSkuId, setSelectedSkuId] = useState<number | null>(null);
-  const [refreshIngredients, setRefreshIngredients] = useState(0);
+  const [_refreshIngredients, setRefreshIngredients] = useState(0);
 
   const { data: productsData } = useGetProducts();
   const { data: ingredientsData, refetch: refetchIngredients } =
@@ -150,7 +148,7 @@ export default function RecipeManagement() {
     toast.success(t('Đã xóa nguyên liệu!'));
   };
 
-  const handleIngredientCreated = () => {
+  const _handleIngredientCreated = () => {
     refetchIngredients();
     setRefreshIngredients((prev) => prev + 1);
   };

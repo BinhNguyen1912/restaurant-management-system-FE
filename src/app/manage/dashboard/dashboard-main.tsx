@@ -51,10 +51,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { T } from '@/components/t';
 import OverviewCards from '@/app/manage/dashboard/overview-cards';
 
-import {
-  GuestCreateNewOrderType,
-  OrderResType,
-} from '@/app/ValidationSchemas/order.schema';
 const initFromDate = startOfDay(new Date());
 const initToDate = endOfDay(new Date());
 export default function DashboardMain() {
@@ -63,7 +59,7 @@ export default function DashboardMain() {
   const [toDate, setToDate] = useState(initToDate);
   /** mốc đang áp; sửa tay một đầu thì bỏ mốc để ô chọn không nói sai khoảng */
   const [preset, setPreset] = useState<DatePreset | undefined>('today');
-  const { data, isLoading, error } = useDashBoardIndicators({
+  const { data } = useDashBoardIndicators({
     fromDate: fromDate.toISOString(),
     toDate: toDate.toISOString(),
   });
