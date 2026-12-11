@@ -1,7 +1,6 @@
 'use client';
 
 import Image from 'next/image';
-import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import './home.css';
 import './editorial.css';
@@ -13,14 +12,7 @@ import {
 } from './editorial-sections';
 import { EditorialGallery, FoodCarousel } from './editorial-carousels';
 import { useEditorialMotion } from './editorial-motion';
-
-const navigation = [
-  ['/', 'Trang chủ'],
-  ['/auth/login', 'Đăng nhập'],
-  ['/privacy-policy', 'Chính sách bảo mật'],
-  ['/term-of-service', 'Điều khoản dịch vụ'],
-  ['/about', 'Giới thiệu'],
-] as const;
+import { EditorialFooter, EditorialHeader } from './editorial-chrome';
 
 /** The source intro is a timed editorial sequence, not a network-loading meter. */
 function EditorialIntro({ onDone }: { onDone: () => void }) {
@@ -104,40 +96,11 @@ export default function HomePage() {
         <a className="editorial-skip" href="#menu">
           Đến thực đơn
         </a>
-        <header className="editorial-header">
-          <nav aria-label="Điều hướng chính">
-            {navigation.map(([href, label]) => (
-              <Link key={href} href={href}>
-                {label}
-              </Link>
-            ))}
-          </nav>
-          <a className="brand" href="#home" aria-label="Qrder, về đầu trang">
-            qrder<span>.</span>
-          </a>
-          <div className="header-actions">
-            <form
-              role="search"
-              onSubmit={(event) => {
-                event.preventDefault();
-                document.getElementById('menu')?.scrollIntoView({
-                  behavior: 'smooth',
-                });
-              }}
-            >
-              <input
-                type="search"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Tìm món ăn…"
-                aria-label="Tìm món ăn"
-              />
-            </form>
-            <a className="bag" href="#workflow">
-              Cách gọi món
-            </a>
-          </div>
-        </header>
+        <EditorialHeader
+          homeAnchors
+          search={search}
+          onSearchChange={setSearch}
+        />
         <section className="hero" id="home" aria-labelledby="hero-title">
           <div className="hero-photo">
             <Image
@@ -205,26 +168,7 @@ export default function HomePage() {
       </div>
       <div className="editorial-content" {...behindIntro}>
         <EditorialClosing />
-        <footer>
-          <a className="brand" href="#home">
-            qrder.
-          </a>
-          <div>
-            <span>Hương vị Việt · Kết nối những bữa ăn</span>
-            <p className="image-disclosure">
-              Ảnh biên tập được tạo bằng AI, không phải ảnh nhà hàng hay món bán
-              thực tế.
-            </p>
-          </div>
-          <a href="#home">Về đầu trang ↑</a>
-          <nav aria-label="Liên kết cuối trang">
-            {navigation.slice(1).map(([href, label]) => (
-              <Link key={href} href={href}>
-                {label}
-              </Link>
-            ))}
-          </nav>
-        </footer>
+        <EditorialFooter homeAnchors />
       </div>
     </div>
   );

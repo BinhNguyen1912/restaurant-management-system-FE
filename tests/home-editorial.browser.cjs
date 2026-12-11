@@ -441,11 +441,12 @@ test(
 );
 
 test(
-  'navigation restores shared chrome even when the OS asks to reduce motion',
+  'navigation hands the chrome over and back without leaving the page inert',
   { timeout: 90000 },
   async () => {
     // The homepage deliberately keeps its motion under `reduce` (see home.css), so
-    // this only asserts the route handoff still restores the shared header/footer.
+    // this asserts the route handoff: exactly one usable chrome on each side, and no
+    // leftover inert/scroll state from the intro that runs on every route change.
     const { page, context, errors } = await open(
       { width: 1440, height: 900 },
       'reduce',
@@ -462,9 +463,11 @@ test(
         .getByRole('link', { name: 'Giới thiệu', exact: true })
         .click();
       await page.waitForURL('**/about');
+      // /about shares the editorial chrome, so it keeps that header rather than the
+      // shared Tailwind one; what must hold is a single, reachable, non-inert chrome.
       assert.equal(await page.locator('header:visible').count(), 1);
       assert.equal(await page.locator('footer:visible').count(), 1);
-      assert.equal(await page.locator('.qrder-editorial').count(), 0);
+      assert.equal(await page.locator('.editorial-header').count(), 1);
       assert.equal(
         await page.locator('header').evaluate((el) => el.inert),
         false,
@@ -477,10 +480,94 @@ test(
       );
       await page.goBack({ waitUntil: 'networkidle' });
       await page.waitForSelector('#hero-title');
+      // Going back remounts the homepage, so the intro plays again; what must hold is
+      // that it finishes on its own and leaves the content reachable.
+      await page.waitForSelector('.editorial-intro', {
+        state: 'detached',
+        timeout: 8000,
+      });
       assert.equal(await page.locator('header:visible').count(), 1);
+      assert.equal(
+        await page
+          .locator('.editorial-content')
+          .first()
+          .evaluate((el) => el.inert),
+        false,
+      );
       assert.deepEqual(errors, []);
     } finally {
       await context.close();
     }
   },
 );
+
+// The text pages linked from the homepage share its editorial chrome. They used to
+// render a second Tailwind header from the public layout, and their first line sat
+// under the fixed pill on short/mobile viewports.
+for (const path of ['/about', '/privacy-policy', '/term-of-service']) {
+  test(
+    `${path} uses the shared editorial chrome`,
+    { timeout: 90000 },
+    async () => {
+      for (const viewport of [
+        { width: 360, height: 740 },
+        { width: 390, height: 667 },
+        { width: 1440, height: 900 },
+      ]) {
+        const context = await browser.newContext({
+          viewport,
+          locale: 'vi-VN',
+        });
+        const page = await context.newPage();
+        const errors = [];
+        page.on('pageerror', (error) => errors.push(error.message));
+        try {
+          await page.route('**/*', (route) => {
+            const url = new URL(route.request().url());
+            return url.origin === new URL(base).origin ||
+              ['data:', 'blob:'].includes(url.protocol)
+              ? route.continue()
+              : route.abort();
+          });
+          const response = await page.goto(`${base}${path}`, {
+            waitUntil: 'networkidle',
+          });
+          assert.equal(response.status(), 200);
+          // Exactly one chrome: neither the shared layout nor this page may double up.
+          assert.equal(await page.locator('header').count(), 1, 'header count');
+          assert.equal(await page.locator('footer').count(), 1, 'footer count');
+          assert.equal(
+            await page.locator('.editorial-header').count(),
+            1,
+            'editorial header missing',
+          );
+          assert.equal(
+            await page.evaluate(
+              () => document.documentElement.scrollWidth <= innerWidth + 1,
+            ),
+            true,
+            'horizontal overflow',
+          );
+          // The fixed pill must not cover the first line of reading matter.
+          const overlap = await page.evaluate(() => {
+            const header = document.querySelector('.editorial-header');
+            const first = document.querySelector('.prose h1, .prose > small');
+            if (!header || !first) return 'missing content';
+            return (
+              header.getBoundingClientRect().bottom -
+              first.getBoundingClientRect().top
+            );
+          });
+          assert.ok(
+            typeof overlap === 'number' && overlap <= 0,
+            `content starts under the header: ${overlap}`,
+          );
+          assert.equal(await page.locator('h1').count(), 1, 'h1 count');
+          assert.deepEqual(errors, []);
+        } finally {
+          await context.close();
+        }
+      }
+    },
+  );
+}

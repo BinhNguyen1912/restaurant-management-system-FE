@@ -1523,3 +1523,112 @@ body.qrder-home-body {
 .qrder-editorial .editorial-content section[id] {
   scroll-margin-top: 16px;
 }
+
+/*
+ * Text pages (/about, /privacy-policy, /term-of-service).
+ *
+ * The homepage is an editorial scroll piece; a legal or about page is reading
+ * matter, so it keeps the same chrome and palette but a calmer measure. The pill
+ * header is fixed, hence the top padding reserves its height instead of letting
+ * the first line slide underneath it.
+ *
+ * The reserve is driven by `--editorial-header-height`, set from the measured pill
+ * in `EditorialChrome`: the header wraps the nav onto a second row under 1100px, so a
+ * fixed number that fits the desktop pill leaves the eyebrow under the mobile one.
+ */
+.qrder-editorial .editorial-content .prose {
+  padding: calc(var(--editorial-header-height, 96px) + 40px) 5%
+    clamp(70px, 10vh, 120px);
+  max-width: 1180px;
+  margin: 0 auto;
+}
+.qrder-editorial .editorial-content .prose > small {
+  display: block;
+  color: #7c7f63;
+}
+.qrder-editorial .editorial-content .prose h1 {
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  font-size: clamp(44px, 6.4vw, 96px);
+  line-height: 1.03;
+  margin: 14px 0 0;
+  max-width: 20ch;
+}
+.qrder-editorial .editorial-content .prose h1 em {
+  font-family: 'Lora', Georgia, serif;
+}
+.qrder-editorial .editorial-content .prose .lede {
+  font-size: clamp(17px, 1.6vw, 21px);
+  line-height: 1.6;
+  color: #4b4f3f;
+  max-width: 62ch;
+  margin: 22px 0 0;
+}
+.qrder-editorial .editorial-content .prose hr {
+  border: 0;
+  border-top: 1px solid #d9d2c3;
+  margin: clamp(34px, 5vh, 56px) 0;
+  max-width: 100%;
+}
+/* Two columns on wide screens keep the eye on a short measure per block. */
+.qrder-editorial .editorial-content .prose-body {
+  display: grid;
+  gap: clamp(30px, 4vw, 56px) clamp(34px, 5vw, 82px);
+  grid-template-columns: 1fr;
+}
+@media (min-width: 900px) {
+  .qrder-editorial .editorial-content .prose-body {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.qrder-editorial .editorial-content .prose-body article > small {
+  display: block;
+  color: #8b8e73;
+  margin-bottom: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.qrder-editorial .editorial-content .prose-body h2 {
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  font-size: clamp(24px, 2.4vw, 32px);
+  line-height: 1.2;
+  margin: 0 0 14px;
+}
+.qrder-editorial .editorial-content .prose-body p {
+  margin: 0 0 14px;
+  line-height: 1.75;
+  color: #3d4133;
+  max-width: 62ch;
+}
+.qrder-editorial .editorial-content .prose-body ul {
+  margin: 0 0 14px;
+  padding-left: 1.15em;
+  line-height: 1.75;
+  color: #3d4133;
+  max-width: 62ch;
+}
+.qrder-editorial .editorial-content .prose-body li {
+  margin-bottom: 10px;
+}
+.qrder-editorial .editorial-content .prose-body li::marker {
+  color: #9a9c7f;
+}
+.qrder-editorial .editorial-content .prose-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+.qrder-editorial .editorial-content .prose-nav a {
+  border: 1px solid #b9b6a3;
+  border-radius: 999px;
+  padding: 9px 18px;
+  font-size: 14px;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.qrder-editorial .editorial-content .prose-nav a:hover {
+  background: var(--ink);
+  color: var(--paper);
+}

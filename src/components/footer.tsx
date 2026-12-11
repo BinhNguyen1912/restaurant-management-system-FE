@@ -4,11 +4,12 @@ import { usePathname } from 'next/navigation';
 import { Beef } from 'lucide-react';
 import Link from 'next/link';
 import { T } from '@/components/t';
+import { isEditorialRoute } from '@/app/(public)/_home/editorial-routes';
 
 export default function Footer() {
   const pathname = usePathname();
-  // The editorial homepage supplies its own footer, not the shared public one.
-  if (pathname === '/') return null;
+  // Editorial pages supply their own footer (see editorial-routes.ts).
+  if (isEditorialRoute(pathname)) return null;
 
   return (
     <footer className="w-full p-4 md:p-8 text-muted-foreground border-t">

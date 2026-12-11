@@ -1,57 +1,111 @@
 import { T } from '@/components/t';
+import EditorialChrome from '@/app/(public)/_home/editorial-chrome';
+
 export default function About() {
   return (
-    <div className='flex flex-col'>
-      <section className='bg-secondary  py-20 px-4 md:px-6 lg:px-8'>
-        <div className='max-w-4xl text-center'>
-          <h1 className='text-4xl font-bold sm:text-5xl md:text-6xl'>
-            <T>Về nhà hàng Big Boy</T>
-          </h1>
-          <p className='mt-4 text-lg md:text-xl'>
-            <T>Địa chỉ: Số 1, đường Nguyễn Văn Linh, thành phố Đà Nẵng</T>
-          </p>
+    <EditorialChrome>
+      <section className="prose">
+        <small>QRDER / GIỚI THIỆU</small>
+        <h1>
+          <T>Về nhà hàng</T> <em>Qrder.</em>
+        </h1>
+        <p className="lede">
+          <T>
+            Một nhà hàng Việt vận hành bằng chính câu chuyện của mình: nguyên
+            liệu theo mùa, căn bếp mở và những bữa ăn được giữ lại qua nhiều thế
+            hệ.
+          </T>
+        </p>
+        <hr />
+        <div className="prose-body">
+          <article>
+            <small>01</small>
+            <h2>
+              <T>Câu chuyện của chúng tôi</T>
+            </h2>
+            <p>
+              <T>
+                Nhà hàng được thành lập với một sứ mệnh đơn giản: phục vụ món ăn
+                ngon, chất lượng cao để gắn kết mọi người lại với nhau.
+              </T>
+            </p>
+            <p>
+              <T>
+                Niềm đam mê với nguyên liệu đặc biệt và công thức sáng tạo đã
+                đưa chúng tôi trở thành một địa chỉ được yêu thích, nổi tiếng
+                với cam kết tạo ra những bữa ăn nuôi dưỡng cơ thể và tâm hồn.
+              </T>
+            </p>
+          </article>
+          <article>
+            <small>02</small>
+            <h2>
+              <T>Giá trị của chúng tôi</T>
+            </h2>
+            <p>
+              <T>
+                Tại trung tâm là sự cống hiến sâu sắc cho tính bền vững, cộng
+                đồng và sự xuất sắc trong ẩm thực.
+              </T>
+            </p>
+            <p>
+              <T>
+                Chúng tôi lấy nguyên liệu từ các nông dân và nhà sản xuất địa
+                phương, đảm bảo sự tươi mới và hỗ trợ nền kinh tế địa phương.
+              </T>
+            </p>
+            <p>
+              <T>
+                Đội ngũ đam mê tạo ra những món ăn không chỉ làm hài lòng vị
+                giác mà còn nuôi dưỡng cơ thể, với sự tập trung vào thực phẩm
+                lành mạnh, không qua chế biến.
+              </T>
+            </p>
+          </article>
+          <article>
+            <small>03</small>
+            <h2>
+              <T>Cam kết của chúng tôi</T>
+            </h2>
+            <p>
+              <T>
+                Chúng tôi tin rằng món ăn ngon có sức mạnh gắn kết mọi người lại
+                với nhau và tạo ra những kỷ niệm lâu dài.
+              </T>
+            </p>
+            <p>
+              <T>
+                Đó là lý do chúng tôi cam kết cung cấp một trải nghiệm ẩm thực
+                tuyệt vời, từ lúc bạn bước qua cửa cho đến miếng cuối cùng của
+                bữa ăn.
+              </T>
+            </p>
+            <p>
+              <T>
+                Các đầu bếp của chúng tôi làm việc không ngừng để tạo ra những
+                món ăn thể hiện tốt nhất các nguyên liệu theo mùa, được lấy từ
+                địa phương, để mỗi đĩa ăn là một lễ kỷ niệm của hương vị và chất
+                lượng.
+              </T>
+            </p>
+          </article>
+          <article>
+            <small>04</small>
+            <h2>
+              <T>Địa chỉ</T>
+            </h2>
+            <p>
+              <T>Số 1, đường Nguyễn Văn Linh, thành phố Đà Nẵng</T>
+            </p>
+            <p>
+              <T>
+                Để gọi món, hãy quét mã QR tại bàn; trang này không nhận đặt bàn
+                trực tuyến.
+              </T>
+            </p>
+          </article>
         </div>
       </section>
-      <section className='py-12 md:py-20 lg:py-24'>
-        <div className='max-w-4xl space-y-8'>
-          <div>
-            <h2 className='text-3xl font-bold'><T>Câu chuyện của chúng tôi</T></h2>
-            <p className='mt-4 text-muted-foreground leading-8'>
-              Big Boy được thành lập vào năm 2010 với một sứ mệnh đơn giản: phục
-              vụ món ăn ngon, chất lượng cao để gắn kết mọi người lại với nhau.
-              Niềm đam mê của chúng tôi đối với nguyên liệu đặc biệt và công
-              thức sáng tạo đã đưa chúng tôi trở thành một tổ chức địa phương
-              được yêu thích, nổi tiếng với cam kết tạo ra những bữa ăn nuôi
-              dưỡng cơ thể và tâm hồn.
-            </p>
-          </div>
-          <div>
-            <h2 className='text-3xl font-bold'><T>Giá trị của chúng tôi</T></h2>
-            <p className='mt-4 text-muted-foreground leading-8'>
-              Tại trung tâm của Big Boy là sự cống hiến sâu sắc cho tính bền
-              vững, cộng đồng và sự xuất sắc trong ẩm thực. Chúng tôi lấy nguyên
-              liệu từ các nông dân và nhà sản xuất địa phương, đảm bảo sự tươi
-              mới và hỗ trợ nền kinh tế địa phương. Đội ngũ của chúng tôi đam mê
-              tạo ra những món ăn không chỉ làm hài lòng vị giác mà còn nuôi
-              dưỡng cơ thể, với sự tập trung vào thực phẩm lành mạnh, không qua
-              chế biến.
-            </p>
-          </div>
-          <div>
-            <h2 className='text-3xl font-bold'><T>Cam kết của chúng tôi</T></h2>
-            <p className='mt-4 text-muted-foreground leading-8'>
-              Chúng tôi tin rằng món ăn ngon có sức mạnh gắn kết mọi người lại
-              với nhau và tạo ra những kỷ niệm lâu dài. Đó là lý do tại sao
-              chúng tôi cam kết cung cấp một trải nghiệm ẩm thực tuyệt vời, từ
-              lúc bạn bước qua cửa cho đến miếng cuối cùng của bữa ăn. Các đầu
-              bếp tài năng của chúng tôi làm việc không ngừng để tạo ra những
-              món ăn thể hiện tốt nhất các nguyên liệu theo mùa, được lấy từ địa
-              phương, đảm bảo rằng mỗi đĩa ăn là một lễ kỷ niệm của hương vị và
-              chất lượng.
-            </p>
-          </div>
-        </div>
-      </section>
-    </div>
-  )
+    </EditorialChrome>
+  );
 }

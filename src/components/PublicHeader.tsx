@@ -6,6 +6,7 @@ import { Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import NavItems from '@/app/(public)/nav-items';
+import { isEditorialRoute } from '@/app/(public)/_home/editorial-routes';
 import { ModeToggle } from '@/components/ToggleTheme';
 import { LocaleSwitcher } from '@/components/locale-switcher';
 import GuestMessageDialog from '@/components/guest-message-dialog';
@@ -30,8 +31,9 @@ export default function PublicHeader() {
   const pathname = usePathname();
   const isGuestRoute = pathname?.includes('/guest/');
 
-  // The editorial homepage owns its chrome; every other route keeps this header.
-  if (pathname === '/') return null;
+  // Editorial pages own their chrome (see editorial-routes.ts); rendering this
+  // header too would stack two headers on the same page.
+  if (isEditorialRoute(pathname)) return null;
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b border-border bg-background px-4 md:px-6">
