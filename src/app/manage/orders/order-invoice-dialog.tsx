@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 import {
   Ban,
@@ -108,6 +108,16 @@ export default function OrderInvoiceDialog({
   const [note, setNote] = useState('');
   const [voidingItemId, setVoidingItemId] = useState<number | null>(null);
   const [voidReason, setVoidReason] = useState('');
+  /*
+   * Ô lý do huỷ món phải sẵn sàng để gõ ngay khi mở (thu ngân đang đứng ở bàn khách), nhưng
+   * `autoFocus` bị `jsx-a11y/no-autofocus` chặn vì nó cướp focus mà không báo trước, và trong một
+   * dialog có nhiều ô thì nó đánh nhau với focus trap của Radix. Focus bằng ref trong effect: chỉ
+   * chạy khi thật sự mở ô huỷ một món cụ thể, và nhường cho focus trap xử lý phần còn lại.
+   */
+  const voidReasonRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (voidingItemId !== null) voidReasonRef.current?.focus();
+  }, [voidingItemId]);
   const [transferTargetId, setTransferTargetId] = useState<string>('');
   const [transferReason, setTransferReason] = useState('');
   const [mergeTargetId, setMergeTargetId] = useState<string>('');
@@ -442,7 +452,7 @@ export default function OrderInvoiceDialog({
                         {voidingItemId === item.id && (
                           <div className="mt-2 space-y-2">
                             <Input
-                              autoFocus
+                              ref={voidReasonRef}
                               value={voidReason}
                               placeholder="Lý do huỷ món"
                               onChange={(event) =>

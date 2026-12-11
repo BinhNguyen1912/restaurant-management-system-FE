@@ -229,52 +229,60 @@ export const columns: ColumnDef<ReminderItem>[] = [
   {
     id: 'actions',
     enableHiding: false,
-    cell: ({ row, table }) => {
-      const reminder = row.original;
-      const { setReminderIdEdit, setReminderDelete, setReminderViewLogs } =
-        useContext(ReminderTableContext);
-
-      const openEdit = () => {
-        setReminderIdEdit(reminder.id);
-      };
-
-      const openDelete = () => {
-        setReminderDelete(reminder);
-      };
-
-      const openViewLogs = () => {
-        setReminderViewLogs(reminder);
-      };
-
-      return (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="h-8 w-8 p-0">
-              <span className="sr-only">Open menu</span>
-              <DotsHorizontalIcon className="h-4 w-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuLabel>{tr('Thao tác')}</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={openViewLogs}>
-              <Eye className="mr-2 h-4 w-4" />
-              Xem logs
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={openEdit}>
-              <Edit className="mr-2 h-4 w-4" />
-              <T>Sửa</T>
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={openDelete} className="text-destructive">
-              <Trash2 className="mr-2 h-4 w-4" />
-              <T>Xóa</T>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      );
-    },
+    /*
+     * `cell` phải là component, không phải arrow trả JSX.
+     *
+     * Trước đây phần thân này gọi `useContext` trực tiếp trong `cell`, nên React coi đó là một hàm
+     * thường và báo `rules-of-hooks`. Tách ra `ReminderActionsCell` để hook nằm trong component thật
+     * — sửa đúng nguyên nhân thay vì tắt rule.
+     */
+    cell: ({ row }) => <ReminderActionsCell reminder={row.original} />,
   },
 ];
+
+function ReminderActionsCell({ reminder }: { reminder: ReminderItem }) {
+  const { setReminderIdEdit, setReminderDelete, setReminderViewLogs } =
+    useContext(ReminderTableContext);
+
+  const openEdit = () => {
+    setReminderIdEdit(reminder.id);
+  };
+
+  const openDelete = () => {
+    setReminderDelete(reminder);
+  };
+
+  const openViewLogs = () => {
+    setReminderViewLogs(reminder);
+  };
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" className="h-8 w-8 p-0">
+          <span className="sr-only">Open menu</span>
+          <DotsHorizontalIcon className="h-4 w-4" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuLabel>{tr('Thao tác')}</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={openViewLogs}>
+          <Eye className="mr-2 h-4 w-4" />
+          Xem logs
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={openEdit}>
+          <Edit className="mr-2 h-4 w-4" />
+          <T>Sửa</T>
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={openDelete} className="text-destructive">
+          <Trash2 className="mr-2 h-4 w-4" />
+          <T>Xóa</T>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
 
 function AlertDialogDeleteReminder({
   reminderDelete,

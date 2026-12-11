@@ -170,8 +170,9 @@ export default function AreaTags({
           <AlertDialogHeader>
             <AlertDialogTitle>{t('Xác nhận xóa')}</AlertDialogTitle>
             <AlertDialogDescription>
-              Bạn có chắc chắn muốn xóa khu vực "{areaToDelete?.name}"? Hành
-              động này không thể hoàn tác.
+              Bạn có chắc chắn muốn xóa khu vực {'"'}
+              {areaToDelete?.name}
+              {'"'}? Hành động này không thể hoàn tác.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

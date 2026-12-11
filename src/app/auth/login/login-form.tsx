@@ -100,17 +100,33 @@ function Login() {
   async function onSubmit(values: LoginBodyType) {
     if (loginMutation.isPending) return;
     try {
-      const resuft = await loginMutation.mutateAsync(values);
+      const result = await loginMutation.mutateAsync(values);
+
+      /*
+       * Kiểm tra payload trước khi dùng, không dùng `!` để ép kiểu.
+       *
+       * Trước đây là `resuft?.payload?.accessToken!`: nếu BE trả 200 mà thiếu token (đổi hợp đồng
+       * API, proxy cắt body) thì `!` chỉ tắt cảnh báo của TypeScript, còn lúc chạy
+       * `setAccessTokenFormLocalStorage(undefined)` ghi chuỗi rỗng vào localStorage — người dùng
+       * vào được trang nhưng mọi request sau đều 401, và không có dấu vết nào nói vì sao.
+       */
+      const payload = result?.payload;
+      if (!payload?.accessToken || !payload.refreshToken || !payload.user) {
+        toast.error(
+          t('Đăng nhập thất bại: máy chủ không trả về phiên làm việc'),
+        );
+        return;
+      }
 
       toast.success(t('Đăng nhập thành công'));
 
-      setAccessTokenFormLocalStorage(resuft?.payload?.accessToken!);
-      setRefreshTokenFormLocalStorage(resuft?.payload?.refreshToken!);
+      setAccessTokenFormLocalStorage(payload.accessToken);
+      setRefreshTokenFormLocalStorage(payload.refreshToken);
 
-      setRole(resuft?.payload?.user.roleName as RoleType);
-      setSocket(generateSocketIo(resuft?.payload?.accessToken!));
+      setRole(payload.user.roleName as RoleType);
+      setSocket(generateSocketIo(payload.accessToken));
       route.push(
-        resuft?.payload?.user.roleName === Role.STAFF
+        payload.user.roleName === Role.STAFF
           ? '/manage/cash-shifts'
           : '/manage/dashboard',
       );

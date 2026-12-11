@@ -52,8 +52,17 @@ export default function MobileCartModal({
 
   return (
     <div className="fixed inset-0 z-50">
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/50" onClick={onClose} />
+      {/*
+       * Backdrop là nút đóng. Trước đây là `<div onClick>`: bấm được bằng chuột nhưng người dùng
+       * bàn phím không đóng được giỏ hàng. `<button>` cho sẵn focus + Enter/Space, và `aria-label`
+       * để trình đọc màn hình biết nút này làm gì (backdrop không có chữ).
+       */}
+      <button
+        type="button"
+        aria-label={t('Đóng giỏ hàng')}
+        className="absolute inset-0 bg-black/50 cursor-default"
+        onClick={onClose}
+      />
 
       {/* Modal */}
       <div className="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl max-h-[80vh] overflow-hidden">

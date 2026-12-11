@@ -151,12 +151,20 @@ export default function AdminMessageNotifications() {
                 {unreadMessages.map((message: any) => (
                   <div
                     key={message.id}
-                    className={`p-4 rounded-lg border cursor-pointer transition-colors ${
+                    role="checkbox"
+                    aria-checked={selectedMessageIds.includes(message.id)}
+                    tabIndex={0}
+                    className={`p-4 rounded-lg border cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                       selectedMessageIds.includes(message.id)
                         ? 'border-blue-500 bg-blue-50'
                         : 'border-gray-200 hover:border-gray-300'
                     }`}
                     onClick={() => toggleMessageSelection(message.id)}
+                    onKeyDown={(event) => {
+                      if (event.key !== 'Enter' && event.key !== ' ') return;
+                      event.preventDefault();
+                      toggleMessageSelection(message.id);
+                    }}
                   >
                     <div className="flex items-start justify-between">
                       <div className="flex-1">

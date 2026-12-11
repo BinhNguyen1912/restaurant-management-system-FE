@@ -112,11 +112,20 @@ export function FoodCarousel({ search }: { search: string }) {
           </button>
         )}
       </p>
+      {/*
+       * Vùng cuộn bằng phím mũi tên nên phải nhận được focus — đây là "scrollable region" đúng
+       * chuẩn ARIA APG: `role="region"` + `tabIndex=0` + phím mũi tên. ESLint `jsx-a11y` không có
+       * khái niệm "scrollable region" nên báo `no-noninteractive-element-interactions`; đây là giới
+       * hạn của rule, không phải lỗi thật. Tắt rule ở đúng ba dòng này thay vì đổi role thành thứ
+       * sai nghĩa (`group`/`application`) chỉ để lọt lint.
+       */}
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
       <div
         ref={railRef}
         className="rail"
         role="region"
         aria-label="Danh sách món — dùng phím mũi tên để cuộn"
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
         {...drag}
         onKeyDown={(event) => {
@@ -252,11 +261,14 @@ export function EditorialGallery() {
         <br />
         <em>từng câu chuyện.</em>
       </h2>
+      {/* Cùng lý do như băng chuyền món ở trên: scrollable region đúng chuẩn ARIA APG. */}
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
       <div
         className="gallery-carousel reveal"
         role="region"
         aria-label="Khoảnh khắc Qrder — ảnh minh họa"
-        aria-roledescription="carousel"
+        aria-roledescription="băng chuyền ảnh"
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
         onKeyDown={(event) => {
           if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {

@@ -534,8 +534,16 @@ export default function EditReminder({
                         <PopoverContent className="w-full p-0" align="start">
                           <div className="p-2 space-y-2 max-h-[300px] overflow-y-auto">
                             <div
-                              className="flex items-center space-x-2 p-2 rounded-md hover:bg-accent cursor-pointer"
+                              role="button"
+                              tabIndex={0}
+                              className="flex items-center space-x-2 p-2 rounded-md hover:bg-accent cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                               onClick={() => {
+                                handleChange('assigned_role', undefined);
+                              }}
+                              onKeyDown={(event) => {
+                                if (event.key !== 'Enter' && event.key !== ' ')
+                                  return;
+                                event.preventDefault();
                                 handleChange('assigned_role', undefined);
                               }}
                             >
@@ -556,7 +564,30 @@ export default function EditReminder({
                               return (
                                 <div
                                   key={role.id}
-                                  className="flex items-center space-x-2 p-2 rounded-md hover:bg-accent cursor-pointer"
+                                  role="button"
+                                  tabIndex={0}
+                                  className="flex items-center space-x-2 p-2 rounded-md hover:bg-accent cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                  onKeyDown={(event) => {
+                                    if (
+                                      event.key !== 'Enter' &&
+                                      event.key !== ' '
+                                    )
+                                      return;
+                                    event.preventDefault();
+                                    const currentRoles =
+                                      formData.assigned_role || [];
+                                    const isSelected = currentRoles.includes(
+                                      role.id,
+                                    );
+                                    handleChange(
+                                      'assigned_role',
+                                      isSelected
+                                        ? currentRoles.filter(
+                                            (id) => id !== role.id,
+                                          )
+                                        : [...currentRoles, role.id],
+                                    );
+                                  }}
                                   onClick={() => {
                                     const currentRoles =
                                       formData.assigned_role || [];

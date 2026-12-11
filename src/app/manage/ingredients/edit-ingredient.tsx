@@ -237,7 +237,12 @@ export default function EditIngredient({
                           )}
 
                           {!field.value && (
-                            <div
+                            // `<button>` chứ không `<div onClick>`: khung "Thêm ảnh" này bấm được bằng
+                            // chuột nhưng trước đây KHÔNG bấm được bằng bàn phím — người dùng chỉ có bàn
+                            // phím không thêm được ảnh cho nguyên liệu. `<button>` có sẵn focus, Enter và
+                            // Space, nên không cần tự gắn `tabIndex` + `onKeyDown`.
+                            <button
+                              type="button"
                               className="aspect-square rounded-lg border-2 border-dashed border-gray-300 flex flex-col items-center justify-center cursor-pointer hover:border-gray-400 transition-colors"
                               onClick={() => imageInputRef.current?.click()}
                             >
@@ -245,7 +250,7 @@ export default function EditIngredient({
                               <span className="text-xs text-muted-foreground">
                                 <T>Thêm ảnh</T>
                               </span>
-                            </div>
+                            </button>
                           )}
                         </div>
 

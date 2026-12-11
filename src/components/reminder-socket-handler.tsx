@@ -76,7 +76,7 @@ export default function ReminderSocketHandler() {
         // Xóa src để đảm bảo dừng hẳn
         try {
           reminderAudioRef.current.removeAttribute('src');
-          // @ts-ignore
+          // Gán chuỗi rỗng để dừng audio; trình duyệt chấp nhận, không cần ép kiểu.
           reminderAudioRef.current.src = '';
           reminderAudioRef.current.load();
         } catch {}

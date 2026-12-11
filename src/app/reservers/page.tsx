@@ -125,11 +125,15 @@ export default function TableSelectionPage() {
     <div className="flex flex-col h-screen">
       {/* Chọn khu vực */}
       <div className="p-2 bg-gray-100 flex items-center gap-4">
-        <label className="block mb-1 font-semibold text-gray-700">
+        <label
+          htmlFor="area-select"
+          className="block mb-1 font-semibold text-gray-700"
+        >
           <T>Khu vực:</T>
         </label>
         <div className="relative inline-block w-64">
           <select
+            id="area-select"
             value={currentArea ?? ''}
             onChange={(e) => setCurrentArea(Number(e.target.value))}
             className="w-full px-4 py-2 pr-8 border rounded-lg shadow-md appearance-none bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400"

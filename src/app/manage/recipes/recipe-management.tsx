@@ -278,12 +278,20 @@ export default function RecipeManagement() {
               {products.map((product) => (
                 <div
                   key={product.id}
-                  className={`p-4 border rounded-lg cursor-pointer transition-colors ${
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={selectedProductId === product.id}
+                  className={`p-4 border rounded-lg cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     selectedProductId === product.id
                       ? 'border-blue-500 bg-blue-50'
                       : 'border-gray-200 hover:border-gray-300'
                   }`}
                   onClick={() => setSelectedProductId(product.id)}
+                  onKeyDown={(event) => {
+                    if (event.key !== 'Enter' && event.key !== ' ') return;
+                    event.preventDefault();
+                    setSelectedProductId(product.id);
+                  }}
                 >
                   <h3 className="font-semibold">{product.name}</h3>
                   <p className="text-sm text-gray-600">
@@ -306,12 +314,20 @@ export default function RecipeManagement() {
                 {skus.map((sku) => (
                   <div
                     key={sku.id}
+                    role="button"
+                    tabIndex={0}
+                    aria-pressed={selectedSkuId === sku.id}
                     className={`p-3 border rounded-lg cursor-pointer transition-colors ${
                       selectedSkuId === sku.id
                         ? 'border-green-500 bg-green-50'
                         : 'border-gray-200 hover:border-gray-300'
                     }`}
                     onClick={() => {
+                      setSelectedSkuId(sku.id);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key !== 'Enter' && event.key !== ' ') return;
+                      event.preventDefault();
                       setSelectedSkuId(sku.id);
                     }}
                   >

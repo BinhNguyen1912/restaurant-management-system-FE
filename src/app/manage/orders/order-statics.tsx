@@ -339,10 +339,20 @@ export default function OrderStatics({
               }
 
               return (
+                /*
+                 * Thẻ bàn bấm được để xem đơn của bàn đó. Trước đây chỉ có `onClick` trên `<div>`, nên
+                 * người dùng bàn phím không mở được đơn của bàn nào. Đổi hẳn sang `<button>` sẽ phá
+                 * layout (thẻ chứa tooltip và badge, `<button>` không lồng được phần tử tương tác
+                 * bên trong), nên giữ `<div>` và bổ sung đúng thứ còn thiếu: `role="button"`,
+                 * `tabIndex`, và Enter/Space.
+                 */
                 <div
                   key={table.id}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`${table.name} — ${table.seats} chỗ`}
                   className={cn(
-                    'text-sm flex items-stretch gap-2 border p-2 rounded-md cursor-pointer transition-colors',
+                    'text-sm flex items-stretch gap-2 border p-2 rounded-md cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
                     {
                       'bg-secondary': !isEmptyTable,
                       'border-transparent': !isEmptyTable,
@@ -350,6 +360,12 @@ export default function OrderStatics({
                     },
                   )}
                   onClick={() => {
+                    setSelectedTableId(table.id);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key !== 'Enter' && event.key !== ' ') return;
+                    // Space cuộn trang theo mặc định — chặn lại để hành vi giống `<button>`.
+                    event.preventDefault();
                     setSelectedTableId(table.id);
                   }}
                 >

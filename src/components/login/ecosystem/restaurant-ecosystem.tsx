@@ -220,7 +220,13 @@ export function RestaurantEcosystem({ className }: { className?: string }) {
                 onFocus={() => holdModule(module.key)}
                 onBlur={() => setHovered(null)}
                 tabIndex={0}
-                role="img"
+                /*
+                 * `role="button"` chứ không `role="img"`: phần tử này nhận focus và phản ứng với
+                 * pointer/focus để giữ module đang xem, nên nó là điều khiển chứ không phải ảnh
+                 * trang trí. `img` khiến trình đọc màn hình đọc nó như một hình và ESLint chặn
+                 * `tabIndex` trên phần tử không tương tác.
+                 */
+                role="button"
                 aria-label={`${module.label}. ${module.description}`}
               >
                 {/* Lớp xoay ngược: icon luôn thẳng đứng dù vành quay. */}

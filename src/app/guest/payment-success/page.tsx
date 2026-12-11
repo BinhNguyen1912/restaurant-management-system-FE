@@ -85,7 +85,7 @@ function PaymentSuccessContent() {
             <T>Thanh toán thành công!</T>
           </DialogTitle>
           <DialogDescription className="text-sm text-center mt-4">
-            <T>Cảm ơn quý khách đã sử dụng dịch vụ của tại B'Restaurant</T>
+            <T>Cảm ơn quý khách đã sử dụng dịch vụ của tại B&apos;Restaurant</T>
           </DialogDescription>
         </DialogHeader>
 

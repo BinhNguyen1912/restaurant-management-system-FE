@@ -84,7 +84,7 @@ export default function NavLinks({
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
         >
           <Package2 className="h-4 w-4" />
-          <span className="sr-only">B'Restaurant</span>
+          <span className="sr-only">B&apos;Restaurant</span>
         </Link>
         <span
           className={cn('text-sm font-semibold', labelClass)}

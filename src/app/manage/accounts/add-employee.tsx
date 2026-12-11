@@ -84,7 +84,7 @@ export default function AddEmployee() {
       return;
     }
     try {
-      let body: any = {
+      const body: any = {
         email: value.email,
         password: value.password,
         phoneNumber: value.phoneNumber,

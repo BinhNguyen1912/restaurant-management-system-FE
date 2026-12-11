@@ -458,8 +458,12 @@ export default function TableManagementPage() {
     <div className="flex h-screen">
       {/* Overlay for closing sidebar when clicking outside */}
       {isSidebarOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-black/0"
+        // Lớp phủ bấm-để-đóng: `<button>` để đóng được bằng bàn phím và có nhãn cho trình đọc
+        // màn hình (lớp phủ không có chữ). `bg-black/0` giữ nguyên — nó trong suốt có chủ ý.
+        <button
+          type="button"
+          aria-label={t('Đóng bảng điều khiển')}
+          className="fixed inset-0 z-40 bg-black/0 cursor-default"
           onClick={() => setIsSidebarOpen(false)}
         />
       )}

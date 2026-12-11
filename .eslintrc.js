@@ -17,7 +17,12 @@ module.exports = {
     node: true,
     jest: true,
   },
-  ignorePatterns: ['.eslintrc.js', 'generated', '.prisma'],
+  /*
+   * `src/components/reui` là mã copy từ registry shadcn/REUI (xem `components.json`). Sửa tay vào
+   * đó sẽ mất ở lần cập nhật sau, và mỗi tệp ở đó dài hàng nghìn dòng với cách viết riêng — không
+   * phải chỗ để áp quy ước của dự án. Bỏ qua khỏi lint thay vì sửa.
+   */
+  ignorePatterns: ['.eslintrc.js', 'generated', '.prisma', 'src/components/reui'],
   rules: {
     'prettier/prettier': 'error',
     '@typescript-eslint/no-unused-vars': 'warn',

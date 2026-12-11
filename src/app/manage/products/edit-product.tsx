@@ -445,7 +445,9 @@ export default function EditProduct({
                           ))}
 
                           {images.length + pendingImages.length < 10 && (
-                            <div
+                            // `<button>`: khung "Thêm ảnh" trước đây chỉ bấm được bằng chuột.
+                            <button
+                              type="button"
                               className="aspect-square rounded-lg border-2 border-dashed border-gray-300 flex flex-col items-center justify-center cursor-pointer hover:border-gray-400 transition-colors"
                               onClick={() => imageInputRef.current?.click()}
                             >
@@ -453,7 +455,7 @@ export default function EditProduct({
                               <span className="text-xs text-muted-foreground">
                                 <T>Thêm ảnh</T>
                               </span>
-                            </div>
+                            </button>
                           )}
                         </div>
 

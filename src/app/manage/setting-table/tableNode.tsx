@@ -38,7 +38,21 @@ export default function TableNode({ data, selected }: TableNodeProps) {
 
   return (
     <>
-      <div className="relative" onClick={handleNodeClick}>
+      {/*
+       * Node bàn trong sơ đồ: bấm để chọn. Cần role + tabIndex + Enter/Space để chọn được bằng bàn
+       * phím; trước đây chỉ bấm được bằng chuột.
+       */}
+      <div
+        className="relative"
+        role="button"
+        tabIndex={0}
+        onClick={handleNodeClick}
+        onKeyDown={(event) => {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          event.preventDefault();
+          handleNodeClick();
+        }}
+      >
         <Handle
           type="target"
           position={Position.Top}
