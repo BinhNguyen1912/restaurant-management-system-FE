@@ -346,23 +346,63 @@
   width: 35%;
   transition: width 0.2s;
 }
+/*
+ * Khối "Chậm lại / Thưởng thức" (layer 3).
+ *
+ * Trước đây là grid tràn viền: ảnh dính sát mép trái, chữ sát mép phải, nên nó đọc như một banner
+ * dán lên chứ không phải một khối trong cùng nhịp với các layer khác (`.values`, `.regions`,
+ * `.gallery` đều `padding: 90px 6%`). Thêm cùng nhịp đó, và bo góc để nó là một "khung" thật.
+ *
+ * Dùng `padding` trên chính section (không bọc thêm div) để không phải sửa JSX: hai cột vẫn là con
+ * trực tiếp của grid.
+ */
 .qrder-editorial .editorial-content .feature {
   display: grid;
   grid-template-columns: 1.15fr 0.85fr;
   background: #e8e1d1;
+  /*
+   * `background` giữ trên toàn khối nhưng phần nhìn thấy là "tấm" bên trong — dùng
+   * `background-clip` để màu chỉ nằm trong vùng có padding, phần ngoài trong suốt (nền giấy của
+   * trang lộ ra), nhờ vậy khối trông như được đặt vào trang chứ không phải dải màu chạy hết bề ngang.
+   */
+  padding: 90px 6%;
+  gap: 0;
   min-height: 620px;
+  /*
+   * `padding` tạo nhịp với các layer khác, nhưng khi màu nền trải hết section thì nó thành một dải
+   * chạy sát mép màn hình. Đặt màu lên chính hai cột bên trong (ảnh + bài) thay vì section, rồi bo
+   * góc hai đầu: khối trông như một tấm được đặt vào trang, và không cần `background-clip` (thứ gây
+   * ra viền hở ở góc khi bo tròn).
+   */
+  background: transparent;
 }
 .qrder-editorial .editorial-content .feature-photo {
   background: #777b5c url('/qrder-editorial/chef.jpg') center/cover;
   min-height: 440px;
+  border-radius: 6px 0 0 6px;
 }
 .qrder-editorial .editorial-content .feature article {
   padding: 12% 10%;
   align-self: center;
+  background: #e8e1d1;
+  border-radius: 0 6px 6px 0;
 }
 .qrder-editorial .editorial-content .feature p {
   max-width: 450px;
   font-size: 18px;
+}
+/*
+ * Tiêu đề của khối này ngắn và có chủ đích xuống dòng bằng `<br>`, nên không được để trình duyệt
+ * tự ngắt thêm: ở cột hẹp nó từng thành "Chậm lại. / Thưởng / thức." (ba dòng, chữ "thức" lẻ loi).
+ */
+.qrder-editorial .editorial-content .feature h2 {
+  white-space: nowrap;
+  font-size: clamp(34px, 4.2vw, 64px);
+}
+@media (max-width: 900px) {
+  .qrder-editorial .editorial-content .feature h2 {
+    white-space: normal;
+  }
 }
 .qrder-editorial .editorial-content .closing {
   text-align: center;

@@ -64,13 +64,32 @@ function EditorialIntro({ onDone }: { onDone: () => void }) {
   );
 }
 
+const INTRO_SEEN_KEY = 'qrder-intro-seen';
+
 export default function HomePage() {
   const rootRef = useRef<HTMLDivElement>(null);
-  const [intro, setIntro] = useState(true);
+  /*
+   * `null` = chưa quyết định (server + lần render đầu ở client).
+   *
+   * Không thể đọc sessionStorage trong `useState` khởi tạo: server luôn render "có intro", client
+   * đọc storage có thể ra "không intro" ⇒ hydration mismatch, React vứt cả cây và render lại (thấy
+   * rõ là nháy trắng). Vì vậy mặc định `null` (chưa hiện intro), rồi bật trong effect nếu chưa xem.
+   *
+   * Dùng `sessionStorage` chứ không `localStorage`: mỗi phiên mở web mới thấy hiệu ứng giới thiệu
+   * một lần, F5 hay điều hướng trong cùng tab thì không; và người mở tab mới vẫn thấy. Đây đúng ý
+   * "chỉ xuất hiện 1 lần khi vào web".
+   */
+  const [intro, setIntro] = useState<boolean | null>(null);
   const [search, setSearch] = useState('');
   const [motionReady, setMotionReady] = useState(false);
   useEditorialMotion(rootRef);
   useEffect(() => setMotionReady(true), []);
+
+  // Bật intro một lần mỗi phiên; xem rồi (hoặc bấm "Bỏ qua") thì ghi cờ để lần sau vào thẳng.
+  useEffect(() => {
+    const seen = window.sessionStorage.getItem(INTRO_SEEN_KEY) === '1';
+    setIntro(!seen);
+  }, []);
   // globals.css sets `overflow-x: hidden` on body, which turns it into a scroll
   // container and breaks the story's `position: sticky` (a large blank gap while
   // scrolling). `clip` prevents sideways overflow without that side effect. The
@@ -80,9 +99,16 @@ export default function HomePage() {
     return () => document.body.classList.remove('qrder-home-body');
   }, []);
   // Stable identity keeps the intro timeout independent of menu/query renders.
-  const finishIntro = useRef(() => setIntro(false)).current;
+  const finishIntro = useRef(() => {
+    window.sessionStorage.setItem(INTRO_SEEN_KEY, '1');
+    setIntro(false);
+  }).current;
   // react-dom 18.3 drops a literal `inert={true}` on a DOM element; the empty-string
   // form is what actually renders the attribute the browser honours.
+  /*
+   * `intro === null` là lúc chưa biết có hiện hay không: KHÔNG được chặn tương tác, nếu không trang
+   * sẽ trơ ra với người đã xem intro (storage nói không hiện, nhưng `null` bị hiểu là "đang hiện").
+   */
   const behindIntro = intro ? ({ inert: '' } as Record<string, unknown>) : {};
 
   return (
@@ -90,7 +116,7 @@ export default function HomePage() {
       ref={rootRef}
       className={`qrder-editorial${intro ? ' intro-running' : ''}`}
     >
-      {intro && <EditorialIntro onDone={finishIntro} />}
+      {intro === true && <EditorialIntro onDone={finishIntro} />}
       {/* Everything under the opaque intro is hidden from tab order until it ends. */}
       <div className="editorial-content" {...behindIntro}>
         <a className="editorial-skip" href="#menu">

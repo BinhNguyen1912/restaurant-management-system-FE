@@ -619,7 +619,11 @@ test(
         'hidden header still reachable by keyboard',
       );
 
-      for (let step = 0; step < 6; step += 1) {
+      /*
+       * Phải lùi về DƯỚI ngưỡng ẩn, không chỉ lùi vài bước: ngưỡng là ~1 màn hình (`hideAfter`), nên
+       * lùi 6×300 từ 3600 vẫn còn ở 1800 — thanh đúng là vẫn ẩn. Cuộn về gần đỉnh rồi mới khẳng định.
+       */
+      for (let step = 0; step < 11; step += 1) {
         await page.mouse.wheel(0, -300);
         await page.waitForTimeout(50);
       }

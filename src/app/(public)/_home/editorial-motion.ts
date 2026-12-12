@@ -12,7 +12,21 @@ const clamp = (value: number) => Math.max(0, Math.min(1, value));
  * nó không che gì, và một thanh biến mất ngay khi vừa vào trang trông như trang bị lỗi.
  */
 const SCROLL_THRESHOLD = 6;
-const HIDE_AFTER = 120;
+/*
+ * Ẩn thanh chỉ sau khi đã cuộn qua khỏi vùng hero + đổi màu.
+ *
+ * `HIDE_AFTER` từng là 120px, nhỏ hơn nhiều so với chỗ thanh đổi từ nền tối sang nền giấy (nó bám
+ * theo mép khối story, cỡ 600–800px ở màn 900px cao). Hệ quả: vừa cuộn vài trăm pixel là thanh biến
+ * mất, và hiệu ứng "tan vào nền giấy" không bao giờ được nhìn thấy — người dùng chỉ thấy thanh tối
+ * đột ngột mất. Ngưỡng này phải lớn hơn `start` (0.37 × chiều cao màn), nên tính theo màn hình chứ
+ * không hằng số tuyệt đối.
+ */
+/*
+ * Phải nằm SAU khi thanh đã đổi xong sang nền giấy, tức sau khi hero ra khỏi màn hình: hiệu ứng đổi
+ * màu chạy trong khoảng cuối của hero, nên ngưỡng ẩn theo hướng cuộn phải lớn hơn chiều cao hero.
+ * Nếu nhỏ hơn, thanh biến mất đúng lúc đang đổi màu — nhìn như "mất hiệu ứng".
+ */
+const hideAfter = () => window.innerHeight * 1.02;
 const ease = (value: number) => {
   const t = clamp(value);
   return t * t * (3 - 2 * t);
@@ -108,7 +122,7 @@ export function useEditorialMotion(rootRef: RefObject<HTMLDivElement>) {
     const trackDirection = () => {
       const y = window.scrollY;
       const delta = y - lastY;
-      if (y <= HIDE_AFTER) {
+      if (y <= hideAfter()) {
         navHidden = false;
       } else if (delta > SCROLL_THRESHOLD) {
         navHidden = true;
@@ -161,18 +175,34 @@ export function useEditorialMotion(rootRef: RefObject<HTMLDivElement>) {
 
       const height = header.offsetHeight;
       const top = 18;
-      const start = Math.min(window.innerHeight * 0.37, 300);
-      const blend = ease(
-        (start - boundary) / Math.max(1, start - top - height),
-      );
       /*
-       * Ẩn/hiện do CHIỀU cuộn quyết định, không do vị trí khối story.
+       * Hai mốc, không phải một:
        *
-       * Trước đây `exit` còn phụ thuộc `boundary` (mép khối story), nên khi đã cuộn sâu qua story
-       * thì `boundary` rất âm và `exit` luôn = 1, kể cả vừa cuộn ngược lên: thanh kẹt ở trạng thái
-       * ẩn suốt phần còn lại của trang. Giờ chỉ `navHidden` (bật/tắt theo hướng cuộn) quyết định.
+       *  - `blend`: thanh đổi từ nền tối sang nền giấy. Mốc là **khi hero sắp hết**, tính từ chiều
+       *    cao hero chứ không phải từ mép khối story — story nằm ngay dưới hero nên mép của nó chỉ
+       *    chạm đỉnh sau khi đã cuộn hết 100vh, tức là quá muộn: thanh còn đang ở nền giấy trong khi
+       *    màn hình đã hiện nội dung tối. Vì vậy dùng `heroHeight`.
+       *  - `boundaryExit`: thanh trượt lên khi hero đã ra khỏi màn hình.
        */
-      const exit = navHidden ? 1 : 0;
+      const heroHeight = hero?.offsetHeight ?? window.innerHeight;
+      const blendStart = Math.max(1, heroHeight - window.innerHeight * 0.15);
+      const blend = ease((blendStart - boundary) / Math.max(1, blendStart));
+      /*
+       * Ẩn/hiện: HAI nguồn cộng lại, không phải một.
+       *
+       *  1. `boundaryExit` — hiệu ứng "tan vào nền giấy" theo mép khối story. Đây là hiệu ứng người
+       *     dùng thấy (thanh tối trượt lên và mờ dần đúng lúc tấm ảnh story chạm đỉnh). Bản sửa trước
+       *     đã bỏ nó đi, nên thanh biến mất đột ngột thay vì tan.
+       *  2. `directionExit` — ẩn khi cuộn xuống, hiện khi cuộn lên.
+       *
+       * Lấy max: cái nào muốn ẩn thì ẩn, nhưng cả hai đều là hàm liên tục của vị trí cuộn (khi
+       * `directionExit` bật thì nó = 1 ngay, và `boundaryExit` vẫn chạy mượt ở các vùng còn lại).
+       */
+      const boundaryExit = ease(
+        (heroHeight * 0.08 - boundary) / Math.max(1, height + top + 40),
+      );
+      const directionExit = navHidden ? 1 : 0;
+      const exit = Math.max(boundaryExit, directionExit);
       const dark = [34, 37, 30],
         paper = [248, 243, 233],
         light = [251, 241, 226];
