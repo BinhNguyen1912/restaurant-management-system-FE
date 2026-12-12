@@ -114,7 +114,7 @@ export default function HomePage() {
   return (
     <div
       ref={rootRef}
-      className={`qrder-editorial${intro ? ' intro-running' : ''}`}
+      className={`qrder-editorial qrder-homepage${intro ? ' intro-running' : ''}`}
     >
       {intro === true && <EditorialIntro onDone={finishIntro} />}
       {/* Everything under the opaque intro is hidden from tab order until it ends. */}

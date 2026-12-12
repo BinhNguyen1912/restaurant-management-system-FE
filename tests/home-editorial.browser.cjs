@@ -572,74 +572,123 @@ for (const path of ['/about', '/privacy-policy', '/term-of-service']) {
   );
 }
 
+for (const width of [390, 1440])
+  test(
+    `the pill header hides on downward scroll and returns on upward scroll at ${width}`,
+    { timeout: 90000 },
+    async () => {
+      // Regression: the header used to hide on the story boundary and never come back, because the
+      // exit blend was computed from the story's position instead of the scroll direction — once the
+      // story scrolled fully past, the header stayed translated out for the rest of the page.
+      const { page, context, errors } = await open({ width, height: 900 });
+      try {
+        const read = () =>
+          page.evaluate(() => {
+            const header = document.querySelector('.editorial-header');
+            const style = getComputedStyle(header);
+            return {
+              y: Math.round(window.scrollY),
+              opacity: Number(style.opacity),
+              inert: header.inert,
+            };
+          });
+
+        assert.equal(
+          (await read()).opacity,
+          1,
+          'header hidden at the top of the page',
+        );
+
+        for (let step = 0; step < 12; step += 1) {
+          await page.mouse.wheel(0, 300);
+          await page.waitForTimeout(50);
+        }
+        await page.waitForTimeout(350);
+        const scrolledDown = await read();
+        assert.ok(
+          scrolledDown.y > 1000,
+          'did not scroll far enough to test hiding',
+        );
+        assert.equal(
+          scrolledDown.opacity,
+          0,
+          'header still visible after scrolling down',
+        );
+        assert.equal(
+          scrolledDown.inert,
+          true,
+          'hidden header still reachable by keyboard',
+        );
+
+        // A small upward scroll must reveal navigation here, not only near the hero.
+        for (let step = 0; step < 2; step += 1) {
+          await page.mouse.wheel(0, -300);
+          await page.waitForTimeout(50);
+        }
+        await page.waitForTimeout(350);
+        const scrolledUp = await read();
+        assert.ok(scrolledUp.y < scrolledDown.y, 'did not scroll back up');
+        assert.ok(scrolledUp.y > 1500, 'must still be well below the hero');
+        assert.equal(
+          scrolledUp.opacity,
+          1,
+          'header did not return after scrolling up',
+        );
+        assert.equal(scrolledUp.inert, false, 'returned header is still inert');
+
+        assert.deepEqual(errors, []);
+      } finally {
+        await context.close();
+      }
+    },
+  );
+
 test(
-  'the pill header hides on downward scroll and returns on upward scroll',
+  'homepage layers from the menu onward sit in a centered container',
   { timeout: 90000 },
   async () => {
-    // Regression: the header used to hide on the story boundary and never come back, because the
-    // exit blend was computed from the story's position instead of the scroll direction — once the
-    // story scrolled fully past, the header stayed translated out for the rest of the page.
-    const { page, context, errors } = await open({ width: 1440, height: 900 });
-    try {
-      const read = () =>
-        page.evaluate(() => {
-          const header = document.querySelector('.editorial-header');
-          const style = getComputedStyle(header);
-          return {
-            y: Math.round(window.scrollY),
-            opacity: Number(style.opacity),
-            inert: header.inert,
-          };
-        });
-
-      assert.equal(
-        (await read()).opacity,
-        1,
-        'header hidden at the top of the page',
-      );
-
-      for (let step = 0; step < 12; step += 1) {
-        await page.mouse.wheel(0, 300);
-        await page.waitForTimeout(50);
+    for (const width of [390, 1440, 1920]) {
+      const { page, context } = await open({ width, height: 900 });
+      try {
+        for (const selector of [
+          '#menu',
+          '#philosophy',
+          '#regions',
+          '.spotlight',
+          '#gallery',
+          '.commitment',
+          '.qrder-home',
+          '#space',
+          '.closing',
+          'footer',
+        ]) {
+          const box = await page.locator(selector).boundingBox();
+          assert.ok(box, `missing ${selector}`);
+          assert.ok(
+            box.width <= 1201,
+            `${selector} exceeds 1200px at ${width}`,
+          );
+          assert.ok(box.x >= 15, `${selector} needs a left gutter at ${width}`);
+          assert.ok(
+            Math.abs(box.x - (width - box.x - box.width)) < 2,
+            `${selector} is not centered at ${width}`,
+          );
+        }
+        const hero = await page.locator('#home').boundingBox();
+        assert.ok(
+          Math.abs(hero.width - width) < 2,
+          'hero must stay full bleed',
+        );
+        assert.equal(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth + 1,
+          ),
+          true,
+          `horizontal overflow at ${width}`,
+        );
+      } finally {
+        await context.close();
       }
-      await page.waitForTimeout(350);
-      const scrolledDown = await read();
-      assert.ok(
-        scrolledDown.y > 1000,
-        'did not scroll far enough to test hiding',
-      );
-      assert.equal(
-        scrolledDown.opacity,
-        0,
-        'header still visible after scrolling down',
-      );
-      assert.equal(
-        scrolledDown.inert,
-        true,
-        'hidden header still reachable by keyboard',
-      );
-
-      /*
-       * Phải lùi về DƯỚI ngưỡng ẩn, không chỉ lùi vài bước: ngưỡng là ~1 màn hình (`hideAfter`), nên
-       * lùi 6×300 từ 3600 vẫn còn ở 1800 — thanh đúng là vẫn ẩn. Cuộn về gần đỉnh rồi mới khẳng định.
-       */
-      for (let step = 0; step < 11; step += 1) {
-        await page.mouse.wheel(0, -300);
-        await page.waitForTimeout(50);
-      }
-      await page.waitForTimeout(350);
-      const scrolledUp = await read();
-      assert.ok(scrolledUp.y < scrolledDown.y, 'did not scroll back up');
-      assert.equal(
-        scrolledUp.opacity,
-        1,
-        'header did not return after scrolling up',
-      );
-      assert.equal(scrolledUp.inert, false, 'returned header is still inert');
-
-      assert.deepEqual(errors, []);
-    } finally {
-      await context.close();
     }
   },
 );

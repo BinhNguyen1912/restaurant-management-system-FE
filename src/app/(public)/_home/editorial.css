@@ -78,6 +78,19 @@
 .qrder-editorial .editorial-content * {
   box-sizing: border-box;
 }
+
+/* Keep the first two immersive layers full bleed; frame every later layer.
+ * Scope to the homepage so shared editorial chrome/text routes stay unchanged.
+ * Do not add overflow to a wrapper: the story needs the viewport for sticky.
+ */
+.qrder-editorial.qrder-homepage
+  .editorial-content
+  > section:not(#home):not(#story),
+.qrder-editorial.qrder-homepage .editorial-content > footer,
+.qrder-editorial.qrder-homepage > .qrder-home {
+  width: min(1200px, calc(100% - clamp(32px, 8vw, 160px)));
+  margin-inline: auto;
+}
 .qrder-editorial {
   scroll-behavior: smooth;
 }

@@ -96,6 +96,7 @@ export function useEditorialMotion(rootRef: RefObject<HTMLDivElement>) {
      * `update`) để nó sống qua các khung hình và qua các lần đăng ký lại listener.
      */
     let navHidden = false;
+    let scrollingUp = false;
     let lastY = window.scrollY;
     const observer = new IntersectionObserver(
       (entries) => {
@@ -122,6 +123,7 @@ export function useEditorialMotion(rootRef: RefObject<HTMLDivElement>) {
     const trackDirection = () => {
       const y = window.scrollY;
       const delta = y - lastY;
+      if (Math.abs(delta) > SCROLL_THRESHOLD) scrollingUp = delta < 0;
       if (y <= hideAfter()) {
         navHidden = false;
       } else if (delta > SCROLL_THRESHOLD) {
@@ -187,22 +189,13 @@ export function useEditorialMotion(rootRef: RefObject<HTMLDivElement>) {
       const heroHeight = hero?.offsetHeight ?? window.innerHeight;
       const blendStart = Math.max(1, heroHeight - window.innerHeight * 0.15);
       const blend = ease((blendStart - boundary) / Math.max(1, blendStart));
-      /*
-       * Ẩn/hiện: HAI nguồn cộng lại, không phải một.
-       *
-       *  1. `boundaryExit` — hiệu ứng "tan vào nền giấy" theo mép khối story. Đây là hiệu ứng người
-       *     dùng thấy (thanh tối trượt lên và mờ dần đúng lúc tấm ảnh story chạm đỉnh). Bản sửa trước
-       *     đã bỏ nó đi, nên thanh biến mất đột ngột thay vì tan.
-       *  2. `directionExit` — ẩn khi cuộn xuống, hiện khi cuộn lên.
-       *
-       * Lấy max: cái nào muốn ẩn thì ẩn, nhưng cả hai đều là hàm liên tục của vị trí cuộn (khi
-       * `directionExit` bật thì nó = 1 ngay, và `boundaryExit` vẫn chạy mượt ở các vùng còn lại).
-       */
+      // Preserve the story-boundary dissolve on the way down, but upward scroll
+      // takes priority: navigation must remain reachable anywhere on the page.
       const boundaryExit = ease(
         (heroHeight * 0.08 - boundary) / Math.max(1, height + top + 40),
       );
       const directionExit = navHidden ? 1 : 0;
-      const exit = Math.max(boundaryExit, directionExit);
+      const exit = scrollingUp ? 0 : Math.max(boundaryExit, directionExit);
       const dark = [34, 37, 30],
         paper = [248, 243, 233],
         light = [251, 241, 226];
