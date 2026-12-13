@@ -31,6 +31,7 @@ import {
 } from '@/components/ui/table';
 import {
   LEDGER_REF_TYPE_LABEL,
+  ledgerRefTypeLabel,
   LedgerRefTypeValue,
 } from '@/app/ValidationSchemas/ledger-entry.schema';
 import {
@@ -48,10 +49,20 @@ const REF_TYPES: LedgerRefTypeValue[] = [
   'ORDER_PAID_CASH',
   'ORDER_PAID_VNPAY',
   'RESERVATION_DEPOSIT',
+  'RESERVATION_DEPOSIT_FORFEIT',
+  'RESERVATION_DEPOSIT_REFUND',
   'DEPOSIT_SETTLED',
   'REFUND',
   'REVERSAL',
   'CASH_VARIANCE',
+  'VNPAY_SETTLEMENT',
+  'ORDER_COGS',
+  'CASH_MOVEMENT',
+  'SHIFT_OPENING_FLOAT',
+  'STOCK_ADJUSTMENT',
+  'ORDER_PAID_STAFF_ACCOUNT',
+  'STAFF_RECEIVABLE_SETTLE',
+  'ORDER_INVENTORY_RECEIPT',
 ];
 
 const formatTime = (value: string | null) =>
@@ -132,7 +143,7 @@ export default function LedgerJournal() {
              */}
             {report?.ok
               ? t(
-                  'Tổng Nợ đang bằng Tổng Có, mọi bút toán đủ dòng và mọi khoản đã thu tiền đều đã ghi sổ. Không cần xử lý thêm.',
+                  'Tổng Nợ đang bằng Tổng Có và mọi bút toán đã ghi đều đủ dòng. Mọi khoản đã thu tiền ở chi nhánh đang hoạt động đều có bút toán.',
                 )
               : [
                   t('Có chỗ chưa khớp'),
@@ -226,6 +237,13 @@ export default function LedgerJournal() {
                   <li>
                     <b>{report.paidPaymentsWithoutEntry}</b> payment đã SUCCESS
                     nhưng chưa có bút toán
+                    {(report.unpostedPayments ?? []).length <
+                    report.paidPaymentsWithoutEntry ? (
+                      <span className="text-muted-foreground">
+                        {' '}
+                        {t('(bảng dưới chỉ liệt kê 50 khoản mới nhất)')}
+                      </span>
+                    ) : null}
                   </li>
                 ) : null}
               </ul>
@@ -238,7 +256,7 @@ export default function LedgerJournal() {
                       {t('Tiền đã thu nhưng sổ chưa ghi')}
                     </span>
                     <Badge variant="secondary">
-                      {(report.unpostedPayments ?? []).length}
+                      {report.paidPaymentsWithoutEntry}
                     </Badge>
                   </div>
                   <Table>
@@ -457,7 +475,7 @@ export default function LedgerJournal() {
                         </TableCell>
                         <TableCell>{formatTime(entry.occurredAt)}</TableCell>
                         <TableCell>
-                          {LEDGER_REF_TYPE_LABEL[entry.refType]}{' '}
+                          {ledgerRefTypeLabel(entry.refType)}{' '}
                           <span className="text-xs text-muted-foreground">
                             #{entry.refId}
                           </span>
