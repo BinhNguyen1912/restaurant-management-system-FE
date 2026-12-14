@@ -79,13 +79,13 @@
   box-sizing: border-box;
 }
 
-/* Keep the first two immersive layers full bleed; frame every later layer.
+/* Keep the immersive opening and closing layers full bleed; frame the rest.
  * Scope to the homepage so shared editorial chrome/text routes stay unchanged.
  * Do not add overflow to a wrapper: the story needs the viewport for sticky.
  */
 .qrder-editorial.qrder-homepage
   .editorial-content
-  > section:not(#home):not(#story),
+  > section:not(#home):not(#story):not(.closing),
 .qrder-editorial.qrder-homepage .editorial-content > footer,
 .qrder-editorial.qrder-homepage > .qrder-home {
   width: min(1200px, calc(100% - clamp(32px, 8vw, 160px)));
@@ -102,6 +102,15 @@
     16px/1.5 'Onest',
     Arial,
     sans-serif;
+}
+/* One typeface across the landing page, including the embedded workflow.
+ * Leave shared editorial routes and the management app unchanged. */
+.qrder-editorial.qrder-homepage,
+.qrder-editorial.qrder-homepage :is(button, input, select, textarea),
+.qrder-editorial.qrder-homepage .qrder-home,
+.qrder-editorial.qrder-homepage .qrder-home *,
+.qrder-editorial.qrder-homepage .qrder-home .workflow * {
+  font-family: 'Lora', Georgia, serif;
 }
 .qrder-editorial .editorial-content a {
   color: inherit;
