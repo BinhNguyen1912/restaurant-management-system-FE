@@ -643,14 +643,27 @@ for (const width of [390, 1440])
     },
   );
 
+/*
+ * The whole landing page is a full-bleed editorial scroll.
+ *
+ * It used to wrap every layer from the menu down in a `min(1200px, ...)` frame so they lined up.
+ * That frame is gone: the dark bands (.values, .commitment, .closing) were being cut into panels
+ * stuck on a paper background, and .spotlight/.feature photos floated in from the screen edge.
+ * Now every layer and the footer reach the viewport edge, and each section owns its own padding.
+ *
+ * What must still hold is the part the frame was really protecting: content never runs flush to
+ * the screen edge, and nothing overflows horizontally.
+ */
 test(
-  'homepage layers from the menu onward sit in a centered container',
+  'homepage layers are full bleed while their content keeps a gutter',
   { timeout: 90000 },
   async () => {
     for (const width of [390, 1440, 1920]) {
       const { page, context } = await open({ width, height: 900 });
       try {
         for (const selector of [
+          '#home',
+          '#story',
           '#menu',
           '#philosophy',
           '#regions',
@@ -664,21 +677,64 @@ test(
         ]) {
           const box = await page.locator(selector).boundingBox();
           assert.ok(box, `missing ${selector}`);
+          assert.ok(box.x <= 1, `${selector} is not flush left at ${width}`);
           assert.ok(
-            box.width <= 1201,
-            `${selector} exceeds 1200px at ${width}`,
-          );
-          assert.ok(box.x >= 15, `${selector} needs a left gutter at ${width}`);
-          assert.ok(
-            Math.abs(box.x - (width - box.x - box.width)) < 2,
-            `${selector} is not centered at ${width}`,
+            Math.abs(box.width - width) < 2,
+            `${selector} is not full bleed at ${width} (${box.width}px)`,
           );
         }
-        const hero = await page.locator('#home').boundingBox();
-        assert.ok(
-          Math.abs(hero.width - width) < 2,
-          'hero must stay full bleed',
-        );
+
+        /*
+         * Full bleed is the band, not the text. Each layer's own padding must keep reading matter
+         * off the edges — the old frame satisfied this implicitly by being narrower.
+         */
+        const insets = await page.evaluate(() => {
+          const read = (selector) => {
+            const box = document
+              .querySelector(selector)
+              ?.getBoundingClientRect();
+            return box
+              ? {
+                  left: Math.round(box.x),
+                  right: Math.round(innerWidth - box.right),
+                }
+              : null;
+          };
+          return [
+            '#menu .section-heading',
+            '.values .values-intro',
+            '.commitment p',
+            '#space article h2',
+            'footer .footer-top',
+          ].map((selector) => ({ selector, box: read(selector) }));
+        });
+        for (const { selector, box } of insets) {
+          assert.ok(box, `missing content in ${selector}`);
+          assert.ok(
+            box.left >= 12,
+            `${selector} needs a left gutter at ${width} (${box.left}px)`,
+          );
+          assert.ok(
+            box.right >= 12,
+            `${selector} needs a right gutter at ${width} (${box.right}px)`,
+          );
+        }
+
+        /*
+         * On very wide screens the gutter is `max(6%, (100% - 1480px) / 2)`, so the reading measure
+         * stops growing instead of stretching a paragraph across a 2560px monitor.
+         */
+        for (const wide of [1920]) {
+          if (width !== wide) continue;
+          const heading = await page
+            .locator('#menu .section-heading')
+            .boundingBox();
+          assert.ok(
+            heading.width <= 1481,
+            `reading measure exceeds 1480px at ${width} (${heading.width}px)`,
+          );
+        }
+
         assert.equal(
           await page.evaluate(
             () => document.documentElement.scrollWidth <= innerWidth + 1,
@@ -692,6 +748,73 @@ test(
     }
   },
 );
+
+/*
+ * The footer is a real second navigation, not a copy of the header's.
+ *
+ * Regression: the narrow-width rule that drops the header's last nav link to make room for the
+ * search box was written as an unscoped `nav a:last-child`. Once the footer grew a `<nav>` of its
+ * own, that rule deleted the last link of every group — "Cách gọi món", "Đăng nhập", "Điều khoản
+ * dịch vụ" vanished at 390px, and the surviving links measured 0x0 in a collapsed grid column.
+ */
+for (const width of [390, 1440])
+  test(
+    `the footer keeps every grouped link readable at ${width}`,
+    { timeout: 90000 },
+    async () => {
+      const { page, context, errors } = await open({ width, height: 900 });
+      try {
+        const groups = await page.locator('footer .footer-group').count();
+        assert.ok(groups >= 3, `expected 3 footer groups, got ${groups}`);
+        const links = await page
+          .locator('footer .footer-group a')
+          .evaluateAll((nodes) =>
+            nodes.map((node) => {
+              const box = node.getBoundingClientRect();
+              return {
+                label: node.textContent.trim(),
+                width: Math.round(box.width),
+                height: Math.round(box.height),
+                display: getComputedStyle(node).display,
+              };
+            }),
+          );
+        assert.equal(links.length, 9, 'footer lost a grouped link');
+        for (const link of links) {
+          assert.notEqual(
+            link.display,
+            'none',
+            `${link.label} is display:none`,
+          );
+          assert.ok(
+            link.width > 0 && link.height > 0,
+            `${link.label} collapsed to ${link.width}x${link.height} at ${width}`,
+          );
+        }
+        /*
+         * Header và footer đều là `<nav>`, và bản sửa này không được phép làm mất link của bên
+         * nào. Footer là chỗ dễ vỡ: luật `nav a:last-child` không phạm vi từng xoá sạch cả 9 link
+         * footer ở 390px vì mỗi link nằm cuối một `<li>`. Header thì luôn đủ 6 link ở mọi bề
+         * ngang — thanh điều hướng xuống hàng riêng dưới 1500px nên không phải nhường chỗ nữa.
+         */
+        const headerLinks = await page
+          .locator('.editorial-header nav a')
+          .evaluateAll(
+            (nodes) =>
+              nodes.filter((node) => getComputedStyle(node).display !== 'none')
+                .length,
+          );
+        assert.equal(
+          headerLinks,
+          6,
+          `header nav kept the wrong number of links at ${width}`,
+        );
+        assert.deepEqual(errors, []);
+      } finally {
+        await context.close();
+      }
+    },
+  );
 
 const BOOKING_PATHS = ['/booking'];
 

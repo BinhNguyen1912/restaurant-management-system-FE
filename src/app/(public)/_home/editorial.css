@@ -79,18 +79,21 @@
   box-sizing: border-box;
 }
 
-/* Keep the immersive opening and closing layers full bleed; frame the rest.
- * Scope to the homepage so shared editorial chrome/text routes stay unchanged.
- * Do not add overflow to a wrapper: the story needs the viewport for sticky.
+/*
+ * Full bleed, top to bottom.
+ *
+ * Bản trước bọc mọi layer từ thực đơn trở xuống trong một khung `min(1200px, ...)` để chúng thẳng
+ * hàng với nhau. Nhưng landing page này là một bài biên tập cuộn dọc: khi khung hẹp hơn màn hình,
+ * các dải màu đậm (.values, .commitment, .closing) bị cắt thành những tấm dán giữa nền giấy, và
+ * ảnh trong .spotlight / .feature lơ lửng cách mép màn hình một khoảng trống — đọc như lỗi chứ
+ * không như ý đồ.
+ *
+ * Bỏ khung: mỗi section tự lo bề ngang (chúng đã có `padding: ... 6%` riêng), nền chạm mép màn
+ * hình, còn chữ vẫn giữ được lề nhờ padding đó. Riêng phần chữ dài (đoạn văn, danh sách link ở
+ * footer) tự đặt `max-width` để dòng không dài quá tầm mắt.
+ *
+ * Không thêm `overflow` lên wrapper nào: story cần viewport cho `position: sticky`.
  */
-.qrder-editorial.qrder-homepage
-  .editorial-content
-  > section:not(#home):not(#story):not(.closing),
-.qrder-editorial.qrder-homepage .editorial-content > footer,
-.qrder-editorial.qrder-homepage > .qrder-home {
-  width: min(1200px, calc(100% - clamp(32px, 8vw, 160px)));
-  margin-inline: auto;
-}
 .qrder-editorial {
   scroll-behavior: smooth;
 }
@@ -291,7 +294,7 @@
   font-size: 20px;
 }
 .qrder-editorial .editorial-content .menu {
-  padding: 80px 5% 110px;
+  padding: 80px var(--editorial-gutter, 5%) 110px;
 }
 .qrder-editorial .editorial-content .section-heading {
   display: flex;
@@ -369,45 +372,32 @@
   transition: width 0.2s;
 }
 /*
- * Khối "Chậm lại / Thưởng thức" (layer 3).
+ * Khối "Chậm lại / Thưởng thức" (#space).
  *
- * Trước đây là grid tràn viền: ảnh dính sát mép trái, chữ sát mép phải, nên nó đọc như một banner
- * dán lên chứ không phải một khối trong cùng nhịp với các layer khác (`.values`, `.regions`,
- * `.gallery` đều `padding: 90px 6%`). Thêm cùng nhịp đó, và bo góc để nó là một "khung" thật.
+ * Trước đây là một tấm biên tập bo góc, đặt trong khung 1200px: ảnh một bên, chữ một bên, cả hai
+ * lơ lửng giữa nền giấy với hai đầu bo tròn. Cách đó đọc như một card dán lên trang, không cùng
+ * nhịp với .spotlight (cũng là ảnh + chữ hai cột nhưng tràn viền) đứng ngay trên nó.
  *
- * Dùng `padding` trên chính section (không bọc thêm div) để không phải sửa JSX: hai cột vẫn là con
- * trực tiếp của grid.
+ * Giờ nó là một dải tràn viền giống .spotlight: ảnh chạm mép trái, bài chạm mép phải, nền màu
+ * chạy hết bề ngang. Bỏ padding + bo góc của "tấm", chỉ giữ padding dọc để tạo nhịp, và để padding
+ * trong của bài lo lề chữ.
  */
 .qrder-editorial .editorial-content .feature {
   display: grid;
   grid-template-columns: 1.15fr 0.85fr;
-  background: #e8e1d1;
-  /*
-   * `background` giữ trên toàn khối nhưng phần nhìn thấy là "tấm" bên trong — dùng
-   * `background-clip` để màu chỉ nằm trong vùng có padding, phần ngoài trong suốt (nền giấy của
-   * trang lộ ra), nhờ vậy khối trông như được đặt vào trang chứ không phải dải màu chạy hết bề ngang.
-   */
-  padding: 90px 6%;
   gap: 0;
   min-height: 620px;
-  /*
-   * `padding` tạo nhịp với các layer khác, nhưng khi màu nền trải hết section thì nó thành một dải
-   * chạy sát mép màn hình. Đặt màu lên chính hai cột bên trong (ảnh + bài) thay vì section, rồi bo
-   * góc hai đầu: khối trông như một tấm được đặt vào trang, và không cần `background-clip` (thứ gây
-   * ra viền hở ở góc khi bo tròn).
-   */
-  background: transparent;
+  margin-block: clamp(60px, 8vw, 110px);
+  background: #e8e1d1;
 }
 .qrder-editorial .editorial-content .feature-photo {
   background: #777b5c url('/qrder-editorial/chef.jpg') center/cover;
   min-height: 440px;
-  border-radius: 6px 0 0 6px;
 }
 .qrder-editorial .editorial-content .feature article {
-  padding: 12% 10%;
+  padding: clamp(44px, 8vw, 110px) clamp(28px, 6vw, 96px);
   align-self: center;
-  background: #e8e1d1;
-  border-radius: 0 6px 6px 0;
+  background: transparent;
 }
 .qrder-editorial .editorial-content .feature p {
   max-width: 450px;
@@ -436,11 +426,83 @@
   font-size: clamp(60px, 9vw, 120px);
 }
 .qrder-editorial .editorial-content footer {
+  display: block;
+  padding: 64px var(--editorial-gutter, 5%) 40px;
+  gap: 0;
+}
+/*
+ * Footer biên tập hai tầng.
+ *
+ * Tầng trên: thương hiệu + một câu giới thiệu bên trái, ba nhóm link có tiêu đề bên phải. Tầng
+ * dưới: ghi chú ảnh AI và nút về đầu trang, ngăn bằng một đường kẻ mảnh.
+ *
+ * Vì sao không dùng flex `space-between` như bản cũ: bốn phần tử rời rạc cùng một hàng khiến link
+ * nhóm cuối luôn tràn xuống hàng riêng, và ở 390px thì mỗi thứ chiếm một hàng — footer cao gấp ba
+ * lần nội dung của nó.
+ */
+.qrder-editorial .editorial-content .editorial-footer .footer-top {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) minmax(0, 1.25fr);
+  gap: clamp(32px, 5vw, 90px);
+  align-items: start;
+}
+.qrder-editorial .editorial-content .editorial-footer .footer-brand .brand {
+  display: inline-block;
+  font-family: 'Lora', Georgia, serif;
+  font-style: italic;
+  letter-spacing: -2px;
+  font-size: clamp(38px, 4vw, 52px);
+  line-height: 1;
+}
+.qrder-editorial .editorial-content .editorial-footer .footer-brand p {
+  margin: 14px 0 0;
+  max-width: 34ch;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #626655;
+}
+.qrder-editorial .editorial-content .editorial-footer .footer-groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 44px);
+}
+.qrder-editorial .editorial-content .editorial-footer .footer-group h2 {
+  margin: 0 0 14px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #626655;
+}
+.qrder-editorial .editorial-content .editorial-footer .footer-group ul {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.qrder-editorial .editorial-content .editorial-footer .footer-group a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.qrder-editorial .editorial-content .editorial-footer .footer-bottom {
   display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
-  align-items: center;
-  padding: 28px 5%;
-  gap: 20px;
+  gap: 14px 28px;
+  margin-top: clamp(34px, 4vw, 56px);
+  padding-top: 20px;
+  border-top: 1px solid #d8d0c0;
+}
+.qrder-editorial .editorial-content .editorial-footer .footer-top-link {
+  font-size: 13px;
+  white-space: nowrap;
+}
+.qrder-editorial .editorial-content .editorial-footer .footer-top-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .qrder-editorial .editorial-content .reveal {
   opacity: 0;
@@ -479,12 +541,21 @@
     padding: 14px 4%;
     gap: 10px;
   }
-  .qrder-editorial .editorial-content nav {
+  /*
+   * Không bỏ link cuối nữa — luật này đã bị xoá, không chỉ được thu hẹp phạm vi.
+   *
+   * Bản cũ là `nav a:last-child { display: none }` không phạm vi. Khi footer có `<nav>` ba nhóm
+   * link, mỗi link nằm cuối một `<li>`, nên luật đó khớp với CẢ 9 link footer và xoá sạch footer
+   * ở 390px (đo được: 6 link header, 0 link footer).
+   *
+   * Nhưng chỉ thu hẹp thành `header nav a:last-child` thì lại thành code chết: từ khi thanh điều
+   * hướng xuống hàng riêng dưới 1500px (xem khối `@media (max-width: 1500px)` bên dưới), nó không
+   * còn phải nhường chỗ cho ô tìm kiếm, và `.header nav a:nth-child(n) { display: inline-block }`
+   * khai báo sau với độ ưu tiên bằng nhau luôn thắng. Bỏ hẳn luật, giữ đủ 6 link ở mọi bề ngang.
+   */
+  .qrder-editorial .editorial-content header nav {
     gap: 12px;
     font-size: 13px;
-  }
-  .qrder-editorial .editorial-content nav a:last-child {
-    display: none;
   }
   .qrder-editorial .editorial-content .brand {
     font-size: 28px;
@@ -521,26 +592,40 @@
     font-size: 17px;
   }
   .qrder-editorial .editorial-content .menu {
-    padding: 60px 5%;
+    padding: 60px var(--editorial-gutter, 5%);
   }
   .qrder-editorial .editorial-content .dish {
     flex-basis: 76%;
   }
   .qrder-editorial .editorial-content .feature {
     grid-template-columns: 1fr;
+    margin-block: 0;
   }
   .qrder-editorial .editorial-content .feature-photo {
     min-height: 330px;
   }
   .qrder-editorial .editorial-content .feature article {
-    padding: 45px 6%;
+    padding: 40px 6% 50px;
   }
   .qrder-editorial .editorial-content .closing {
     padding: 80px 15px;
   }
   .qrder-editorial .editorial-content footer {
-    flex-wrap: wrap;
+    padding: 44px 5% 32px;
     font-size: 13px;
+  }
+  .qrder-editorial .editorial-content .editorial-footer .footer-top {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .qrder-editorial .editorial-content .editorial-footer .footer-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px 18px;
+  }
+  .qrder-editorial .editorial-content .editorial-footer .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
   }
   .qrder-editorial .editorial-content .section-heading {
     gap: 10px;
@@ -678,7 +763,17 @@
 .qrder-editorial .editorial-content .regions,
 .qrder-editorial .editorial-content .gallery,
 .qrder-editorial .editorial-content .commitment {
-  padding: 90px 6%;
+  padding: 90px var(--editorial-gutter, 6%);
+}
+/*
+ * Bề ngang nội dung sau khi bỏ khung.
+ *
+ * Section giờ chạm mép màn hình, nên lề 6% đủ rộng ở 1440px nhưng quá mỏng ở 2560px (chữ dính
+ * sát hai bên) và quá dày ở 1920px với màn hình rộng. `--editorial-gutter` gộp hai yêu cầu: lề
+ * luôn có, và nội dung không trải quá ~1480px trên màn hình rất rộng.
+ */
+.qrder-editorial.qrder-homepage {
+  --editorial-gutter: max(6%, calc((100% - 1480px) / 2));
 }
 .qrder-editorial .editorial-content .value-grid {
   display: grid;
@@ -993,7 +1088,7 @@
 .qrder-editorial .editorial-content .values {
   background: #22251e;
   color: #fbf1e2;
-  padding: clamp(70px, 10vw, 150px) 6%;
+  padding: clamp(70px, 10vw, 150px) var(--editorial-gutter, 6%);
   overflow: hidden;
 }
 .qrder-editorial .editorial-content .values-intro {
@@ -1518,21 +1613,12 @@ body.qrder-home-body {
   font-size: 14px;
   color: #626655;
 }
-.qrder-editorial .editorial-content footer {
-  flex-wrap: wrap;
-}
-.qrder-editorial .editorial-content footer nav {
-  flex-wrap: wrap;
-  overflow: visible;
-  gap: 20px;
-  width: 100%;
-  font-size: 12px;
-}
 .qrder-editorial .editorial-content .image-disclosure {
   font-size: 11px;
   max-width: 530px;
   color: #626655;
-  margin: 6px 0 0;
+  margin: 0;
+  line-height: 1.6;
 }
 @media (max-width: 700px) {
   .qrder-editorial .editorial-content .editorial-header {

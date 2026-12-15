@@ -95,27 +95,87 @@ export function EditorialHeader({
   );
 }
 
+/**
+ * Footer biên tập.
+ *
+ * Bản trước là một hàng `justify-content: space-between` gồm bốn thứ rời rạc (thương hiệu, một câu
+ * giới thiệu + ghi chú ảnh AI, link "Về đầu trang", rồi một `<nav>` 5 link) cộng thêm nav đó tràn
+ * xuống một hàng riêng. Kết quả: footer lặp LẠI đúng 5 link của thanh điều hướng ở đầu trang (chỉ
+ * thiếu "Trang chủ"), xếp thành hai hàng không liên quan gì tới nhau — nhìn như header bị dán lần
+ * thứ hai ở cuối trang, và ở màn 390px nó vỡ thành năm hàng lẻ.
+ *
+ * Bản này nhóm link theo mục đích (khám phá / nhà hàng / pháp lý) và đặt nhãn cho từng nhóm, nên
+ * nó không còn là bản sao của nav: nav là "đi đâu", footer là "trang này có gì". Thương hiệu, câu
+ * giới thiệu và ghi chú ảnh AI xuống hàng đáy cùng nút về đầu trang.
+ *
+ * Dùng chung cho `/` và các trang chữ, nên `homeAnchors` quyết định link trỏ trong trang hay về
+ * trang chủ — giống `EditorialHeader`.
+ */
 export function EditorialFooter({ homeAnchors }: { homeAnchors: boolean }) {
+  const home = homeAnchors ? '#' : '/#';
+  const groups: { title: string; links: [string, string][] }[] = [
+    {
+      title: 'Khám phá',
+      links: [
+        [homeAnchors ? '#home' : '/', 'Trang chủ'],
+        [`${home}story`, 'Nguồn cội'],
+        [`${home}menu`, 'Thực đơn'],
+        [`${home}workflow`, 'Cách gọi món'],
+      ],
+    },
+    {
+      title: 'Nhà hàng',
+      links: [
+        ['/booking', 'Đặt bàn'],
+        ['/about', 'Giới thiệu'],
+        ['/auth/login', 'Đăng nhập'],
+      ],
+    },
+    {
+      title: 'Pháp lý',
+      links: [
+        ['/privacy-policy', 'Chính sách bảo mật'],
+        ['/term-of-service', 'Điều khoản dịch vụ'],
+      ],
+    },
+  ];
+
   return (
-    <footer>
-      <Link className="brand" href={homeAnchors ? '#home' : '/'}>
-        qrder.
-      </Link>
-      <div>
-        <span>Hương vị Việt · Kết nối những bữa ăn</span>
+    <footer className="editorial-footer">
+      <div className="footer-top">
+        <div className="footer-brand">
+          <Link className="brand" href={homeAnchors ? '#home' : '/'}>
+            qrder.
+          </Link>
+          <p>
+            Hương vị Việt, kết nối những bữa ăn — từ căn bếp đến bàn ăn, mỗi lần
+            gọi món là một câu chuyện.
+          </p>
+        </div>
+        <nav className="footer-groups" aria-label="Liên kết cuối trang">
+          {groups.map((group) => (
+            <div className="footer-group" key={group.title}>
+              <h2>{group.title}</h2>
+              <ul>
+                {group.links.map(([href, label]) => (
+                  <li key={href + label}>
+                    <Link href={href}>{label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+      </div>
+      <div className="footer-bottom">
         <p className="image-disclosure">
           Ảnh biên tập được tạo bằng AI, không phải ảnh nhà hàng hay món bán
           thực tế.
         </p>
+        <a className="footer-top-link" href={homeAnchors ? '#home' : '/'}>
+          Về đầu trang <span aria-hidden="true">↑</span>
+        </a>
       </div>
-      <a href={homeAnchors ? '#home' : '/'}>Về đầu trang ↑</a>
-      <nav aria-label="Liên kết cuối trang">
-        {editorialNavigation.slice(1).map(([href, label]) => (
-          <Link key={href} href={href}>
-            {label}
-          </Link>
-        ))}
-      </nav>
     </footer>
   );
 }
