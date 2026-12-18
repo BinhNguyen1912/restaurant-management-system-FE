@@ -2,12 +2,12 @@
 'use client';
 import { Button } from '@/components/ui/button';
 import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+  Sheet,
+  SheetContent,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -123,7 +123,7 @@ export default function EditTable({
     setId(undefined);
   };
   return (
-    <Dialog
+    <Sheet
       open={Boolean(id)}
       onOpenChange={(value) => {
         if (!value) {
@@ -131,16 +131,18 @@ export default function EditTable({
         }
       }}
     >
-      <DialogContent
-        className="sm:max-w-[600px] max-h-screen overflow-auto"
+      <SheetContent
+        side="right"
+        size="md"
+        className="overflow-y-auto"
         onCloseAutoFocus={() => {
           form.reset();
           setId(undefined);
         }}
       >
-        <DialogHeader>
-          <DialogTitle>{t('Cập nhật bàn ăn')}</DialogTitle>
-        </DialogHeader>
+        <SheetHeader className="sticky top-0 z-10 border-b bg-background">
+          <SheetTitle>{t('Cập nhật bàn ăn')}</SheetTitle>
+        </SheetHeader>
         <Form {...form}>
           <form
             noValidate
@@ -341,12 +343,12 @@ export default function EditTable({
             </div>
           </form>
         </Form>
-        <DialogFooter>
+        <SheetFooter>
           <Button type="submit" form="edit-table-form">
             <T>Lưu</T>
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
   );
 }

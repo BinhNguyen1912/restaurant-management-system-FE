@@ -2,14 +2,14 @@
 'use client';
 import { Button } from '@/components/ui/button';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -129,22 +129,22 @@ export default function AddEmployee() {
     }
   }
   return (
-    <Dialog onOpenChange={setOpen} open={open}>
-      <DialogTrigger asChild>
+    <Sheet onOpenChange={setOpen} open={open}>
+      <SheetTrigger asChild>
         <Button size="sm" className="h-7 gap-1">
           <PlusCircle className="h-3.5 w-3.5" />
           <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
             <T>Tạo tài khoản</T>
           </span>
         </Button>
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-[600px] max-h-screen overflow-auto">
-        <DialogHeader>
-          <DialogTitle>{t('Tạo tài khoản')}</DialogTitle>
-          <DialogDescription>
+      </SheetTrigger>
+      <SheetContent side="right" size="md" className="overflow-y-auto">
+        <SheetHeader className="sticky top-0 z-10 border-b bg-background">
+          <SheetTitle>{t('Tạo tài khoản')}</SheetTitle>
+          <SheetDescription>
             <T>Các trường tên, email, mật khẩu là bắt buộc</T>
-          </DialogDescription>
-        </DialogHeader>
+          </SheetDescription>
+        </SheetHeader>
         <Form {...form}>
           <form
             noValidate
@@ -360,12 +360,12 @@ export default function AddEmployee() {
             </div>
           </form>
         </Form>
-        <DialogFooter>
+        <SheetFooter>
           <Button type="submit" form="add-employee-form">
             <T>Thêm</T>
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
   );
 }

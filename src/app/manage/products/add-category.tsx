@@ -1,13 +1,5 @@
 // import React, { useMemo, useRef, useState, useEffect } from 'react';
-// import {
-//   Dialog,
-//   DialogClose,
-//   DialogContent,
-//   DialogFooter,
-//   DialogHeader,
-//   DialogTitle,
-//   DialogTrigger,
-// } from '@/components/ui/dialog';
+// import { //   Dialog, //   DialogClose, //   DialogContent, //   DialogFooter, //   DialogHeader, //   DialogTitle, //   DialogTrigger, // } from '@/components/ui/sheet';
 // import { Label } from '@/components/ui/label';
 // import { Input } from '@/components/ui/input';
 // import { Plus, Upload } from 'lucide-react';
@@ -110,14 +102,14 @@
 //     form.handleSubmit(onSubmit)();
 //   };
 //   return (
-//     <Dialog
+//     <Sheet
 //       open={open}
 //       onOpenChange={(newOpen) => {
 //         setOpen(newOpen);
 //         if (onOpenChange) onOpenChange(newOpen);
 //       }}
 //     >
-//       <DialogTrigger asChild>
+//       <SheetTrigger asChild>
 //         <Button
 //           type="button"
 //           variant="outline"
@@ -125,13 +117,13 @@
 //         >
 //           <Plus className="h-4 w-4" />
 //         </Button>
-//       </DialogTrigger>
-//       <DialogContent className="sm:max-w-[425px]">
+//       </SheetTrigger>
+//       <SheetContent side="right" size="sm" className="overflow-y-auto">
 //         <Form {...form}>
 //           <form onSubmit={handleFormSubmit} id="add-category-form">
-//             <DialogHeader>
-//               <DialogTitle className="mb-2"><T>Thêm danh mục mới</T></DialogTitle>
-//             </DialogHeader>
+//             <SheetHeader className="sticky top-0 z-10 border-b bg-background">
+//               <SheetTitle className="mb-2"><T>Thêm danh mục mới</T></SheetTitle>
+//             </SheetHeader>
 //             <div className="grid gap-4">
 //               <div className="grid gap-3">
 //                 {/* Avatar */}
@@ -223,33 +215,33 @@
 //                 />
 //               </div>
 //             </div>
-//             <DialogFooter>
-//               <DialogClose asChild>
+//             <SheetFooter>
+//               <SheetClose asChild>
 //                 <Button type="button" variant="outline">
 //                   Cancel
 //                 </Button>
-//               </DialogClose>
+//               </SheetClose>
 //               <Button type="submit" disabled={addCategoryMutation.isPending}>
 //                 {addCategoryMutation.isPending ? 'Đang lưu...' : 'Save changes'}
 //               </Button>
-//             </DialogFooter>
+//             </SheetFooter>
 //           </form>
 //         </Form>
-//       </DialogContent>
-//     </Dialog>
+//       </SheetContent>
+//     </Sheet>
 //   );
 // }
 
 import React, { useMemo, useRef, useState } from 'react';
 import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet';
 import { Input } from '@/components/ui/input';
 import { Plus, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -353,14 +345,14 @@ export default function DialogAddCategory({
   };
 
   return (
-    <Dialog
+    <Sheet
       open={open}
       onOpenChange={(newOpen) => {
         setOpen(newOpen);
         if (onOpenChange) onOpenChange(newOpen);
       }}
     >
-      <DialogTrigger asChild>
+      <SheetTrigger asChild>
         <Button
           type="button"
           variant="outline"
@@ -368,15 +360,15 @@ export default function DialogAddCategory({
         >
           <Plus className="h-4 w-4" />
         </Button>
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]">
+      </SheetTrigger>
+      <SheetContent side="right" size="sm" className="overflow-y-auto">
         <Form {...form}>
           <form onSubmit={handleFormSubmit} id="add-category-form">
-            <DialogHeader>
-              <DialogTitle className="mb-2">
+            <SheetHeader className="sticky top-0 z-10 border-b bg-background">
+              <SheetTitle className="mb-2">
                 <T>Thêm danh mục mới</T>
-              </DialogTitle>
-            </DialogHeader>
+              </SheetTitle>
+            </SheetHeader>
             <div className="grid gap-4">
               <div className="grid gap-3">
                 {/* Avatar */}
@@ -471,19 +463,19 @@ export default function DialogAddCategory({
                 />
               </div>
             </div>
-            <DialogFooter>
-              <DialogClose asChild>
+            <SheetFooter>
+              <SheetClose asChild>
                 <Button type="button" variant="outline">
                   Cancel
                 </Button>
-              </DialogClose>
+              </SheetClose>
               <Button type="submit" disabled={addCategoryMutation.isPending}>
                 {addCategoryMutation.isPending ? 'Đang lưu...' : 'Save changes'}
               </Button>
-            </DialogFooter>
+            </SheetFooter>
           </form>
         </Form>
-      </DialogContent>
-    </Dialog>
+      </SheetContent>
+    </Sheet>
   );
 }

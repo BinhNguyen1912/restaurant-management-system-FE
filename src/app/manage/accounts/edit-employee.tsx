@@ -2,13 +2,13 @@
 'use client';
 import { Button } from '@/components/ui/button';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -176,7 +176,7 @@ export default function EditEmployee({
     setId(undefined);
   };
   return (
-    <Dialog
+    <Sheet
       open={Boolean(id)}
       onOpenChange={(value) => {
         if (!value) {
@@ -184,13 +184,13 @@ export default function EditEmployee({
         }
       }}
     >
-      <DialogContent className="sm:max-w-[600px] max-h-screen overflow-auto">
-        <DialogHeader>
-          <DialogTitle>{t('Cập nhật tài khoản')}</DialogTitle>
-          <DialogDescription>
+      <SheetContent side="right" size="md" className="overflow-y-auto">
+        <SheetHeader className="sticky top-0 z-10 border-b bg-background">
+          <SheetTitle>{t('Cập nhật tài khoản')}</SheetTitle>
+          <SheetDescription>
             <T>Các trường tên, email, mật khẩu là bắt buộc</T>
-          </DialogDescription>
-        </DialogHeader>
+          </SheetDescription>
+        </SheetHeader>
         <Form {...form}>
           <form
             noValidate
@@ -463,12 +463,12 @@ export default function EditEmployee({
             </div>
           </form>
         </Form>
-        <DialogFooter>
+        <SheetFooter>
           <Button type="submit" form="edit-employee-form">
             <T>Lưu</T>
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
   );
 }

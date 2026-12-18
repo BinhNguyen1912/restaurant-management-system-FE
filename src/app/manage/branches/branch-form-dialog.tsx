@@ -8,14 +8,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet';
 import { useCreateBranch, useUpdateBranch } from '@/app/queries/useBranch';
 import { BranchRowType } from '@/app/ValidationSchemas/branch.schema';
 import { useI18n } from '@/i18n/locale-provider';
@@ -117,8 +117,8 @@ export default function BranchFormDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger asChild>
         {isEdit ? (
           <Button variant="outline" size="sm">
             <Pencil className="mr-2 h-4 w-4" />
@@ -130,19 +130,19 @@ export default function BranchFormDialog({
             {t('Thêm chi nhánh')}
           </Button>
         )}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
+      </SheetTrigger>
+      <SheetContent side="right" size="md" className="overflow-y-auto">
+        <SheetHeader className="sticky top-0 z-10 border-b bg-background">
+          <SheetTitle className="flex items-center gap-2">
             <Building2 className="h-5 w-5" />
             {isEdit
               ? `${t('Sửa chi nhánh')}: ${branch?.name}`
               : t('Thêm chi nhánh')}
-          </DialogTitle>
-          <DialogDescription>
+          </SheetTitle>
+          <SheetDescription>
             {t('Dữ liệu tách riêng theo chi nhánh.')}
-          </DialogDescription>
-        </DialogHeader>
+          </SheetDescription>
+        </SheetHeader>
 
         <div className="grid gap-3">
           <div className="grid gap-1">
@@ -239,15 +239,15 @@ export default function BranchFormDialog({
           </div>
         </div>
 
-        <DialogFooter>
+        <SheetFooter>
           <Button variant="outline" onClick={() => setOpen(false)}>
             {t('Huỷ')}
           </Button>
           <Button onClick={submit} disabled={isPending}>
             {isEdit ? t('Lưu thay đổi') : t('Tạo chi nhánh')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
   );
 }

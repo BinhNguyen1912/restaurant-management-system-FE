@@ -1,13 +1,13 @@
 'use client';
 import { Button } from '@/components/ui/button';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -155,7 +155,7 @@ export default function EditIngredient({
   }
 
   return (
-    <Dialog
+    <Sheet
       open={Boolean(id)}
       onOpenChange={(value) => {
         if (!value) {
@@ -164,20 +164,24 @@ export default function EditIngredient({
         }
       }}
     >
-      <DialogContent className="sm:max-w-[900px] max-h-[90vh] overflow-auto">
-        <DialogHeader className="border-b pb-4">
-          <DialogTitle className="text-2xl font-bold">
+      {/*
+        Sheet thay cho Dialog: cùng lý do với sản phẩm — form có ảnh, đơn vị, quy đổi và nhiều
+        dòng; hộp thoại giữa màn hình phải cuộn cả khối nên mất tiêu đề, còn ngăn kéo chỉ cuộn thân.
+      */}
+      <SheetContent side="right" size="xl" className="gap-0 p-0">
+        <SheetHeader className="border-b px-6 py-4">
+          <SheetTitle className="text-lg font-semibold">
             <T>Cập nhật sản phẩm</T>
-          </DialogTitle>
-          <DialogDescription className="text-muted-foreground">
+          </SheetTitle>
+          <SheetDescription className="text-muted-foreground">
             <T>Các trường bắt buộc: Tên, ảnh</T>
-          </DialogDescription>
-        </DialogHeader>
+          </SheetDescription>
+        </SheetHeader>
 
         <Form {...form}>
           <form
             noValidate
-            className="grid gap-6 py-4"
+            className="grid flex-1 gap-6 overflow-y-auto px-6 py-5"
             id="edit-product-form"
             onSubmit={form.handleSubmit(submit, (err) =>
               console.log('err form', err),
@@ -487,7 +491,7 @@ export default function EditIngredient({
           </form>
         </Form>
 
-        <DialogFooter className="border-t pt-4">
+        <SheetFooter className="flex-row justify-end gap-2 border-t px-6 py-4">
           <Button
             type="button"
             variant="outline"
@@ -506,8 +510,8 @@ export default function EditIngredient({
           >
             {updateMutation.isPending ? 'Đang lưu...' : 'Lưu thay đổi'}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
   );
 }

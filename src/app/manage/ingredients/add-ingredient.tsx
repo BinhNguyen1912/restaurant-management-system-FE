@@ -12,13 +12,13 @@ import { PlusCircle, Upload, X } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { Button } from '@/components/ui/button';
 import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
+  Sheet,
+  SheetContent,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -166,23 +166,23 @@ export default function AddIngredient({
   const unitsQuery = useGetUnits();
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger asChild>
         <Button size="sm" className="flex items-center gap-2">
           <PlusCircle className="h-4 w-4" />
           <T>Thêm nguyên liệu</T>
         </Button>
-      </DialogTrigger>
+      </SheetTrigger>
 
-      <DialogContent className="sm:max-w-[900px] max-h-screen overflow-auto">
-        <DialogHeader>
-          <DialogTitle>{t('Thêm nguyên liệu')}</DialogTitle>
-        </DialogHeader>
+      <SheetContent side="right" size="xl" className="gap-0 p-0">
+        <SheetHeader className="border-b px-6 py-4">
+          <SheetTitle>{t('Thêm nguyên liệu')}</SheetTitle>
+        </SheetHeader>
 
         <Form {...form}>
           <form
             id="add-ingredient-form"
-            className="grid gap-6"
+            className="grid flex-1 gap-6 overflow-y-auto px-6 py-5"
             onSubmit={form.handleSubmit(handleSubmit)}
             noValidate
           >
@@ -666,7 +666,7 @@ export default function AddIngredient({
           </form>
         </Form>
 
-        <DialogFooter>
+        <SheetFooter className="flex-row justify-end gap-2 border-t px-6 py-4">
           <Button
             type="button"
             variant="outline"
@@ -677,8 +677,8 @@ export default function AddIngredient({
           <Button type="submit" form="add-ingredient-form">
             <T>Thêm nguyên liệu</T>
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
   );
 }

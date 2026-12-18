@@ -8,14 +8,14 @@ import { toast } from 'react-toastify';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet';
 import {
   Form,
   FormControl,
@@ -67,22 +67,22 @@ export default function CreateLedgerAccountDialog() {
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger asChild>
         <Button size="sm" className="h-8 gap-1">
           <PlusCircle className="h-3.5 w-3.5" />
           <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
             <T>Thêm tài khoản chi tiết</T>
           </span>
         </Button>
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{t('Thêm tài khoản chi tiết')}</DialogTitle>
-          <DialogDescription>
+      </SheetTrigger>
+      <SheetContent side="right" size="sm" className="overflow-y-auto">
+        <SheetHeader className="sticky top-0 z-10 border-b bg-background">
+          <SheetTitle>{t('Thêm tài khoản chi tiết')}</SheetTitle>
+          <SheetDescription>
             Dùng cho tài khoản phân loại báo cáo (chi phí, doanh thu khác).
-          </DialogDescription>
-        </DialogHeader>
+          </SheetDescription>
+        </SheetHeader>
 
         <Form {...form}>
           <form
@@ -149,7 +149,7 @@ export default function CreateLedgerAccountDialog() {
           </form>
         </Form>
 
-        <DialogFooter>
+        <SheetFooter>
           <Button
             type="submit"
             form="create-ledger-account-form"
@@ -157,8 +157,8 @@ export default function CreateLedgerAccountDialog() {
           >
             {isPending ? 'Đang lưu…' : 'Thêm'}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
   );
 }

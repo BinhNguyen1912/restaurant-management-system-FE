@@ -8,14 +8,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet';
 import { useCreateRole, useGetRoleListQuery } from '@/app/queries/useRole';
 import {
   rolePermissionApiRequest,
@@ -101,23 +101,23 @@ export default function CreateRoleDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger asChild>
         <Button size="sm">
           <Plus className="mr-2 h-4 w-4" />
           {t('Thêm vai trò')}
         </Button>
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
+      </SheetTrigger>
+      <SheetContent side="right" size="md" className="overflow-y-auto">
+        <SheetHeader className="sticky top-0 z-10 border-b bg-background">
+          <SheetTitle className="flex items-center gap-2">
             <ShieldCheck className="h-5 w-5" />
             {t('Thêm vai trò')}
-          </DialogTitle>
-          <DialogDescription>
+          </SheetTitle>
+          <SheetDescription>
             {t('Vai trò mới bắt đầu với 0 quyền.')}
-          </DialogDescription>
-        </DialogHeader>
+          </SheetDescription>
+        </SheetHeader>
 
         <div className="grid gap-3">
           <div className="grid gap-1">
@@ -165,15 +165,15 @@ export default function CreateRoleDialog({
           </div>
         </div>
 
-        <DialogFooter>
+        <SheetFooter>
           <Button variant="outline" onClick={() => setOpen(false)}>
             {t('Huỷ')}
           </Button>
           <Button onClick={submit} disabled={busy}>
             {t('Tạo vai trò')}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
   );
 }

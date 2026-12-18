@@ -5,13 +5,13 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import {
@@ -64,16 +64,20 @@ export default function AddAreaDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md w-full rounded-xl p-6 shadow-lg">
-        <DialogHeader>
-          <DialogTitle className="text-xl font-bold ">
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent
+        side="right"
+        size="sm"
+        className="w-full rounded-xl p-6 shadow-lg overflow-y-auto"
+      >
+        <SheetHeader className="sticky top-0 z-10 border-b bg-background">
+          <SheetTitle className="text-xl font-bold ">
             <T>Thêm mới khu vực</T>
-          </DialogTitle>
-          <DialogDescription className=" text-gray-500 mb-2">
+          </SheetTitle>
+          <SheetDescription className=" text-gray-500 mb-2">
             <T>Thêm một khu vực mới vào nhà hàng của bạn.</T>
-          </DialogDescription>
-        </DialogHeader>
+          </SheetDescription>
+        </SheetHeader>
 
         <Form {...form}>
           <form
@@ -122,7 +126,7 @@ export default function AddAreaDialog({
               )}
             />
 
-            <DialogFooter className="flex justify-end gap-3 mt-2">
+            <SheetFooter className="flex justify-end gap-3 mt-2">
               <Button
                 variant="outline"
                 type="button"
@@ -138,10 +142,10 @@ export default function AddAreaDialog({
               >
                 {createMutation.isPending ? 'Đang thêm...' : 'Thêm mới'}
               </Button>
-            </DialogFooter>
+            </SheetFooter>
           </form>
         </Form>
-      </DialogContent>
-    </Dialog>
+      </SheetContent>
+    </Sheet>
   );
 }

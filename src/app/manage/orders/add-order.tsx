@@ -1,13 +1,13 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 'use client';
 import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
+  Sheet,
+  SheetContent,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet';
 import { PlusCircle } from 'lucide-react';
 import { use, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -230,7 +230,7 @@ export default function AddOrder({
     setOpen(false);
   };
   return (
-    <Dialog
+    <Sheet
       onOpenChange={(value) => {
         if (!value) {
           reset();
@@ -240,19 +240,19 @@ export default function AddOrder({
       open={open}
     >
       {!hideTrigger && (
-        <DialogTrigger asChild>
+        <SheetTrigger asChild>
           <Button size="sm" className="h-7 gap-1">
             <PlusCircle className="h-3.5 w-3.5" />
             <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
               <T>Tạo đơn hàng</T>
             </span>
           </Button>
-        </DialogTrigger>
+        </SheetTrigger>
       )}
-      <DialogContent className="sm:max-w-[1200px] max-h-[90vh] overflow-auto">
-        <DialogHeader>
-          <DialogTitle>{t('Tạo đơn hàng')}</DialogTitle>
-        </DialogHeader>
+      <SheetContent side="right" size="xl" className="overflow-y-auto">
+        <SheetHeader className="sticky top-0 z-10 border-b bg-background">
+          <SheetTitle>{t('Tạo đơn hàng')}</SheetTitle>
+        </SheetHeader>
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
           <div className="flex items-center justify-between">
             <div>
@@ -467,7 +467,7 @@ export default function AddOrder({
               );
             })}
         </div>
-        <DialogFooter className="bg-gray-50 -mx-6 -mb-6 px-6 py-4 rounded-b-lg">
+        <SheetFooter className="bg-gray-50 -mx-6 -mb-6 px-6 py-4 rounded-b-lg">
           <div className="w-full space-y-3">
             <div className="flex items-center justify-between text-sm">
               <span className="text-gray-600">{t('Tổng số món:')}</span>
@@ -491,8 +491,8 @@ export default function AddOrder({
               <T>{isSubmitting ? 'Đang tạo đơn...' : 'Tạo đơn hàng'}</T>
             </Button>
           </div>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
   );
 }

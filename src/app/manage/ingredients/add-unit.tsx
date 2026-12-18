@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet';
 import { Input } from '@/components/ui/input';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -55,14 +55,14 @@ export default function DialogAddUnit({
     }
   };
   return (
-    <Dialog
+    <Sheet
       open={open}
       onOpenChange={(newOpen) => {
         setOpen(newOpen);
         if (onOpenChange) onOpenChange(newOpen);
       }}
     >
-      <DialogTrigger asChild>
+      <SheetTrigger asChild>
         <Button
           type="button"
           variant="outline"
@@ -70,13 +70,13 @@ export default function DialogAddUnit({
         >
           <Plus className="h-4 w-4" />
         </Button>
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]">
+      </SheetTrigger>
+      <SheetContent side="right" size="sm" className="overflow-y-auto">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} id="add-unit-form">
-            <DialogHeader>
-              <DialogTitle className="mb-2">Thêm đơn vị mới</DialogTitle>
-            </DialogHeader>
+            <SheetHeader className="sticky top-0 z-10 border-b bg-background">
+              <SheetTitle className="mb-2">Thêm đơn vị mới</SheetTitle>
+            </SheetHeader>
             <div className="grid gap-4">
               <FormField
                 control={form.control}
@@ -105,19 +105,19 @@ export default function DialogAddUnit({
                 )}
               />
             </div>
-            <DialogFooter>
-              <DialogClose asChild>
+            <SheetFooter>
+              <SheetClose asChild>
                 <Button type="button" variant="outline">
                   Cancel
                 </Button>
-              </DialogClose>
+              </SheetClose>
               <Button type="submit" disabled={addUnitMutation.isPending}>
                 {addUnitMutation.isPending ? 'Đang lưu...' : 'Lưu đơn vị'}
               </Button>
-            </DialogFooter>
+            </SheetFooter>
           </form>
         </Form>
-      </DialogContent>
-    </Dialog>
+      </SheetContent>
+    </Sheet>
   );
 }

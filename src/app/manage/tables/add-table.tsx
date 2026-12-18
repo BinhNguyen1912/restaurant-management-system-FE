@@ -1,13 +1,13 @@
 'use client';
 import { Button } from '@/components/ui/button';
 import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
+  Sheet,
+  SheetContent,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -73,22 +73,24 @@ export default function AddTable() {
     setOpen(false);
   };
   return (
-    <Dialog onOpenChange={setOpen} open={open}>
-      <DialogTrigger asChild>
+    <Sheet onOpenChange={setOpen} open={open}>
+      <SheetTrigger asChild>
         <Button size="sm" className="h-7 gap-1">
           <PlusCircle className="h-3.5 w-3.5" />
           <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
             <T>Thêm bàn</T>
           </span>
         </Button>
-      </DialogTrigger>
-      <DialogContent
-        className="sm:max-w-[600px] max-h-screen overflow-auto"
+      </SheetTrigger>
+      <SheetContent
+        side="right"
+        size="md"
+        className="overflow-y-auto"
         onCloseAutoFocus={() => form.reset()}
       >
-        <DialogHeader>
-          <DialogTitle>{t('Thêm bàn')}</DialogTitle>
-        </DialogHeader>
+        <SheetHeader className="sticky top-0 z-10 border-b bg-background">
+          <SheetTitle>{t('Thêm bàn')}</SheetTitle>
+        </SheetHeader>
         <Form {...form}>
           <form
             noValidate
@@ -171,7 +173,7 @@ export default function AddTable() {
             </div>
           </form>
         </Form>
-        <DialogFooter>
+        <SheetFooter>
           <Button
             type="submit"
             form="add-table-form"
@@ -179,8 +181,8 @@ export default function AddTable() {
           >
             <T>Thêm</T>
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
   );
 }
