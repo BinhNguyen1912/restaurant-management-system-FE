@@ -46,3 +46,23 @@ export const useGetCashBookLines = (query: {
     queryFn: () => ledgerEntryApiRequest.cashBookLines(query),
     staleTime: 15_000,
   });
+
+/**
+ * Bảng cân đối phát sinh — số dư từng tài khoản để KIỂM CHỨNG hạch toán.
+ *
+ * Không `refetchInterval`: bảng này để người ta ngồi soi, tự tải lại giữa lúc đang đọc chỉ làm
+ * nhảy số. Nút "Tải lại" trong trang mới là chỗ chủ động làm mới.
+ */
+export const useGetTrialBalance = (
+  query: { fromDate?: string; toDate?: string; branchId?: number } = {},
+) =>
+  useQuery({
+    queryKey: [
+      'trial-balance',
+      query.fromDate ?? '',
+      query.toDate ?? '',
+      query.branchId ?? '',
+    ],
+    queryFn: () => ledgerEntryApiRequest.trialBalance(query),
+    staleTime: 30_000,
+  });

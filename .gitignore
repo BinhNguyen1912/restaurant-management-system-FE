@@ -46,3 +46,6 @@ next-env.d.ts
 
 # pi-harness: .pi/ is local harness state
 .pi/*
+
+# thư mục làm việc tạm: ảnh chụp, log, script dò
+/.t/

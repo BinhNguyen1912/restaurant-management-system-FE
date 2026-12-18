@@ -53,3 +53,23 @@ export const useVoidOrderItem = () => {
     },
   });
 };
+
+/**
+ * Danh sách phiếu tính tiền cho trang Hoá đơn bán hàng.
+ *
+ * `placeholderData` giữ bảng cũ trên màn hình khi đổi trang/bộ lọc: nếu để trống, mỗi lần bấm
+ * "Sau" bảng sẽ nháy về skeleton rồi mới hiện, đọc rất khó chịu khi đang dò tìm một phiếu.
+ */
+export const useGetInvoiceList = (query: {
+  page?: number;
+  limit?: number;
+  fromDate?: string;
+  toDate?: string;
+  search?: string;
+  branchId?: number;
+}) =>
+  useQuery({
+    queryKey: ['invoices', query],
+    queryFn: () => invoiceApiRequest.list(query),
+    placeholderData: (previous) => previous,
+  });

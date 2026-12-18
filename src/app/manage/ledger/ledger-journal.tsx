@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -43,6 +43,7 @@ import { SkeletonRows } from '@/components/ui/skeleton';
 import { useI18n } from '@/i18n/locale-provider';
 import { T } from '@/components/t';
 import DateRangePresetSelect from '@/components/date-range-preset-select';
+import TrialBalancePanel from '@/app/manage/ledger/trial-balance-panel';
 import type { DatePreset } from '@/lib/date-presets';
 
 const REF_TYPES: LedgerRefTypeValue[] = [
@@ -334,12 +335,16 @@ export default function LedgerJournal() {
         </CardContent>
       </Card>
 
+      <TrialBalancePanel />
+
       <Card>
         <CardHeader>
-          <CardTitle>{t('Nhật ký bút toán (audit)')}</CardTitle>
+          <CardTitle>{t('Nhật ký bút toán')}</CardTitle>
           <CardDescription>
-            Bấm vào dòng để xem các dòng Nợ/Có của bút toán. Sổ cái là
-            append-only: sai thì ghi bút toán đảo, không sửa/xoá.
+            <T>
+              Bấm vào một dòng để xem các dòng Nợ/Có của bút toán đó. Sổ chỉ ghi
+              thêm — sai thì ghi bút toán đảo, không sửa hay xoá.
+            </T>
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-3">
@@ -354,19 +359,13 @@ export default function LedgerJournal() {
               }}
             />
             {/*
-              BỎ hai ô "Từ ngày"/"Đến ngày": trùng chức năng với nút "Khoảng nhanh" bên trái, và
-              chính chúng làm hàng lọc lệch tâm (khối có nhãn 58px so với nút 40px). Kỳ đang xem
-              vẫn hiển thị để không phải đoán đang xem khoảng nào.
+              Không dựng lại ô "Kỳ đang xem" ở đây.
+              
+              Trước có một ô chỉ để HIỂN THỊ khoảng ngày, đặt cạnh nút "Khoảng nhanh". Nó vừa trùng
+              thông tin (nút kia đã hiện khoảng đang chọn), vừa là thứ làm hàng lọc lệch tâm: ô đó
+              cao 40px nhưng nhãn của nó xếp khác các ô khác, nên cả hàng so le. Kỳ đang áp giờ nằm
+              ở dòng tổng phía dưới, chỗ người dùng vốn đã nhìn để đối chiếu số.
             */}
-            <div className="grid gap-1">
-              <Label>{t('Kỳ đang xem')}</Label>
-              <div
-                className="flex h-10 items-center rounded-md border border-input bg-muted/40 px-3 text-sm"
-                aria-live="polite"
-              >
-                {fromDate} → {toDate}
-              </div>
-            </div>
             <div className="grid gap-1">
               <Label htmlFor="refType">{t('Loại nghiệp vụ')}</Label>
               <select
@@ -417,6 +416,11 @@ export default function LedgerJournal() {
           </div>
 
           <div className="text-sm text-muted-foreground">
+            {fromDate || toDate ? (
+              <span className="mr-2 rounded bg-muted px-1.5 py-0.5 text-xs">
+                {fromDate || '…'} → {toDate || '…'}
+              </span>
+            ) : null}
             {entries.data?.payload?.totalItems ?? 0} bút toán khớp lọc · tổng Nợ{' '}
             {formatCurrency(totals?.debit ?? 0)} · tổng Có{' '}
             {formatCurrency(totals?.credit ?? 0)}
@@ -457,9 +461,8 @@ export default function LedgerJournal() {
                 rows.map((entry) => {
                   const isOpen = expanded.includes(entry.id);
                   return (
-                    <>
+                    <Fragment key={entry.id}>
                       <TableRow
-                        key={entry.id}
                         className="cursor-pointer"
                         onClick={() => toggle(entry.id)}
                       >
@@ -563,7 +566,7 @@ export default function LedgerJournal() {
                           </TableCell>
                         </TableRow>
                       ) : null}
-                    </>
+                    </Fragment>
                   );
                 })
               )}

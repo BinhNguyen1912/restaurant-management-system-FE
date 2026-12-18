@@ -78,6 +78,25 @@ export const ledgerEntryApiRequest = {
     );
   },
   integrity: () => http.get<LedgerIntegrityTypeRes>('/ledger/integrity'),
+  /**
+   * Bảng cân đối phát sinh — công cụ kiểm chứng hạch toán.
+   *
+   * `/ledger/integrity` chỉ nói "Nợ = Có". Nó KHÔNG phát hiện được lỗi kiểu: xuất kho ghi Có
+   * INVENTORY nhiều hơn hẳn Nợ INVENTORY do nhập kho, nên kho âm cả tỷ trong khi sổ vẫn cân.
+   * Bảng này trả số dư từng tài khoản kèm cờ `abnormal`, nên nhìn được cái sai đó.
+   */
+  trialBalance: (
+    query: { fromDate?: string; toDate?: string; branchId?: number } = {},
+  ) => {
+    const params = new URLSearchParams();
+    Object.entries(query).forEach(([key, value]) => {
+      if (value !== undefined && value !== '') params.set(key, String(value));
+    });
+    const qs = params.toString();
+    return http.get<TrialBalanceResType>(
+      `/ledger/trial-balance${qs ? `?${qs}` : ''}`,
+    );
+  },
   /** Các dòng của sổ quỹ — chứng minh cho 4 thẻ số */
   cashBookLines: (
     query: {
@@ -108,4 +127,30 @@ export const ledgerEntryApiRequest = {
     const qs = params.toString();
     return http.get<CashBookResType>(`/ledger/cash-book${qs ? `?${qs}` : ''}`);
   },
+};
+
+/** Một dòng của bảng cân đối phát sinh */
+export type TrialBalanceAccountType = {
+  code: string;
+  name: string;
+  type: 'ASSET' | 'LIABILITY' | 'EQUITY' | 'REVENUE' | 'EXPENSE';
+  opening: number;
+  debit: number;
+  credit: number;
+  closing: number;
+  /** số dư đi ngược bản chất tài khoản — chỗ cần điều tra */
+  abnormal: boolean;
+};
+
+export type TrialBalanceResType = {
+  fromDate: string | null;
+  toDate: string | null;
+  branchId: number | null;
+  accounts: TrialBalanceAccountType[];
+  totals: {
+    debit: number;
+    credit: number;
+    difference: number;
+    abnormalAccounts: number;
+  };
 };

@@ -13,6 +13,7 @@ import {
   ClipboardClock,
   ClipboardCheck,
   ClipboardList,
+  ReceiptText,
   ChefHat,
   Megaphone,
   Wallet,
@@ -74,6 +75,25 @@ const menuItems = [
     Icon: Landmark,
     href: '/manage/reconciliation',
     permission: { module: 'RECONCILIATION', method: 'GET' },
+    group: 'Tài chính',
+  },
+  {
+    /** Phiếu tính tiền đã cấp — tra theo số phiếu/tên khách/SĐT/mã đơn */
+    title: 'Hoá đơn bán hàng',
+    Icon: ReceiptText,
+    href: '/manage/invoices',
+    permission: { module: 'INVOICES', method: 'GET' },
+    group: 'Tài chính',
+  },
+  {
+    /**
+     * Phiếu nhập kho. Không phải `GET /invoices` (đó là phiếu bán), mà là đơn mua hàng + các đợt
+     * nhận hàng; xem ở đây vì kế toán đối chiếu "hàng về" với "tiền đã trả" cùng một chỗ.
+     */
+    title: 'Hoá đơn nhập hàng',
+    Icon: ClipboardList,
+    href: '/manage/purchase-orders',
+    permission: { module: 'PURCHASE-ORDERS', method: 'GET' },
     group: 'Tài chính',
   },
   {

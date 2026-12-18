@@ -7,11 +7,13 @@ export default function LedgerPage() {
     <main className="grid flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8">
       <div>
         <h1 className="text-lg font-semibold md:text-2xl">
-          <T>Sổ cái — nhật ký & kiểm tra cân đối</T>
+          <T>Sổ cái</T>
         </h1>
         <p className="text-sm text-muted-foreground">
-          Từng bút toán kèm dòng Nợ/Có (audit trail). Tổng Nợ phải bằng Tổng Có
-          — lệch là dữ liệu ghi sai.
+          <T>
+            Kiểm tra sổ có cân và số dư từng tài khoản có hợp lý, rồi mở từng
+            bút toán để xem dòng Nợ/Có.
+          </T>
         </p>
       </div>
       <Suspense>
