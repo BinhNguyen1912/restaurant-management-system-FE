@@ -72,7 +72,7 @@ export default function CreateRoleDialog({
 
       if (copyFrom) {
         const source = await rolePermissionApiRequest.matrix(Number(copyFrom));
-        const grantedIds = (source.payload?.data.permissions ?? [])
+        const grantedIds = (source.payload?.data?.permissions ?? [])
           .filter((permission: RolePermissionItem) => permission.granted)
           .map((permission: RolePermissionItem) => permission.id);
         await rolePermissionApiRequest.save(newRoleId, grantedIds);

@@ -39,9 +39,9 @@ export default function PermissionMatrix({
   const save = useSaveRolePermissions(roleId);
   const [selected, setSelected] = useState<Set<number>>(new Set());
 
-  const role = data?.payload?.data.role;
+  const role = data?.payload?.data?.role;
   const permissions = useMemo(
-    () => data?.payload?.data.permissions ?? [],
+    () => data?.payload?.data?.permissions ?? [],
     [data],
   );
   const isLocked = role?.isLocked ?? roleName === 'ADMIN';

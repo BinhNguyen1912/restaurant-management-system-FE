@@ -20,6 +20,17 @@ const SYSTEM_ROLES = ['ADMIN', 'STAFF', 'USER', 'GUEST'];
 export default function RolesPanel() {
   const { t } = useI18n();
   const { data, isLoading } = useGetRoleListQuery();
+  /**
+   * Chỉ render danh sách sau khi đã mount ở client.
+   *
+   * Server không có dữ liệu React Query nên render nhánh "đang tải"/"chưa có vai trò"; client lại
+   * có cache nên render thẳng bảng — hai cây khác nhau, React vứt cả cây và hydrate lại
+   * ("Hydration failed because the initial UI does not match"). Đây không phải lỗi dữ liệu mà là
+   * lỗi render phụ thuộc môi trường, nên cách chặn đúng là chờ mount: trước đó cả hai bên render
+   * cùng một skeleton.
+   */
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const roles = (data?.payload?.data ?? []).filter(
     (role: any) => role.isActive !== false,
   );
@@ -42,7 +53,7 @@ export default function RolesPanel() {
     setRoleId(firstEditable.id);
   }, [roles, roleId, roleFromUrl]);
 
-  if (isLoading) {
+  if (!mounted || isLoading) {
     return (
       <Loading
         className="grid gap-4 md:grid-cols-[240px_1fr]"

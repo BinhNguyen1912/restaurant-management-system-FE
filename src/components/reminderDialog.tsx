@@ -69,7 +69,7 @@ export const QuickReminderDialog: React.FC<QuickReminderDialogProps> = ({
   const createReminderMutation = useCreateReminder();
   const { data: rolesData } = useGetRoleListQuery();
   const roles =
-    rolesData?.payload?.data.filter((role) => role.name !== roleName.GUEST) ||
+    rolesData?.payload?.data?.filter((role) => role.name !== roleName.GUEST) ||
     [];
 
   const getDefaultTime = () => {

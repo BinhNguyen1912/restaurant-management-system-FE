@@ -73,7 +73,7 @@ export default function EditReminder({
   const updateReminderMutation = useUpdateReminder();
   const { data: rolesData } = useGetRoleListQuery();
   const roles =
-    rolesData?.payload?.data.filter((role) => role.name !== roleName.GUEST) ||
+    rolesData?.payload?.data?.filter((role) => role.name !== roleName.GUEST) ||
     [];
 
   const { data: reminderData, isLoading } = useGetReminderDetail({

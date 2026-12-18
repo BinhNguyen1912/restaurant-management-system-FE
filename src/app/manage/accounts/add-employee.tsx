@@ -99,10 +99,9 @@ export default function AddEmployee() {
         const formData = new FormData();
         formData.append('files', file);
         const upload = await mediaApiRequest.upload(formData);
+        const uploaded = upload?.payload?.data;
         const url =
-          Array.isArray(upload?.payload?.data) && upload.payload.data.length > 0
-            ? upload.payload.data[0].url
-            : '';
+          Array.isArray(uploaded) && uploaded.length > 0 ? uploaded[0].url : '';
         body.avatar = url;
       } else if (typeof value.avatar === 'string') {
         body.avatar = value.avatar;

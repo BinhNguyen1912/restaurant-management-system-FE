@@ -102,7 +102,7 @@ export default function AddIngredient({
         // Gọi API upload - giả sử bạn có hàm mediaApiRequest.upload
         const uploadResult = await mediaApiRequest.upload(formData);
         const imageUrls =
-          uploadResult?.payload?.data.map((item: any) => item.url) || [];
+          uploadResult?.payload?.data?.map((item: any) => item.url) || [];
 
         // Set URL thực vào form
         form.setValue('image', imageUrls[0]);

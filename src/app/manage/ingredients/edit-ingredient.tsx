@@ -463,7 +463,7 @@ export default function EditIngredient({
                               <SelectValue placeholder={t('Chọn đơn vị')} />
                             </SelectTrigger>
                             <SelectContent>
-                              {unitsQuery?.payload?.data.map((unit) => (
+                              {unitsQuery?.payload?.data?.map((unit) => (
                                 <SelectItem
                                   key={unit.name}
                                   value={unit.name.toString()}

@@ -48,10 +48,10 @@ export default function CashBookPanel() {
 
   const branches = branchesData?.payload?.data ?? [];
   const accounts = useMemo(
-    () => data?.payload?.data.accounts ?? [],
-    [data?.payload?.data.accounts],
+    () => data?.payload?.data?.accounts ?? [],
+    [data?.payload?.data?.accounts],
   );
-  const total = data?.payload?.data.total;
+  const total = data?.payload?.data?.total;
 
   const current = useMemo(() => {
     if (tab === 'TOTAL') return total;
@@ -179,8 +179,8 @@ export default function CashBookPanel() {
       </div>
 
       <p className="text-xs text-muted-foreground">
-        {t('Kỳ')}: {data?.payload?.data.fromDate ?? '—'} →{' '}
-        {data?.payload?.data.toDate ?? '—'}
+        {t('Kỳ')}: {data?.payload?.data?.fromDate ?? '—'} →{' '}
+        {data?.payload?.data?.toDate ?? '—'}
         {' · '}
         {t('Tồn quỹ = Quỹ đầu kỳ + Tổng thu − Tổng chi')}
       </p>

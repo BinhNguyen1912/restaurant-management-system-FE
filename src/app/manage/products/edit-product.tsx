@@ -716,7 +716,7 @@ export default function EditProduct({
                             {selectedCategories.length > 0 && (
                               <div className="flex flex-wrap gap-2 p-3 bg-gray-50 rounded-lg">
                                 {selectedCategories.map((id) => {
-                                  const cat = categories?.payload?.data.find(
+                                  const cat = categories?.payload?.data?.find(
                                     (c) => c.id === id,
                                   );
                                   if (!cat) return null;

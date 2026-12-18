@@ -43,8 +43,9 @@ export default function MenuOrder() {
 
   const dishes = useMemo(() => data?.payload?.data || [], [data]);
   const categories = useMemo(() => {
-    if (!categoriesData?.payload?.data) return [];
-    return categoriesData.payload.data.map((cat) => ({
+    const rows = categoriesData?.payload?.data;
+    if (!rows) return [];
+    return rows.map((cat) => ({
       id: cat.id,
       name: cat.name,
       logo: cat.logo || '/placeholder-category.jpg',

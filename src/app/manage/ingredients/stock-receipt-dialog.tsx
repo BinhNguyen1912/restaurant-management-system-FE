@@ -117,7 +117,7 @@ export default function StockReceiptDialog({
           images,
         },
       });
-      const stock = result.payload?.data.stock ?? 0;
+      const stock = result.payload?.data?.stock ?? 0;
       const unit = unitName ? ` ${unitName}` : '';
       toast.success(
         t('Đã nhập {quantity}{unit} — tồn mới: {stock}{unit}', {
