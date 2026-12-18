@@ -446,8 +446,8 @@ export default function IngredientTable() {
           <div className="text-xs text-muted-foreground py-4 flex-1 ">
             Hiển thị{' '}
             <strong>{table.getPaginationRowModel().rows.length}</strong> trong{' '}
-            <strong>{dataIngredients.data?.payload?.data?.length ?? 0}</strong> kết
-            quả
+            <strong>{dataIngredients.data?.payload?.data?.length ?? 0}</strong>{' '}
+            kết quả
           </div>
           <div>
             <AutoPagination

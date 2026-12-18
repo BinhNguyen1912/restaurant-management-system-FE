@@ -413,7 +413,28 @@ test(
           'Không gian bàn ăn',
       );
       const rail = page.locator('.gallery-main');
+      /*
+       * Đưa rail vào giữa màn hình bằng cách cuộn TRANG, không dùng `scrollIntoViewIfNeeded`.
+       *
+       * `scrollIntoViewIfNeeded` trên một phần tử `overflow-x: auto` sẽ cuộn chính nó theo chiều
+       * ngang để "lộ ra", tức là xoá luôn vị trí slide vừa chọn — sai hướng hoàn toàn. Ở đây chỉ
+       * cần rail nằm trong tầm mắt để chuột kéo được.
+       *
+       * Vì sao phải làm: bấm `End` ở trên cuộn trang xuống đáy gallery, đẩy rail lên `y = -350`
+       * (ngoài viewport). `page.mouse` vẫn gửi được sự kiện ở toạ độ âm nhưng trình duyệt không
+       * cuộn phần tử không nhìn thấy, nên cú kéo không làm gì — đây là nguồn flaky đã đo được
+       * (pass khi `y = 202`, fail khi `y = -350`).
+       */
+      await rail.evaluate((el) => {
+        const rect = el.getBoundingClientRect();
+        const target = rect.top + window.scrollY - (window.innerHeight - rect.height) / 2;
+        window.scrollTo({ top: target, behavior: 'instant' });
+      });
       const box = await rail.boundingBox();
+      assert.ok(
+        box && box.y > 0 && box.y + box.height <= 844,
+        `rail phải nằm trong viewport để kéo được, nhận y=${box?.y}`,
+      );
       await page.mouse.move(box.x + box.width - 15, box.y + 45);
       await page.mouse.down();
       await page.mouse.move(box.x + 10, box.y + 45, { steps: 12 });

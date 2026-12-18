@@ -158,7 +158,9 @@ export default function InvoiceListScreen() {
                 ) : (
                   rows.map((row) => (
                     <tr key={row.id} className="border-b last:border-0">
-                      <td className="py-2 pr-3 font-mono text-xs">{row.code}</td>
+                      <td className="py-2 pr-3 font-mono text-xs">
+                        {row.code}
+                      </td>
                       <td className="py-2 pr-3 text-muted-foreground">
                         {new Date(row.issuedAt).toLocaleString('vi-VN')}
                       </td>

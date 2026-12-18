@@ -222,12 +222,37 @@ export function EditorialGallery() {
   }, [selected]);
   const select = (index: number) => {
     const rail = mainRef.current;
-    if (rail)
+    if (rail) {
+      markAnimating();
       scrollRail(
         rail,
         Math.max(0, Math.min(gallery.length - 1, index)) * rail.clientWidth,
       );
+    }
   };
+  /**
+   * Có đang chạy cuộn mượt do `select` không.
+   *
+   * Cần vì `ResizeObserver` bên dưới nhảy `instant` về `selectedRef.current`; nếu nó bắn GIỮA lúc
+   * đang cuộn mượt (ảnh vừa decode xong làm đổi kích thước, đúng lúc bấm “Ảnh tiếp theo”) thì nó
+   * kéo rail về chỗ cũ và cú bấm coi như mất. Đây là race thật của trang, không phải của test.
+   */
+  const animatingRef = useRef(false);
+  const scrollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const markAnimating = () => {
+    animatingRef.current = true;
+    if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
+    // Cuộn mượt của trình duyệt không có sự kiện “xong”; 500ms là trên mức quan sát được.
+    scrollTimeoutRef.current = setTimeout(() => {
+      animatingRef.current = false;
+    }, 500);
+  };
+  useEffect(
+    () => () => {
+      if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
+    },
+    [],
+  );
   useEffect(() => {
     const thumbs = thumbsRef.current;
     const button = thumbs?.children[selected] as HTMLElement | undefined;
@@ -243,12 +268,16 @@ export function EditorialGallery() {
     const rail = mainRef.current;
     if (!rail) return;
     // Keep the selected slide on resize without animating through its neighbours.
-    const observer = new ResizeObserver(() =>
+    //
+    // Bỏ qua khi đang có cú cuộn mượt từ `select`: ảnh decode xong làm rail đổi kích thước, và
+    // nhảy `instant` về `selectedRef.current` GIỮA lúc đó sẽ kéo rail về chỗ cũ — cú bấm mất.
+    const observer = new ResizeObserver(() => {
+      if (animatingRef.current) return;
       rail.scrollTo({
         left: selectedRef.current * rail.clientWidth,
         behavior: 'instant',
-      }),
-    );
+      });
+    });
     observer.observe(rail);
     return () => observer.disconnect();
   }, []);
