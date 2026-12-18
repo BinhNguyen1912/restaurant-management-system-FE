@@ -234,7 +234,7 @@ export default function RevenueReportBoard() {
             </CardTitle>
           </CardHeader>
           <CardContent className="text-xs text-muted-foreground">
-            <T>Tách riêng khỏi doanh thu theo ADR 0001</T>
+            <T>Đã tách khỏi doanh thu, không tính vào lãi</T>
           </CardContent>
         </Card>
         <Card>
@@ -245,7 +245,7 @@ export default function RevenueReportBoard() {
             </CardTitle>
           </CardHeader>
           <CardContent className="text-xs text-muted-foreground">
-            <T>Từ recipe × giá nhập nguyên liệu</T>
+            <T>Tính từ công thức món và giá nguyên liệu lúc nhập</T>
           </CardContent>
         </Card>
         <Card>
@@ -394,7 +394,7 @@ export default function RevenueReportBoard() {
             {t('Món bán chạy trong kỳ')}
           </CardTitle>
           <CardDescription>
-            {t('Nguồn: đơn đã thu tiền, giá snapshot tại thời điểm bán')}
+            {t('Chỉ tính đơn đã thu tiền, theo giá bán lúc khách gọi')}
           </CardDescription>
         </CardHeader>
         <CardContent>

@@ -115,6 +115,24 @@
 .qrder-editorial.qrder-homepage .qrder-home .workflow * {
   font-family: 'Lora', Georgia, serif;
 }
+/*
+ * Thanh header dùng CHUNG một font trên mọi trang biên tập.
+ *
+ * Lỗi cũ: khối Lora ở trên chỉ phạm vi `.qrder-homepage`, còn gốc `.qrder-editorial` khai `Onest`.
+ * Ở `/`, mọi thứ là Lora nên header đồng nhất; nhưng ở `/about`, `/privacy-policy`,
+ * `/term-of-service`, `/booking` chỉ có `.brand` bị luật riêng ép Lora nghiêng (xem khối
+ * "Compact floating navigation" bên dưới), còn `nav`, ô tìm kiếm và nút "Cách gọi món" vẫn
+ * thừa hưởng Onest ⇒ cùng một thanh mà hai kiểu chữ cạnh nhau (đo được: brand Lora italic,
+ * 6 link nav + nút Onest).
+ *
+ * Chỉ neo vào `.editorial-header`, KHÔNG mở ra cả `.qrder-editorial`: phần chữ đọc của các trang
+ * văn bản giữ Onest (chủ ý — xem khối `.prose` bên dưới), và header của `/manage`/`/guest` là
+ * component khác nên không bị ảnh hưởng.
+ */
+.qrder-editorial .editorial-content .editorial-header,
+.qrder-editorial .editorial-content .editorial-header * {
+  font-family: 'Lora', Georgia, serif;
+}
 .qrder-editorial .editorial-content a {
   color: inherit;
   text-decoration: none;
@@ -1455,6 +1473,10 @@ body.qrder-home-body {
   clip-path: inset(0);
   transition: clip-path 0.85s cubic-bezier(0.76, 0, 0.24, 1);
 }
+/*
+ * Một lần mỗi lần tải trang: không dùng storage, nên không có luật CSS ẩn theo cờ.
+ * Điều hướng client về `/` lần thứ hai thì `HomePage` tự render `done` (xem `home-page.tsx`).
+ */
 .qrder-editorial > .editorial-intro.exit {
   clip-path: inset(0 0 100% 0);
   pointer-events: none;

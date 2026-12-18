@@ -572,6 +572,166 @@ for (const path of ['/about', '/privacy-policy', '/term-of-service']) {
   );
 }
 
+/*
+ * The header is one design across every editorial route, so it must resolve to one
+ * typeface everywhere.
+ *
+ * Regression: the Lora stack was scoped to `.qrder-homepage`, while the editorial root
+ * declared Onest. `/` therefore looked right, but `/about`, `/privacy-policy`,
+ * `/term-of-service` and `/booking` rendered the brand in Lora italic (its own rule) next
+ * to a nav, search field and button still inheriting Onest — measured as Lora: 2 /
+ * Onest: 10 inside a single header bar.
+ */
+for (const path of ['/', '/about', '/privacy-policy', '/term-of-service']) {
+  test(
+    `${path} renders the header in a single typeface`,
+    { timeout: 90000 },
+    async () => {
+      for (const width of [390, 1440]) {
+        const context = await browser.newContext({
+          viewport: { width, height: 900 },
+          locale: 'vi-VN',
+        });
+        const page = await context.newPage();
+        try {
+          await page.route('**/*', (route) => {
+            const url = new URL(route.request().url());
+            return url.origin === new URL(base).origin ||
+              ['data:', 'blob:'].includes(url.protocol)
+              ? route.continue()
+              : route.abort();
+          });
+          await page.goto(`${base}${path}`, { waitUntil: 'networkidle' });
+          await page.waitForSelector('.editorial-intro', {
+            state: 'detached',
+            timeout: 8000,
+          });
+          const families = await page.evaluate(() => {
+            const sets = new Set();
+            document
+              .querySelectorAll('.editorial-header, .editorial-header *')
+              .forEach((el) => {
+                const style = getComputedStyle(el);
+                if (style.display === 'none' || !el.textContent.trim()) return;
+                sets.add(style.fontFamily.split(',')[0].replace(/["']/g, ''));
+              });
+            return [...sets];
+          });
+          assert.deepEqual(
+            families,
+            ['Lora'],
+            `header mixes typefaces at ${width}px: ${JSON.stringify(families)}`,
+          );
+        } finally {
+          await context.close();
+        }
+      }
+    },
+  );
+}
+
+for (const width of [390, 1440])
+  test(
+    `the intro is the first thing on screen at ${width}`,
+    { timeout: 60000 },
+    async () => {
+      /*
+       * Regression: the homepage started with `useState<boolean|null>(null)` and only
+       * turned the intro on in an effect after hydration, so the server shipped no intro
+       * at all. Measured on a cold load: hero in the DOM at 297ms, first paint 628ms,
+       * intro appearing at 926ms — the visitor saw the finished homepage for roughly a
+       * second and then the intro slammed down over it.
+       *
+       * The property that matters is "the intro is in the HTML the server sends", so this
+       * asserts exactly that on the raw response. It used to sample a requestAnimationFrame
+       * callback instead, which raced the streaming document: the callback can fire against
+       * a not-yet-parsed body and read `null` even though the intro is on its way. Checking
+       * the response has no such race and fails for the right reason.
+       */
+      const context = await browser.newContext({
+        viewport: { width, height: 900 },
+        locale: 'vi-VN',
+      });
+      try {
+        const response = await context.request.get(base);
+        assert.equal(response.status(), 200);
+        const html = await response.text();
+        assert.match(
+          html,
+          /class="[^"]*editorial-intro/,
+          'the server must render the intro, otherwise it can only appear after hydration',
+        );
+      } finally {
+        await context.close();
+      }
+    },
+  );
+
+test(
+  'the intro plays once per page load, and not again on client navigation',
+  { timeout: 90000 },
+  async () => {
+    /*
+     * "Once" means once per VISIT, not once per tab.
+     *
+     * Regression: the flag lived in `sessionStorage`, which lasts as long as the tab does.
+     * Anyone who had seen the intro once never saw it again in that tab — not on reload,
+     * not the next day — with no way to reset it short of closing the tab. Reported as
+     * "sao giờ không thấy chạy intro".
+     *
+     * The flag is now a module variable: it survives client-side navigation (leaving `/`
+     * and coming back does not replay the intro) but resets on every reload, so arriving
+     * at the site always plays it once.
+     */
+    const context = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      locale: 'vi-VN',
+    });
+    const page = await context.newPage();
+    try {
+      await page.route('**/*', (route) => {
+        const url = new URL(route.request().url());
+        return url.origin === new URL(base).origin ||
+          ['data:', 'blob:'].includes(url.protocol)
+          ? route.continue()
+          : route.abort();
+      });
+
+      // 1) First arrival: the intro plays and closes itself.
+      await page.goto(base, { waitUntil: 'load' });
+      await page.waitForSelector('.editorial-intro', {
+        state: 'detached',
+        timeout: 20000,
+      });
+
+      // 2) Same session, client-side navigation away and back: no replay.
+      await page
+        .getByRole('navigation', { name: 'Điều hướng chính' })
+        .getByRole('link', { name: 'Giới thiệu', exact: true })
+        .click();
+      await page.waitForURL('**/about');
+      await page.goBack({ waitUntil: 'load' });
+      await page.waitForSelector('#hero-title');
+      assert.equal(
+        await page.locator('.editorial-intro').count(),
+        0,
+        'client navigation back to / replayed the intro',
+      );
+
+      // 3) Reload: the flag resets, so arriving at the site plays it once again.
+      await page.reload({ waitUntil: 'commit' });
+      await page.waitForSelector('.editorial-intro', { timeout: 20000 });
+      assert.equal(
+        await page.locator('.editorial-intro').count(),
+        1,
+        'a reload must replay the intro — it is once per visit, not once per tab',
+      );
+    } finally {
+      await context.close();
+    }
+  },
+);
+
 for (const width of [390, 1440])
   test(
     `the pill header hides on downward scroll and returns on upward scroll at ${width}`,

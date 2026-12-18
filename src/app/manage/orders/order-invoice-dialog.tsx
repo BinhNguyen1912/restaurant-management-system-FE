@@ -633,9 +633,9 @@ export default function OrderInvoiceDialog({
                 </div>
                 <p className="text-xs text-muted-foreground">
                   <T>
-                    Đơn này sẽ bị huỷ và món dồn sang đơn nhận; tiền đơn nhận do
-                    BE tính lại từ món. Không gộp được khi một trong hai đơn đã
-                    thu tiền hoặc đã cấp phiếu.
+                    Đơn này sẽ bị huỷ và món dồn sang đơn nhận. Tiền của đơn
+                    nhận sẽ được tính lại theo món. Không gộp được khi một trong
+                    hai đơn đã thu tiền hoặc đã cấp phiếu.
                   </T>
                 </p>
                 <div className="grid gap-3 sm:grid-cols-2">

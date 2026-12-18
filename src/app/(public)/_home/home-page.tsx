@@ -64,32 +64,43 @@ function EditorialIntro({ onDone }: { onDone: () => void }) {
   );
 }
 
-const INTRO_SEEN_KEY = 'qrder-intro-seen';
+/**
+ * Đã chạy intro trong LẦN TẢI TRANG này chưa.
+ *
+ * Biến module, không phải storage — đây là điểm mấu chốt:
+ *  - Sống sót qua điều hướng client (vào `/about` rồi bấm về `/` thì không diễn lại),
+ *  - Reset khi tải lại trang / mở tab mới ⇒ khách vào web là thấy intro.
+ *
+ * Vì sao bỏ `sessionStorage`: cờ đó sống theo TAB, nên ai đã xem một lần là tab đó không bao
+ * giờ thấy lại intro nữa — kể cả F5, kể cả hôm sau mở lại đúng tab đó. Thực tế đó biểu hiện
+ * thành "sao giờ không thấy chạy intro", và không có cách nào tự reset ngoài việc đóng tab.
+ *
+ * Vì sao server vẫn dựng intro, dù biến này luôn `false` ở server: HTML server gửi về chính là
+ * khung hình đầu tiên, nên intro phải nằm sẵn trong đó. Nếu để client mới bật thì lại rơi đúng
+ * lỗi cũ — trang chủ hiện ra trước, ~0.6s sau intro mới ập lên đè.
+ */
+let introPlayedThisLoad = false;
+
+type IntroState = 'pending' | 'play' | 'done';
 
 export default function HomePage() {
   const rootRef = useRef<HTMLDivElement>(null);
   /*
-   * `null` = chưa quyết định (server + lần render đầu ở client).
+   * Khởi tạo ngay từ biến module thay vì bật trong effect.
    *
-   * Không thể đọc sessionStorage trong `useState` khởi tạo: server luôn render "có intro", client
-   * đọc storage có thể ra "không intro" ⇒ hydration mismatch, React vứt cả cây và render lại (thấy
-   * rõ là nháy trắng). Vì vậy mặc định `null` (chưa hiện intro), rồi bật trong effect nếu chưa xem.
-   *
-   * Dùng `sessionStorage` chứ không `localStorage`: mỗi phiên mở web mới thấy hiệu ứng giới thiệu
-   * một lần, F5 hay điều hướng trong cùng tab thì không; và người mở tab mới vẫn thấy. Đây đúng ý
-   * "chỉ xuất hiện 1 lần khi vào web".
+   * - Lần tải đầu: server render `false` → `play`, client hydrate cũng `false` → `play` ⇒ khớp,
+   *   không hydration mismatch, và intro có mặt từ khung hình đầu.
+   * - Điều hướng client về `/` lần sau: component remount hoàn toàn ở client (không hydrate HTML
+   *   server), biến đã `true` ⇒ `done` ngay, không nháy một khung hình nào.
    */
-  const [intro, setIntro] = useState<boolean | null>(null);
+  const [intro, setIntro] = useState<IntroState>(() =>
+    introPlayedThisLoad ? 'done' : 'play',
+  );
   const [search, setSearch] = useState('');
   const [motionReady, setMotionReady] = useState(false);
   useEditorialMotion(rootRef);
   useEffect(() => setMotionReady(true), []);
 
-  // Bật intro một lần mỗi phiên; xem rồi (hoặc bấm "Bỏ qua") thì ghi cờ để lần sau vào thẳng.
-  useEffect(() => {
-    const seen = window.sessionStorage.getItem(INTRO_SEEN_KEY) === '1';
-    setIntro(!seen);
-  }, []);
   // globals.css sets `overflow-x: hidden` on body, which turns it into a scroll
   // container and breaks the story's `position: sticky` (a large blank gap while
   // scrolling). `clip` prevents sideways overflow without that side effect. The
@@ -100,23 +111,33 @@ export default function HomePage() {
   }, []);
   // Stable identity keeps the intro timeout independent of menu/query renders.
   const finishIntro = useRef(() => {
-    window.sessionStorage.setItem(INTRO_SEEN_KEY, '1');
-    setIntro(false);
+    // Đánh dấu để điều hướng client về `/` trong cùng lần tải này không diễn lại intro.
+    introPlayedThisLoad = true;
+    setIntro('done');
   }).current;
   // react-dom 18.3 drops a literal `inert={true}` on a DOM element; the empty-string
   // form is what actually renders the attribute the browser honours.
   /*
-   * `intro === null` là lúc chưa biết có hiện hay không: KHÔNG được chặn tương tác, nếu không trang
-   * sẽ trơ ra với người đã xem intro (storage nói không hiện, nhưng `null` bị hiểu là "đang hiện").
+   * Hai câu hỏi khác nhau — đừng gộp lại:
+   *
+   *  - `introMounted` (intro còn trong cây): có mặt ở cả `play` và `pending`.
+   *  - `introPlaying` (intro đang chiếm màn hình): chỉ `play`, và chỉ lúc đó mới `inert` nội dung.
+   *
+   * `pending` hiện không còn được dùng cho luồng thường (state khởi tạo thẳng `play`/`done`),
+   * nhưng vẫn giữ trong kiểu vì nó là trạng thái "chưa quyết định" tự nhiên của component.
    */
-  const behindIntro = intro ? ({ inert: '' } as Record<string, unknown>) : {};
+  const introMounted = intro !== 'done';
+  const introPlaying = intro === 'play';
+  const behindIntro = introPlaying
+    ? ({ inert: '' } as Record<string, unknown>)
+    : {};
 
   return (
     <div
       ref={rootRef}
-      className={`qrder-editorial qrder-homepage${intro ? ' intro-running' : ''}`}
+      className={`qrder-editorial qrder-homepage${introPlaying ? ' intro-running' : ''}`}
     >
-      {intro === true && <EditorialIntro onDone={finishIntro} />}
+      {introMounted && <EditorialIntro onDone={finishIntro} />}
       {/* Everything under the opaque intro is hidden from tab order until it ends. */}
       <div className="editorial-content" {...behindIntro}>
         <a className="editorial-skip" href="#menu">
